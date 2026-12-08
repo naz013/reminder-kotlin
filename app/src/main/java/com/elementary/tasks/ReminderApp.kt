@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.multidex.MultiDex
 import androidx.multidex.MultiDexApplication
+import androidx.work.Configuration
 import com.elementary.tasks.appfunctions.AppFunctionsInitializer
 import com.elementary.tasks.core.cloud.cloudModule
 import com.elementary.tasks.core.os.osModule
@@ -101,7 +102,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.get
 import org.koin.android.ext.koin.androidContext
-import org.koin.androidx.workmanager.koin.workManagerFactory
+import org.koin.androidx.workmanager.factory.KoinWorkerFactory
 import org.koin.core.component.KoinComponent
 import org.koin.core.context.startKoin
 import org.koin.core.logger.Level
@@ -111,7 +112,14 @@ import org.koin.core.logger.MESSAGE
 @Suppress("unused")
 class ReminderApp :
   MultiDexApplication(),
-  KoinComponent {
+  KoinComponent,
+  Configuration.Provider {
+  // On-demand WorkManager init avoids opening WorkDatabase synchronously in Application.onCreate().
+  override val workManagerConfiguration: Configuration
+    get() =
+      Configuration.Builder()
+        .setWorkerFactory(KoinWorkerFactory())
+        .build()
   private val navigationConsumer =
     object : NavigationConsumer {
       override fun consume(destination: Destination) {
@@ -147,14 +155,6 @@ class ReminderApp :
     startKoin {
       logger(logger)
       androidContext(this@ReminderApp)
-      try {
-        workManagerFactory()
-      } catch (t: Throwable) {
-        // Some OEM Android 14 builds report SDK_INT 34 but ship a framework.jar missing
-        // JobScheduler.forNamespace(), which WorkManager calls unconditionally on init.
-        // Swallow it so the rest of DI still wires up; WorkScheduler falls back to no-ops.
-        com.github.naz013.logging.Logger.e("App", "Failed to initialize WorkManager", t)
-      }
       modules(
         listOf(
           utilModule,
