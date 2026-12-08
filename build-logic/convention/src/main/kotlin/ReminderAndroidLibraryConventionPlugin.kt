@@ -14,7 +14,11 @@ class ReminderAndroidLibraryConventionPlugin : Plugin<Project> {
       pluginManager.apply("reminder.detekt")
 
       extensions.configure<LibraryExtension> {
-        compileSdk = catalog.intVersion("compileSdk")
+        compileSdk {
+          version = release(catalog.intVersion("compileSdk")) {
+            minorApiLevel = catalog.intVersion("compileSdkMinor")
+          }
+        }
 
         defaultConfig {
           minSdk = catalog.intVersion("minSdk")
