@@ -74,6 +74,7 @@ import io.mockk.verify
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -176,6 +177,8 @@ class BuildReminderViewModelTest : BaseTest() {
     seedFromTodoEdit: Boolean = false,
     isEditingExtend: Boolean = false,
     deepLinkQuickAdd: BuildReminderNavKey.Main.QuickAddDeepLink? = null,
+    sdkIntProvider: () -> Int = { 35 },
+    canPostPromotedProvider: () -> Boolean = { false },
   ): BuildReminderViewModel =
     BuildReminderViewModel(
       navKey = BuildReminderNavKey.Main(
@@ -239,6 +242,8 @@ class BuildReminderViewModelTest : BaseTest() {
       findStartAfterCandidatesUseCase = findStartAfterCandidatesUseCase,
       resolveChainedStartUseCase = resolveChainedStartUseCase,
       sharedTextReminderParser = sharedTextReminderParser,
+      sdkIntProvider = sdkIntProvider,
+      canPostPromotedProvider = canPostPromotedProvider,
     )
 
   @Test
@@ -1354,5 +1359,118 @@ class BuildReminderViewModelTest : BaseTest() {
     val viewModel = createViewModel(initialId = "42")
 
     assertNull(viewModel.state.value.startAfterReminderId)
+  }
+
+  @Test
+  fun `canShowLiveUpdate is true on API 36 when a countdown builder item is present`() {
+    val countdownItem = mockk<BuilderItem<*>>(relaxed = true) {
+      every { biType } returns BiType.COUNTDOWN_TIMER
+    }
+    every { builderItemsLogic.getUsed() } returns listOf(countdownItem)
+
+    val viewModel = createViewModel(sdkIntProvider = { 36 })
+
+    assertTrue(viewModel.state.value.canShowLiveUpdate)
+  }
+
+  @Test
+  fun `canShowLiveUpdate is false on API 35 even when a countdown builder item is present`() {
+    val countdownItem = mockk<BuilderItem<*>>(relaxed = true) {
+      every { biType } returns BiType.COUNTDOWN_TIMER
+    }
+    every { builderItemsLogic.getUsed() } returns listOf(countdownItem)
+
+    val viewModel = createViewModel(sdkIntProvider = { 35 })
+
+    assertFalse(viewModel.state.value.canShowLiveUpdate)
+  }
+
+  @Test
+  fun `canShowLiveUpdate is false on API 36 when no countdown builder item is present`() {
+    every { builderItemsLogic.getUsed() } returns listOf(summaryItem())
+
+    val viewModel = createViewModel(sdkIntProvider = { 36 })
+
+    assertFalse(viewModel.state.value.canShowLiveUpdate)
+  }
+
+  @Test
+  fun `onLiveUpdateChange emits OpenPromotedNotificationSettings on API 36 when promoted notifications are disallowed`() {
+    val viewModel = createViewModel(sdkIntProvider = { 36 }, canPostPromotedProvider = { false })
+
+    viewModel.onLiveUpdateChange(true)
+
+    assertTrue(viewModel.state.value.liveUpdateChecked)
+    assertEquals(
+      BuildReminderViewModel.ViewModelEvent.OpenPromotedNotificationSettings,
+      viewModel.event.value?.peekContent(),
+    )
+  }
+
+  @Test
+  fun `onLiveUpdateChange does not emit OpenPromotedNotificationSettings when promoted notifications are already allowed`() {
+    val viewModel = createViewModel(sdkIntProvider = { 36 }, canPostPromotedProvider = { true })
+
+    viewModel.onLiveUpdateChange(true)
+
+    assertTrue(viewModel.state.value.liveUpdateChecked)
+    assertNull(viewModel.event.value)
+  }
+
+  @Test
+  fun `onLiveUpdateChange does not emit OpenPromotedNotificationSettings when unchecked`() {
+    val viewModel = createViewModel(sdkIntProvider = { 36 }, canPostPromotedProvider = { false })
+
+    viewModel.onLiveUpdateChange(false)
+
+    assertFalse(viewModel.state.value.liveUpdateChecked)
+    assertNull(viewModel.event.value)
+  }
+
+  @Test
+  fun `saveReminder persists liveUpdateEnabled true for countdown reminders`() =
+    runTest {
+      val countdownV2 = reminderV2Fixture(uuId = "cd-1").copy(
+        recurrence = RecurrenceRule.Countdown(after = 600_000L),
+      )
+      every { biToReminderAdapter(any(), any(), any()) } returns
+        BiToReminderAdapter.BuildResult.Success(countdownV2)
+      val viewModel = createViewModel(sdkIntProvider = { 36 }, canPostPromotedProvider = { true })
+      viewModel.onLiveUpdateChange(true)
+
+      viewModel.saveReminder(newId = false)
+
+      coVerify(exactly = 1) {
+        activateReminderUseCase(match { it.liveUpdateEnabled }, startAnyway = true)
+      }
+    }
+
+  @Test
+  fun `saveReminder forces liveUpdateEnabled false for non-countdown reminders`() =
+    runTest {
+      every { biToReminderAdapter(any(), any(), any()) } returns
+        BiToReminderAdapter.BuildResult.Success(reminderV2Fixture(uuId = "once-1"))
+      val viewModel = createViewModel(sdkIntProvider = { 36 }, canPostPromotedProvider = { true })
+      viewModel.onLiveUpdateChange(true)
+
+      viewModel.saveReminder(newId = false)
+
+      coVerify(exactly = 1) {
+        activateReminderUseCase(match { !it.liveUpdateEnabled }, startAnyway = true)
+      }
+    }
+
+  @Test
+  fun `editing an existing countdown reminder loads its liveUpdateEnabled flag into state`() {
+    val reminder = reminderV2Fixture(uuId = "42").copy(
+      recurrence = RecurrenceRule.Countdown(after = 600_000L),
+      liveUpdateEnabled = true,
+    )
+    coEvery { reminderV2Repository.getById("42") } returns reminder
+    coEvery { reminderToBiDecomposer(any()) } returns listOf(summaryItem())
+
+    val viewModel = createViewModel(initialId = "42", sdkIntProvider = { 36 })
+
+    assertTrue(viewModel.state.value.liveUpdateChecked)
   }
 }

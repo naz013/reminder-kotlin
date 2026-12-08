@@ -351,6 +351,40 @@ class ReminderV2MapperTest {
     assertNull(reminder.toEntity().toDomain().startAfterReminderId)
   }
 
+  @Test
+  fun `toEntity then toDomain round trips liveUpdateEnabled true`() {
+    val reminder = ReminderV2(
+      uuId = "id-live-update",
+      summary = "Countdown",
+      recurrence = RecurrenceRule.Countdown(after = 600_000L),
+      schedule = ReminderSchedule(startDateTime = LocalDateTime.of(2026, 7, 22, 9, 0)),
+      action = ReminderAction.None,
+      liveUpdateEnabled = true
+    )
+
+    val entity = reminder.toEntity()
+    val roundTripped = entity.toDomain()
+
+    assertEquals(true, entity.liveUpdateEnabled)
+    assertEquals(reminder, roundTripped)
+    assertEquals(true, roundTripped.liveUpdateEnabled)
+  }
+
+  @Test
+  fun `toEntity then toDomain defaults liveUpdateEnabled to false`() {
+    val reminder = ReminderV2(
+      uuId = "id-live-update-default",
+      summary = "Plain",
+      recurrence = RecurrenceRule.Countdown(after = 600_000L),
+      schedule = ReminderSchedule(startDateTime = LocalDateTime.of(2026, 7, 22, 9, 0)),
+      action = ReminderAction.None
+    )
+
+    val roundTripped = reminder.toEntity().toDomain()
+
+    assertEquals(false, roundTripped.liveUpdateEnabled)
+  }
+
   private fun legacyEntity(recurrenceType: String, recurrencePayload: String) = ReminderV2Entity(
     uuId = "id-legacy",
     recurrenceType = recurrenceType,
