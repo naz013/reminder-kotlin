@@ -5,6 +5,7 @@ import com.github.naz013.feature.reminder.build.bi.CalendarDuration
 import com.github.naz013.feature.reminder.build.bi.OtherParams
 import com.github.naz013.feature.reminder.build.bi.TimerExclusion
 import com.github.naz013.feature.reminder.build.preset.data.CalendarItemJson
+import com.github.naz013.feature.reminder.build.preset.data.GroupItemJson
 import com.github.naz013.domain.GoogleTaskList
 import com.github.naz013.domain.Place
 import com.github.naz013.googlecalendar.CalendarItem
@@ -27,7 +28,7 @@ internal class PrimitiveProtocol {
       is TimerExclusion -> any.asString()
       is FreqType -> any.asString()
       is DayValue -> any.asString()
-      is UiGroupList -> any.asString()
+      is UiGroupList -> any.toJson().asString()
       is OtherParams -> any.asString()
       is GoogleTaskList -> any.asString()
       is CalendarItem -> any.toJson().asString()
@@ -44,7 +45,7 @@ internal class PrimitiveProtocol {
 
   private fun OtherParams.asString(): String = Gson().toJson(this)
 
-  private fun UiGroupList.asString(): String = Gson().toJson(this)
+  private fun GroupItemJson.asString(): String = Gson().toJson(this)
 
   private fun DayValue.asString(): String = value
 
@@ -72,4 +73,17 @@ internal class PrimitiveProtocol {
       id = this.id,
     )
   }
+
+  private fun UiGroupList.toJson(): GroupItemJson =
+    GroupItemJson(
+      id = id,
+      title = title,
+      color = color,
+      colorPosition = colorPosition,
+      contrastColor = contrastColor,
+      isDefaultGroup = isDefaultGroup,
+      canDelete = canDelete,
+      canSetAsDefault = canSetAsDefault,
+      reminderCountText = reminderCountText,
+    )
 }

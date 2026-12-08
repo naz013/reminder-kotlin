@@ -8,6 +8,7 @@ import com.github.naz013.feature.reminder.build.bi.CalendarDuration
 import com.github.naz013.feature.reminder.build.bi.OtherParams
 import com.github.naz013.feature.reminder.build.bi.TimerExclusion
 import com.github.naz013.feature.reminder.build.preset.data.CalendarItemJson
+import com.github.naz013.feature.reminder.build.preset.data.GroupItemJson
 import com.github.naz013.domain.GoogleTaskList
 import com.github.naz013.domain.Place
 import com.github.naz013.domain.reminder.BiType
@@ -108,14 +109,20 @@ class BiTypeToBiValue {
     if (value.isEmpty()) {
       return null
     }
-    return Gson().fromJson(value, object : TypeToken<CalendarDuration>() {}.type)
+    return runCatching {
+      Gson().fromJson<CalendarDuration>(value, object : TypeToken<CalendarDuration>() {}.type)
+    }.getOrNull()
   }
 
   private fun parseCalendarItem(value: String): CalendarItem? {
     if (value.isEmpty()) {
       return null
     }
-    return Gson().fromJson<CalendarItemJson>(value, object : TypeToken<CalendarItemJson>() {}.type)?.let {
+    return runCatching {
+      Gson().fromJson<CalendarItemJson>(value, object : TypeToken<CalendarItemJson>() {}.type)
+    }.getOrNull()?.let {
+      @Suppress("SENSELESS_COMPARISON")
+      if (it.name == null) return@let null
       CalendarItem(
         id = it.id,
         name = it.name,
@@ -127,55 +134,92 @@ class BiTypeToBiValue {
     if (value.isEmpty()) {
       return null
     }
-    return Gson().fromJson(value, object : TypeToken<GoogleTaskList>() {}.type)
+    return runCatching {
+      Gson().fromJson<GoogleTaskList>(value, object : TypeToken<GoogleTaskList>() {}.type)
+    }.getOrNull()?.takeIf {
+      @Suppress("SENSELESS_COMPARISON")
+      it.title != null && it.listId != null
+    }
   }
 
   private fun parseOtherParams(value: String): OtherParams? {
     if (value.isEmpty()) {
       return null
     }
-    return Gson().fromJson(value, object : TypeToken<OtherParams>() {}.type)
+    return runCatching {
+      Gson().fromJson<OtherParams>(value, object : TypeToken<OtherParams>() {}.type)
+    }.getOrNull()
   }
 
   private fun parseUiGroupList(value: String): UiGroupList? {
     if (value.isEmpty()) {
       return null
     }
-    return Gson().fromJson(value, object : TypeToken<UiGroupList>() {}.type)
+    val json = runCatching {
+      Gson().fromJson<GroupItemJson>(value, object : TypeToken<GroupItemJson>() {}.type)
+    }.getOrNull() ?: return null
+    val id = json.id?.takeIf { it.isNotBlank() } ?: return null
+    val title = json.title ?: return null
+    return UiGroupList(
+      id = id,
+      title = title,
+      color = json.color,
+      colorPosition = json.colorPosition,
+      contrastColor = json.contrastColor,
+      isDefaultGroup = json.isDefaultGroup,
+      canDelete = json.canDelete,
+      canSetAsDefault = json.canSetAsDefault,
+      reminderCountText = json.reminderCountText.orEmpty(),
+    )
   }
 
   private fun parseUiNoteList(value: String): UiNoteList? {
     if (value.isEmpty()) {
       return null
     }
-    return Gson().fromJson(value, object : TypeToken<UiNoteList>() {}.type)
+    return runCatching {
+      Gson().fromJson<UiNoteList>(value, object : TypeToken<UiNoteList>() {}.type)
+    }.getOrNull()?.takeIf {
+      @Suppress("SENSELESS_COMPARISON")
+      it.id != null && it.text != null
+    }
   }
 
-  private fun parseShopItemList(value: String): List<ShopItem> = Gson().fromJson(value, object : TypeToken<List<ShopItem>>() {}.type)
+  private fun parseShopItemList(value: String): List<ShopItem> =
+    runCatching {
+      Gson().fromJson<List<ShopItem>>(value, object : TypeToken<List<ShopItem>>() {}.type)
+    }.getOrNull().orEmpty()
 
   private fun parseDayValue(value: String): DayValue? = runCatching { DayValue(value) }.getOrNull()
 
-  private fun parseDayValueList(value: String): List<DayValue> = Gson().fromJson(value, object : TypeToken<List<DayValue>>() {}.type)
+  private fun parseDayValueList(value: String): List<DayValue> =
+    runCatching {
+      Gson().fromJson<List<DayValue>>(value, object : TypeToken<List<DayValue>>() {}.type)
+    }.getOrNull().orEmpty()
 
   private fun parseFreqType(value: String): FreqType {
     if (value.isEmpty()) {
       return FreqType.DAILY
     }
-    return value.toIntOrNull()?.let { FreqType.entries[it] } ?: FreqType.DAILY
+    return value.toIntOrNull()?.let { FreqType.entries.getOrNull(it) } ?: FreqType.DAILY
   }
 
   private fun parseTimerExclusion(value: String): TimerExclusion? {
     if (value.isEmpty()) {
       return null
     }
-    return Gson().fromJson(value, object : TypeToken<TimerExclusion>() {}.type)
+    return runCatching {
+      Gson().fromJson<TimerExclusion>(value, object : TypeToken<TimerExclusion>() {}.type)
+    }.getOrNull()
   }
 
   private fun parsePlace(value: String): Place? {
     if (value.isEmpty()) {
       return null
     }
-    return Gson().fromJson(value, object : TypeToken<Place>() {}.type)
+    return runCatching {
+      Gson().fromJson<Place>(value, object : TypeToken<Place>() {}.type)
+    }.getOrNull()
   }
 
   private fun parseIntList(value: String): List<Int> = value.split(',').mapNotNull { it.toIntOrNull() }
