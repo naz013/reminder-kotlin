@@ -46,4 +46,19 @@ class NoteEditVisualTransformationTest {
     assertEquals(5, transformed.offsetMapping.transformedToOriginal(6))
     assertEquals(5, transformed.offsetMapping.transformedToOriginal(7))
   }
+
+  @Test
+  fun `empty text with lingering bullet span maps offset zero within bounds`() {
+    val document = NoteDocument(
+      text = "",
+      spans = listOf(NoteTextSpan(0, 0, NoteSpanAttribute.BulletItem)),
+    )
+    val transformed = noteEditVisualTransformation(document, 14) { null }.filter(
+      androidx.compose.ui.text.AnnotatedString(""),
+    )
+
+    assertEquals("", transformed.text.text)
+    assertEquals(0, transformed.offsetMapping.originalToTransformed(0))
+    assertEquals(0, transformed.offsetMapping.transformedToOriginal(0))
+  }
 }

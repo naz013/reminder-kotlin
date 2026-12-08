@@ -23,6 +23,9 @@ internal fun noteEditVisualTransformation(
   fontFamilyResolver: (Int) -> FontFamily?,
 ): VisualTransformation = VisualTransformation { _ ->
   val annotated = document.toAnnotatedString(baseFontSizeSp, fontFamilyResolver = fontFamilyResolver)
+  if (document.text.isEmpty() || annotated.isEmpty()) {
+    return@VisualTransformation TransformedText(annotated, OffsetMapping.Identity)
+  }
 
   val lineStarts = listOf(0) + document.text.indices.filter { document.text[it] == '\n' }.map { it + 1 }
   val bulletLineStarts = document.spans
@@ -31,10 +34,13 @@ internal fun noteEditVisualTransformation(
     .filter { it in lineStarts }
     .sorted()
 
+  val originalLength = document.text.length
+  val transformedLength = annotated.length
+
   val mapping = object : OffsetMapping {
     override fun originalToTransformed(offset: Int): Int {
       val insertedBefore = bulletLineStarts.count { it <= offset }
-      return offset + insertedBefore * BULLET_PREFIX_LENGTH
+      return (offset + insertedBefore * BULLET_PREFIX_LENGTH).coerceIn(0, transformedLength)
     }
 
     override fun transformedToOriginal(offset: Int): Int {
@@ -42,10 +48,10 @@ internal fun noteEditVisualTransformation(
       for (lineStart in bulletLineStarts) {
         val insertPoint = lineStart + shift
         if (offset <= insertPoint) break
-        if (offset < insertPoint + BULLET_PREFIX_LENGTH) return lineStart
+        if (offset < insertPoint + BULLET_PREFIX_LENGTH) return lineStart.coerceIn(0, originalLength)
         shift += BULLET_PREFIX_LENGTH
       }
-      return offset - shift
+      return (offset - shift).coerceIn(0, originalLength)
     }
   }
 
