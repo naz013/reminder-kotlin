@@ -1,0 +1,51 @@
+appId: com.cray.software.justreminderpro
+tags:
+  - notifications
+---
+# Live Updates & ongoing timer notifications: starts a Focus timer (Pomodoro), verifies the ongoing
+# notification appears in the shade with Pause/Stop controls, stops the timer, and verifies the
+# notification is removed.
+- launchApp:
+    clearState: true
+    permissions:
+      notifications: allow
+- extendedWaitUntil:
+    visible: "Accept"
+    timeout: 60000
+- tapOn:
+    text: "Accept"
+    optional: true
+- tapOn:
+    text: "Dismiss"
+    optional: true
+- extendedWaitUntil:
+    visible: "Focus timer"
+    timeout: 15000
+- tapOn: "Focus timer"
+- extendedWaitUntil:
+    visible: "Start"
+    timeout: 10000
+- tapOn: "Start"
+- extendedWaitUntil:
+    visible: "Stop"
+    timeout: 10000
+- swipe:
+    start: "50%, 2%"
+    end: "50%, 75%"
+- extendedWaitUntil:
+    visible: "Work"
+    timeout: 15000
+- assertVisible: "Pause"
+- assertVisible: "Stop"
+- pressKey: Back
+- pressKey: Back
+- tapOn: "Stop"
+- extendedWaitUntil:
+    visible: "Start"
+    timeout: 10000
+- swipe:
+    start: "50%, 2%"
+    end: "50%, 75%"
+- assertNotVisible: "Work"
+- pressKey: Back
+- pressKey: Back
