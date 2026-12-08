@@ -171,7 +171,7 @@ jobs:
         sudo udevadm trigger --name-match=kvm
 
     - name: Cache AVD
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       with:
         path: |
           ~/.android/avd/*
@@ -240,7 +240,7 @@ jobs:
     # e2e" without anyone having to go trawl the Actions run history for the first red run.
     - name: Open or update nightly e2e failure issue
       if: failure()
-      uses: actions/github-script@v7
+      uses: actions/github-script@v9
       with:
         script: |
           const label = 'e2e-nightly-failure';
@@ -313,7 +313,7 @@ jobs:
 
     - name: Close nightly e2e failure issue if recovered
       if: success()
-      uses: actions/github-script@v7
+      uses: actions/github-script@v9
       with:
         script: |
           const label = 'e2e-nightly-failure';
