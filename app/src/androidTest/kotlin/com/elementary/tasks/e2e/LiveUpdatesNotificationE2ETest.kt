@@ -50,6 +50,7 @@ import org.koin.dsl.module
 import org.koin.test.KoinTest
 import org.koin.test.inject
 import org.threeten.bp.LocalDateTime
+import org.threeten.bp.ZoneOffset
 
 /**
  * Tier-B instrumented suite for Android 16+ Live Updates & ongoing timer notifications
@@ -203,7 +204,7 @@ class LiveUpdatesNotificationE2ETest : KoinTest {
 
   @Test
   fun countdownLiveUpdate_postsOngoingNotificationOnApi36AndClearsOnCancel() {
-    val now = LocalDateTime.now()
+    val now = LocalDateTime.now(ZoneOffset.UTC)
     val reminder =
       ReminderV2(
         summary = "Tea countdown",

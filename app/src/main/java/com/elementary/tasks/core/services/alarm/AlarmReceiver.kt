@@ -59,10 +59,12 @@ class AlarmReceiver : BaseBroadcast() {
 
     Logger.d(TAG, "processCountdownLiveUpdate: id = $id")
 
+    val pendingResult = goAsync()
     countdownLiveUpdateController.showForReminderId(
       reminderId = id,
       windowStartMillis = windowStartMillis,
       fireTimeMillis = fireTimeMillis,
+      onComplete = { pendingResult?.finish() },
     )
   }
 

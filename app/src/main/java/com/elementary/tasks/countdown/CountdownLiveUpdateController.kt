@@ -61,18 +61,26 @@ internal class CountdownLiveUpdateController(
     reminderId: String,
     windowStartMillis: Long,
     fireTimeMillis: Long,
+    onComplete: () -> Unit = {},
   ) {
-    if (sdkIntProvider() < CountdownNotificationPlanner.LIVE_UPDATE_SDK) return
+    if (sdkIntProvider() < CountdownNotificationPlanner.LIVE_UPDATE_SDK) {
+      onComplete()
+      return
+    }
     scope.launch {
-      val reminder = reminderV2Repository.getById(reminderId) ?: return@launch
-      if (!reminder.isActive || reminder.isRemoved || !reminder.liveUpdateEnabled) {
-        Logger.d(TAG, "Skipping countdown live update for inactive/disabled id=$reminderId")
-        return@launch
+      try {
+        val reminder = reminderV2Repository.getById(reminderId) ?: return@launch
+        if (!reminder.isActive || reminder.isRemoved || !reminder.liveUpdateEnabled) {
+          Logger.d(TAG, "Skipping countdown live update for inactive/disabled id=$reminderId")
+          return@launch
+        }
+        if (reminder.recurrence !is RecurrenceRule.Countdown) {
+          return@launch
+        }
+        show(reminder, windowStartMillis, fireTimeMillis)
+      } finally {
+        onComplete()
       }
-      if (reminder.recurrence !is RecurrenceRule.Countdown) {
-        return@launch
-      }
-      show(reminder, windowStartMillis, fireTimeMillis)
     }
   }
 
