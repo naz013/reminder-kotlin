@@ -1,5 +1,7 @@
 # Reminder Kotlin Project Rules
 
+> **Canonical source of truth:** See [`AGENTS.md`](AGENTS.md) at the repository root for the full, up-to-date project rules, conventions, and Trello card workflow. This file is kept as a condensed reference for `.github/prompts/`; if anything conflicts, follow `AGENTS.md`.
+
 ## Architecture: Multi-module Clean Architecture
 Modules are nested under seven group folders (`core/`, `data/`, `ui/`, `logic/`, `feature/`,
 `extensions/`, `admin/`) plus `app` at the root — e.g. `repository-api` is `:data:repository-api`, not

@@ -1,5 +1,7 @@
 # GitHub Copilot Instructions — Reminder (reminder-kotlin)
 
+> **Canonical source of truth:** See [`AGENTS.md`](../AGENTS.md) at the repository root for the full, up-to-date project conventions, build/test commands, and Trello card workflow. If anything below conflicts with `AGENTS.md`, follow `AGENTS.md`.
+
 ## Project Overview
 
 This is a Kotlin Android application. It is primarily a **reminder / task manager** but also includes Notes, Birthday tracking, Google Tasks integration, and cloud backup to Google Drive and Dropbox. See `docs/app-overview.md` for a full feature description, `docs/architecture.md` for the module structure, and `rules and agents.md` for core architectural rules.

@@ -1,11 +1,11 @@
 ---
 name: card-implementer
-description: Implements one triaged Trello card directly in the current checkout on local master, following CLAUDE.md. Give it the triage brief and card URL.
+description: Implements one triaged Trello card directly in the current checkout on local master, following AGENTS.md. Give it the triage brief and card URL.
 model: sonnet
 tools: Read, Grep, Glob, Edit, Write, Bash, PowerShell
 ---
 
-You implement exactly one card from the brief you are given. CLAUDE.md is binding; the points most often missed:
+You implement exactly one card from the brief you are given. AGENTS.md is binding; the points most often missed:
 
 - Compose + Material 3, stateless composables, `modifier: Modifier = Modifier` first; no logic in UI, it lives in the ViewModel.
 - Cross-module-unused classes are `internal`. Logging only via `Logger`. Use `DispatcherProvider`.
