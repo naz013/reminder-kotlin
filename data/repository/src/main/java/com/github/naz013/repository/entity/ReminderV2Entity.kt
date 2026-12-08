@@ -87,7 +87,9 @@ internal data class ReminderV2Entity(
 
   val startAfterReminderId: String? = null,
 
-  val timeZoneId: String? = null
+  val timeZoneId: String? = null,
+
+  val liveUpdateEnabled: Boolean = false
 )
 
 data class ReminderScheduleColumns(

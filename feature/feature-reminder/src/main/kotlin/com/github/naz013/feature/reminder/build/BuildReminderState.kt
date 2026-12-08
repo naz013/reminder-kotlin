@@ -20,6 +20,9 @@ internal data class BuildReminderState(
   /** Opt-in alarm-clock-style escalation: repeats, bypasses Do Not Disturb, wakes the screen.
    * See [com.github.naz013.domain.reminder.v2.ReminderV2.isCritical]. */
   val isCriticalChecked: Boolean = false,
+  /** Shown only for countdown reminders on API 36+. */
+  val canShowLiveUpdate: Boolean = false,
+  val liveUpdateChecked: Boolean = false,
   val iconIndex: Int? = null,
   val colorIndex: Int? = null,
   val startAfterReminderId: String? = null,

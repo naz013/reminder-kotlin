@@ -1416,4 +1416,8 @@
     <string name="search_no_results">Нет результатов для \"%1$s\"</string>
     <string name="search_start_prompt">Ищите по напоминаниям, заметкам, дням рождения и другому</string>
     <string name="action_remind_me">Напомнить</string>
+    <string name="countdown_live_update">Живое обновление</string>
+    <string name="countdown_live_update_description">Показывать живой обратный отсчёт в строке состояния и на экране блокировки в последние 15 минут.</string>
+    <string name="countdown_live_update_channel_name">Живые обновления обратного отсчёта</string>
+    <string name="countdown_live_update_channel_description">Прогресс обратного отсчёта в реальном времени до срабатывания таймера</string>
 </resources>

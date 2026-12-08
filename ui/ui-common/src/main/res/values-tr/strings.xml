@@ -1405,4 +1405,8 @@
     <string name="search_no_results">\"%1$s\" için sonuç yok</string>
     <string name="search_start_prompt">Hatırlatıcılarda, notlarda, doğum günlerinde ve daha fazlasında arayın</string>
     <string name="action_remind_me">Bana hatırlat</string>
+    <string name="countdown_live_update">Canlı Güncelleme</string>
+    <string name="countdown_live_update_description">Son 15 dakikada durum çubuğunda ve kilit ekranında canlı geri sayım göster.</string>
+    <string name="countdown_live_update_channel_name">Geri sayım canlı güncellemeleri</string>
+    <string name="countdown_live_update_channel_description">Zamanlayıcı hatırlatıcısı çalmadan önce canlı geri sayım ilerlemesi</string>
 </resources>

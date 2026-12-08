@@ -1421,4 +1421,8 @@
     <string name="search_no_results">No results for \"%1$s\"</string>
     <string name="search_start_prompt">Search across your reminders, notes, birthdays and more</string>
     <string name="action_remind_me">Remind me</string>
+    <string name="countdown_live_update">Live Update</string>
+    <string name="countdown_live_update_description">Show a live countdown in the status bar and lock screen during the last 15 minutes.</string>
+    <string name="countdown_live_update_channel_name">Countdown live updates</string>
+    <string name="countdown_live_update_channel_description">Live countdown progress before a timer reminder fires</string>
 </resources>

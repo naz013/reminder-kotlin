@@ -1403,4 +1403,8 @@
     <string name="search_no_results">Inga resultat för \"%1$s\"</string>
     <string name="search_start_prompt">Sök bland dina påminnelser, anteckningar, födelsedagar och mer</string>
     <string name="action_remind_me">Påminn mig</string>
+    <string name="countdown_live_update">Direktuppdatering</string>
+    <string name="countdown_live_update_description">Visa en direktnedräkning i statusfältet och på låsskärmen under de sista 15 minuterna.</string>
+    <string name="countdown_live_update_channel_name">Direktuppdateringar för nedräkning</string>
+    <string name="countdown_live_update_channel_description">Direkt nedräkningsförlopp innan en timerpåminnelse utlöses</string>
 </resources>

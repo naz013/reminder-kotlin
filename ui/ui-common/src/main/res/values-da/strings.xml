@@ -1403,4 +1403,8 @@
     <string name="search_no_results">Ingen resultater for \"%1$s\"</string>
     <string name="search_start_prompt">Søg i dine påmindelser, noter, fødselsdage og mere</string>
     <string name="action_remind_me">Påmind mig</string>
+    <string name="countdown_live_update">Live-opdatering</string>
+    <string name="countdown_live_update_description">Vis en live-nedtælling i statuslinjen og på låseskærmen i de sidste 15 minutter.</string>
+    <string name="countdown_live_update_channel_name">Live-opdateringer for nedtælling</string>
+    <string name="countdown_live_update_channel_description">Live-nedtællingsstatus før en timerpåmindelse udløses</string>
 </resources>

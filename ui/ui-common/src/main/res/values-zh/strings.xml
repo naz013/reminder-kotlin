@@ -1395,4 +1395,8 @@
     <string name="search_no_results">未找到\"%1$s\"的结果</string>
     <string name="search_start_prompt">搜索您的提醒、笔记、生日等</string>
     <string name="action_remind_me">提醒我</string>
+    <string name="countdown_live_update">实时更新</string>
+    <string name="countdown_live_update_description">在最后 15 分钟内在状态栏和锁屏上显示实时倒计时。</string>
+    <string name="countdown_live_update_channel_name">倒计时实时更新</string>
+    <string name="countdown_live_update_channel_description">计时器提醒触发前的实时倒计时进度</string>
 </resources>

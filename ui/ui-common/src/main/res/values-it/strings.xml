@@ -1411,4 +1411,8 @@
     <string name="search_no_results">Nessun risultato per \"%1$s\"</string>
     <string name="search_start_prompt">Cerca tra promemoria, note, compleanni e altro</string>
     <string name="action_remind_me">Ricordamelo</string>
+    <string name="countdown_live_update">Aggiornamento in tempo reale</string>
+    <string name="countdown_live_update_description">Mostra un conto alla rovescia in tempo reale nella barra di stato e nella schermata di blocco negli ultimi 15 minuti.</string>
+    <string name="countdown_live_update_channel_name">Aggiornamenti in tempo reale del conto alla rovescia</string>
+    <string name="countdown_live_update_channel_description">Avanzamento del conto alla rovescia in tempo reale prima che scatti un promemoria con timer</string>
 </resources>

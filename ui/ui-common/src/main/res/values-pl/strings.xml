@@ -1417,4 +1417,8 @@
     <string name="search_no_results">Brak wyników dla \"%1$s\"</string>
     <string name="search_start_prompt">Przeszukuj przypomnienia, notatki, urodziny i więcej</string>
     <string name="action_remind_me">Przypomnij mi</string>
+    <string name="countdown_live_update">Aktualizacja na żywo</string>
+    <string name="countdown_live_update_description">Pokazuj odliczanie na żywo na pasku stanu i ekranie blokady przez ostatnie 15 minut.</string>
+    <string name="countdown_live_update_channel_name">Aktualizacje na żywo odliczania</string>
+    <string name="countdown_live_update_channel_description">Postęp odliczania na żywo przed uruchomieniem przypomnienia z minutnikiem</string>
 </resources>

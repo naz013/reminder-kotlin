@@ -57,6 +57,7 @@ import com.github.naz013.feature.reminder.build.logic.builderstate.ReminderPredi
 import com.github.naz013.feature.reminder.build.quickstart.QuickStartOption
 import com.github.naz013.feature.reminder.compose.AppearanceRow
 import com.github.naz013.feature.reminder.compose.CriticalRow
+import com.github.naz013.feature.reminder.compose.LiveUpdateRow
 import com.github.naz013.feature.reminder.compose.OfflineOnlyRow
 import com.github.naz013.feature.reminder.compose.StartAfterRow
 import com.github.naz013.feature.reminder.note.UiNoteList
@@ -103,6 +104,8 @@ internal fun BuildReminderScreen(
   canSetOfflineOnly: Boolean,
   offlineOnlyChecked: Boolean,
   isCriticalChecked: Boolean,
+  canShowLiveUpdate: Boolean,
+  liveUpdateChecked: Boolean,
   iconIndex: Int?,
   hasColor: Boolean,
   colorPickerIndex: Int,
@@ -120,6 +123,7 @@ internal fun BuildReminderScreen(
   onPresetNameChange: (String) -> Unit,
   onOfflineOnlyChange: (Boolean) -> Unit,
   onCriticalChange: (Boolean) -> Unit,
+  onLiveUpdateChange: (Boolean) -> Unit,
   onIconSelected: (Int?) -> Unit,
   onColorSelected: (Int) -> Unit,
   onColorCleared: () -> Unit,
@@ -277,6 +281,15 @@ internal fun BuildReminderScreen(
             checked = isCriticalChecked,
             onCheckedChange = onCriticalChange,
           )
+        }
+
+        if (canShowLiveUpdate) {
+          item(key = "live_update") {
+            LiveUpdateRow(
+              checked = liveUpdateChecked,
+              onCheckedChange = onLiveUpdateChange,
+            )
+          }
         }
 
         if (canSetOfflineOnly) {
@@ -609,6 +622,8 @@ private fun PreviewBuildReminderScreenEmpty() {
       canSetOfflineOnly = false,
       offlineOnlyChecked = false,
       isCriticalChecked = false,
+      canShowLiveUpdate = false,
+      liveUpdateChecked = false,
       iconIndex = null,
       hasColor = false,
       colorPickerIndex = -1,
@@ -626,6 +641,7 @@ private fun PreviewBuildReminderScreenEmpty() {
       onPresetNameChange = {},
       onOfflineOnlyChange = {},
       onCriticalChange = {},
+      onLiveUpdateChange = {},
       onIconSelected = {},
       onColorSelected = {},
       onColorCleared = {},

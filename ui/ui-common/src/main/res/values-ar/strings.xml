@@ -1427,4 +1427,8 @@
     <string name="search_no_results">لا توجد نتائج لـ \"%1$s\"</string>
     <string name="search_start_prompt">ابحث في التذكيرات والملاحظات وأعياد الميلاد والمزيد</string>
     <string name="action_remind_me">ذكرني</string>
+    <string name="countdown_live_update">التحديث المباشر</string>
+    <string name="countdown_live_update_description">إظهار عداد تنازلي مباشر في شريط الحالة وشاشة القفل خلال آخر 15 دقيقة.</string>
+    <string name="countdown_live_update_channel_name">التحديثات المباشرة للعد التنازلي</string>
+    <string name="countdown_live_update_channel_description">تقدم العد التنازلي المباشر قبل انطلاق تذكير المؤقت</string>
 </resources>

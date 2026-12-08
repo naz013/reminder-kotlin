@@ -1401,4 +1401,8 @@
     <string name="search_no_results">\"%1$s\" के लिए कोई परिणाम नहीं</string>
     <string name="search_start_prompt">अपने रिमाइंडर, नोट्स, जन्मदिन और अन्य में खोजें</string>
     <string name="action_remind_me">मुझे याद दिलाएं</string>
+    <string name="countdown_live_update">लाइव अपडेट</string>
+    <string name="countdown_live_update_description">अंतिम 15 मिनट के दौरान स्टेटस बार और लॉक स्क्रीन पर लाइव काउंटडाउन दिखाएं।</string>
+    <string name="countdown_live_update_channel_name">काउंटडाउन लाइव अपडेट</string>
+    <string name="countdown_live_update_channel_description">टाइमर रिमाइंडर बजने से पहले लाइव काउंटडाउन प्रगति</string>
 </resources>

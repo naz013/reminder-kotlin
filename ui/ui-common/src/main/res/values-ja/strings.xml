@@ -1395,4 +1395,8 @@
     <string name="search_no_results">「%1$s」の結果はありません</string>
     <string name="search_start_prompt">リマインダー、メモ、誕生日などを検索</string>
     <string name="action_remind_me">リマインドする</string>
+    <string name="countdown_live_update">ライブアップデート</string>
+    <string name="countdown_live_update_description">残り15分間、ステータスバーとロック画面にライブカウントダウンを表示します。</string>
+    <string name="countdown_live_update_channel_name">カウントダウンのライブアップデート</string>
+    <string name="countdown_live_update_channel_description">タイマーリマインダーが作動する前のライブカウントダウン進行状況</string>
 </resources>

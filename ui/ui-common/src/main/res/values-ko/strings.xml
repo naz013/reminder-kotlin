@@ -1395,4 +1395,8 @@
     <string name="search_no_results">\"%1$s\"에 대한 결과 없음</string>
     <string name="search_start_prompt">미리 알림, 메모, 생일 등을 검색하세요</string>
     <string name="action_remind_me">알림 받기</string>
+    <string name="countdown_live_update">실시간 업데이트</string>
+    <string name="countdown_live_update_description">마지막 15분 동안 상태 표시줄과 잠금 화면에 실시간 카운트다운을 표시합니다.</string>
+    <string name="countdown_live_update_channel_name">카운트다운 실시간 업데이트</string>
+    <string name="countdown_live_update_channel_description">타이머 알림이 울리기 전 실시간 카운트다운 진행 상황</string>
 </resources>

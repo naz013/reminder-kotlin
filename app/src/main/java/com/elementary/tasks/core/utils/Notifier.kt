@@ -67,6 +67,7 @@ class Notifier(
       createNotificationChannel(createCalendarEventChannel())
       createNotificationChannel(createFocusTimerChannel())
       createNotificationChannel(createRoutineRunChannel())
+      createNotificationChannel(createCountdownLiveUpdateChannel())
     }
   }
 
@@ -228,6 +229,19 @@ class Notifier(
     return channel
   }
 
+  private fun createCountdownLiveUpdateChannel(): NotificationChannel {
+    val name = context.getString(R.string.countdown_live_update_channel_name)
+    val description = context.getString(R.string.countdown_live_update_channel_description)
+    val channel =
+      NotificationChannel(CHANNEL_COUNTDOWN_LIVE_UPDATE, name, NotificationManager.IMPORTANCE_LOW)
+    channel.description = description
+    channel.enableVibration(false)
+    channel.setSound(null, null)
+    channel.setShowBadge(false)
+    channel.lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+    return channel
+  }
+
   fun notify(
     id: Int,
     notification: Notification,
@@ -240,6 +254,22 @@ class Notifier(
       }
     } else {
       getManager()?.notify(id, notification)
+    }
+  }
+
+  fun notify(
+    tag: String,
+    id: Int,
+    notification: Notification,
+  ) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+      if (Permissions.isNotificationsAllowed(context)) {
+        getManager()?.notify(tag, id, notification)
+      } else {
+        Logger.i(TAG, "Notification not allowed by user")
+      }
+    } else {
+      getManager()?.notify(tag, id, notification)
     }
   }
 
@@ -295,6 +325,13 @@ class Notifier(
 
   override fun cancel(id: Int) {
     getManager()?.cancel(id)
+  }
+
+  fun cancel(
+    tag: String,
+    id: Int,
+  ) {
+    getManager()?.cancel(tag, id)
   }
 
   // Checked for Notification permission
@@ -469,5 +506,6 @@ class Notifier(
     const val CHANNEL_CALENDAR_EVENT = "reminder.channel.calendar_event"
     const val CHANNEL_FOCUS_TIMER = "reminder.channel.focus_timer"
     const val CHANNEL_ROUTINE_RUN = "reminder.channel.routine_run"
+    const val CHANNEL_COUNTDOWN_LIVE_UPDATE = "reminder.channel.countdown_live_update"
   }
 }

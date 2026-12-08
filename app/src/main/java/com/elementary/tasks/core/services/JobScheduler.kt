@@ -6,6 +6,9 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import com.elementary.tasks.countdown.CountdownLiveUpdateController
+import com.elementary.tasks.countdown.CountdownLiveUpdateSchedule
+import com.elementary.tasks.countdown.CountdownNotificationPlanner
 import com.elementary.tasks.core.services.alarm.AlarmReceiver
 import com.elementary.tasks.core.services.event.AutoBackupEventTask
 import com.elementary.tasks.core.services.event.BirthdayEventTask
@@ -21,6 +24,7 @@ import com.github.naz013.common.intent.PendingIntentWrapper
 import com.github.naz013.datecalc.DateTimeManager
 import com.github.naz013.domain.GoogleCalendarEvent
 import com.github.naz013.domain.GoogleTask
+import com.github.naz013.domain.reminder.v2.RecurrenceRule
 import com.github.naz013.domain.reminder.v2.ReminderV2
 import com.github.naz013.feature.common.android.SystemServiceProvider
 import com.github.naz013.feature.googletask.work.SaveNewTaskTask
@@ -38,13 +42,14 @@ import com.google.gson.Gson
 import java.util.Calendar
 import java.util.concurrent.TimeUnit
 
-class JobScheduler(
+class JobScheduler internal constructor(
   private val context: Context,
   private val prefs: Prefs,
   private val dateTimeManager: DateTimeManager,
   private val systemServiceProvider: SystemServiceProvider,
   private val eventDateTimeCalculatorV2: EventDateTimeCalculatorV2,
   private val workScheduler: WorkScheduler,
+  private val countdownLiveUpdateController: CountdownLiveUpdateController? = null,
 ) : JobSchedulerApi {
 
   override fun scheduleBirthdaysCheck() {
@@ -259,6 +264,7 @@ class JobScheduler(
       bundle =
         Bundle().apply {
           putString(IntentKeys.INTENT_ID, uuId)
+          putInt(AlarmReceiver.EXTRA_UNIQUE_ID, requestCode)
         },
       millis = System.currentTimeMillis() + millis,
       requestCode = requestCode,
@@ -295,15 +301,76 @@ class JobScheduler(
         return
       }
 
+    cancelCountdownLiveUpdate(reminderV2.uniqueId)
+
     scheduleWithAlarm(
       action = AlarmReceiver.ACTION_REMINDER,
       bundle =
         Bundle().apply {
           putString(IntentKeys.INTENT_ID, reminderV2.uuId)
+          putInt(AlarmReceiver.EXTRA_UNIQUE_ID, reminderV2.uniqueId)
         },
       millis = millis,
       requestCode = reminderV2.uniqueId,
     )
+
+    scheduleCountdownLiveUpdateIfNeeded(reminderV2, millis)
+  }
+
+  private fun scheduleCountdownLiveUpdateIfNeeded(
+    reminderV2: ReminderV2,
+    fireMillis: Long,
+  ) {
+    val countdown = reminderV2.recurrence as? RecurrenceRule.Countdown
+    val schedule =
+      CountdownNotificationPlanner.decideSchedule(
+        liveUpdateEnabled = reminderV2.liveUpdateEnabled,
+        isCountdown = countdown != null,
+        fireTimeMillis = fireMillis,
+        totalDurationMillis = countdown?.after ?: 0L,
+        nowMillis = System.currentTimeMillis(),
+        sdkInt = Build.VERSION.SDK_INT,
+      )
+    when (schedule) {
+      CountdownLiveUpdateSchedule.None -> Unit
+      is CountdownLiveUpdateSchedule.ShowNow -> {
+        countdownLiveUpdateController?.show(
+          reminder = reminderV2,
+          windowStartMillis = schedule.windowStartMillis,
+          fireTimeMillis = schedule.fireTimeMillis,
+        )
+      }
+      is CountdownLiveUpdateSchedule.ScheduleAt -> {
+        scheduleWithAlarm(
+          action = AlarmReceiver.ACTION_COUNTDOWN_LIVE_UPDATE,
+          bundle =
+            Bundle().apply {
+              putString(IntentKeys.INTENT_ID, reminderV2.uuId)
+              putLong(AlarmReceiver.EXTRA_WINDOW_START_MILLIS, schedule.windowStartMillis)
+              putLong(AlarmReceiver.EXTRA_FIRE_TIME_MILLIS, schedule.fireTimeMillis)
+            },
+          millis = schedule.triggerAtMillis,
+          requestCode = reminderV2.uniqueId,
+        )
+      }
+    }
+  }
+
+  private fun cancelCountdownLiveUpdate(requestCode: Int) {
+    val intent =
+      Intent(context, AlarmReceiver::class.java).apply {
+        action = AlarmReceiver.ACTION_COUNTDOWN_LIVE_UPDATE
+      }
+    val pendingIntent =
+      PendingIntentWrapper.getBroadcast(
+        context = context,
+        requestCode = requestCode,
+        intent = intent,
+        flags = PendingIntent.FLAG_CANCEL_CURRENT,
+        ignoreIn13 = false,
+      )
+    systemServiceProvider.provideAlarmManager()?.cancel(pendingIntent)
+    countdownLiveUpdateController?.cancel(requestCode)
   }
 
   private fun scheduleWithAlarm(
@@ -366,6 +433,7 @@ class JobScheduler(
         ignoreIn13 = false,
       )
     systemServiceProvider.provideAlarmManager()?.cancel(pendingIntent)
+    cancelCountdownLiveUpdate(requestCode)
   }
 
   override fun scheduleGoogleCalendarEvent(event: GoogleCalendarEvent) {

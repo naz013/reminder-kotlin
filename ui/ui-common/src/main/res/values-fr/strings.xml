@@ -1411,4 +1411,8 @@
     <string name="search_no_results">Aucun résultat pour \"%1$s\"</string>
     <string name="search_start_prompt">Recherchez dans vos rappels, notes, anniversaires et plus</string>
     <string name="action_remind_me">Me le rappeler</string>
+    <string name="countdown_live_update">Mise à jour en direct</string>
+    <string name="countdown_live_update_description">Afficher un compte à rebours en direct dans la barre d\'état et sur l\'écran de verrouillage pendant les 15 dernières minutes.</string>
+    <string name="countdown_live_update_channel_name">Mises à jour en direct du compte à rebours</string>
+    <string name="countdown_live_update_channel_description">Progression en direct du compte à rebours avant le déclenchement d\'un rappel minuteur</string>
 </resources>

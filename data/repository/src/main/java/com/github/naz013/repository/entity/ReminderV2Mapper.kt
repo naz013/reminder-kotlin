@@ -60,7 +60,8 @@ internal fun ReminderV2.toEntity(): ReminderV2Entity {
     iconIndex = iconIndex,
     colorIndex = colorIndex,
     startAfterReminderId = startAfterReminderId,
-    timeZoneId = timeZoneId
+    timeZoneId = timeZoneId,
+    liveUpdateEnabled = liveUpdateEnabled
   )
 }
 
@@ -95,7 +96,8 @@ internal fun ReminderV2Entity.toDomain(): ReminderV2 {
     iconIndex = iconIndex,
     colorIndex = colorIndex,
     startAfterReminderId = startAfterReminderId,
-    timeZoneId = timeZoneId
+    timeZoneId = timeZoneId,
+    liveUpdateEnabled = liveUpdateEnabled
   )
 }
 

@@ -1,6 +1,11 @@
 package com.github.naz013.feature.reminder.build
 
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
 import android.os.Build
+import android.provider.Settings
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
@@ -102,6 +107,7 @@ private fun MainEntry(
   // resolution matches by KClass, and two same-typed values (id: String, deepLinkText: String?)
   // in one parametersOf() list resolved ambiguously - id's value was leaking into deepLinkText.
   val viewModel = koinViewModel<BuildReminderViewModel> { parametersOf(key) }
+  val context = LocalContext.current
   Logger.i("BuildReminderNavGraph", "Opening the reminder edit screen for id: ${Logger.data(viewModel.id)}")
 
   val dialogDispatcher = rememberDialogDispatcher()
@@ -193,6 +199,10 @@ private fun MainEntry(
         if (backStack.size > 1) backStack.removeLastOrNull()
         backStack.add(TodoEditNavKey.Main(id = event.id))
       }
+
+      BuildReminderViewModel.ViewModelEvent.OpenPromotedNotificationSettings -> {
+        openPromotedNotificationSettings(context)
+      }
     }
   }
 
@@ -215,6 +225,8 @@ private fun MainEntry(
       canSetOfflineOnly = state.canSetOfflineOnly,
       offlineOnlyChecked = state.offlineOnlyChecked,
       isCriticalChecked = state.isCriticalChecked,
+      canShowLiveUpdate = state.canShowLiveUpdate,
+      liveUpdateChecked = state.liveUpdateChecked,
       iconIndex = state.iconIndex,
       hasColor = state.hasColor,
       colorPickerIndex = state.colorPickerIndex,
@@ -236,6 +248,7 @@ private fun MainEntry(
       onPresetNameChange = viewModel::onPresetNameChange,
       onOfflineOnlyChange = viewModel::onOfflineOnlyChange,
       onCriticalChange = viewModel::onCriticalChange,
+      onLiveUpdateChange = viewModel::onLiveUpdateChange,
       onIconSelected = viewModel::onIconSelected,
       onColorSelected = viewModel::onColorSelected,
       onColorCleared = viewModel::onColorCleared,
@@ -369,5 +382,18 @@ private fun deleteReminder(
       negativeButtonRes = R.string.no,
       onPositive = { viewModel.moveToTrash() },
     )
+  }
+}
+
+private fun openPromotedNotificationSettings(context: Context) {
+  if (Build.VERSION.SDK_INT < Build.VERSION_CODES.BAKLAVA) return
+  val intent =
+    Intent(Settings.ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS).apply {
+      putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+    }
+  try {
+    context.startActivity(intent)
+  } catch (e: ActivityNotFoundException) {
+    Logger.w("BuildReminderNavGraph", "Promoted notification settings activity not found: ${e.message}")
   }
 }

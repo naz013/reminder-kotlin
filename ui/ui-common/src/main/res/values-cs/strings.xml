@@ -1417,4 +1417,8 @@
     <string name="search_no_results">Žádné výsledky pro \"%1$s\"</string>
     <string name="search_start_prompt">Hledejte v připomínkách, poznámkách, narozeninách a dalších</string>
     <string name="action_remind_me">Připomenout</string>
+    <string name="countdown_live_update">Živá aktualizace</string>
+    <string name="countdown_live_update_description">Zobrazit živý odpočet ve stavovém řádku a na zamykací obrazovce během posledních 15 minut.</string>
+    <string name="countdown_live_update_channel_name">Živé aktualizace odpočtu</string>
+    <string name="countdown_live_update_channel_description">Živý průběh odpočtu před spuštěním připomínky časovače</string>
 </resources>

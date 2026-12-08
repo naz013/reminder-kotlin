@@ -50,7 +50,10 @@ data class ReminderV2(
    * deleting or archiving the predecessor activates it and clears the link. */
   val startAfterReminderId: String? = null,
   /** IANA zone id (e.g. Europe/Berlin) the wall-clock time is interpreted in; null = floating (device zone). */
-  val timeZoneId: String? = null
+  val timeZoneId: String? = null,
+  /** Opt-in Android 16+ Live Update progress notification during the final 15 minutes of a
+   * [RecurrenceRule.Countdown] reminder. Ignored on non-countdown reminders and API <= 35. */
+  val liveUpdateEnabled: Boolean = false
 ) {
 
   fun isLimited(): Boolean = recurrence.repeatLimitOrDefault() > 0

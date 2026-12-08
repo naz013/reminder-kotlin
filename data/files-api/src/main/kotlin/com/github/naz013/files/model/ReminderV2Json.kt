@@ -72,7 +72,9 @@ data class ReminderV2Json(
   @SerializedName("startAfterReminderId")
   val startAfterReminderId: String? = null,
   @SerializedName("timeZoneId")
-  val timeZoneId: String? = null
+  val timeZoneId: String? = null,
+  @SerializedName("liveUpdateEnabled")
+  val liveUpdateEnabled: Boolean = false
 )
 
 /** Wire shape for [com.github.naz013.domain.reminder.v2.NotificationSettingsOverride] вЂ” every field optional. */

@@ -13,6 +13,7 @@ import com.elementary.tasks.core.notes.AppNoteFontProvider
 import com.elementary.tasks.core.notes.AppNoteNotifier
 import com.elementary.tasks.core.notes.AppNotePreferences
 import com.elementary.tasks.core.onboarding.AppOnboardingPreferences
+import com.elementary.tasks.countdown.CountdownLiveUpdateController
 import com.elementary.tasks.core.services.JobScheduler
 import com.elementary.tasks.core.services.action.habit.HabitNudgeNotifierImpl
 import com.elementary.tasks.core.services.event.AutoBackupEventTask
@@ -79,7 +80,8 @@ val utilModule = module {
 
   factory { Notifier(get(), get(), get(), get(), get(), get(), get()) }
   factory { Notifier(get(), get(), get(), get(), get(), get(), get()) as NotificationApi }
-  factory { JobScheduler(get(), get(), get(), get(), get(), get()) as JobSchedulerApi }
+  single { CountdownLiveUpdateController(get(), get(), get(), get()) }
+  factory { JobScheduler(get(), get(), get(), get(), get(), get(), get()) as JobSchedulerApi }
 
   factory { ActivateAllActiveRemindersUseCase(get(), get()) }
   factory { HabitNudgeNotifierImpl(get(), get(), get()) as HabitNudgeNotifier }

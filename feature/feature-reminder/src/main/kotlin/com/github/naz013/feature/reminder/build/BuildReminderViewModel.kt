@@ -1,5 +1,6 @@
 package com.github.naz013.feature.reminder.build
 
+import android.os.Build
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -58,6 +59,7 @@ import com.github.naz013.domain.reminder.v2.ReminderAction
 import com.github.naz013.domain.reminder.v2.ReminderSchedule
 import com.github.naz013.domain.reminder.v2.ReminderV2
 import com.github.naz013.domain.sync.SyncState
+import com.github.naz013.feature.common.android.SystemServiceProvider
 import com.github.naz013.feature.common.coroutine.DispatcherProvider
 import com.github.naz013.feature.common.livedata.Event
 import com.github.naz013.feature.common.livedata.emit
@@ -153,6 +155,15 @@ internal class BuildReminderViewModel(
   private val findStartAfterCandidatesUseCase: FindStartAfterCandidatesUseCase,
   private val resolveChainedStartUseCase: ResolveChainedStartUseCase,
   private val sharedTextReminderParser: SharedTextReminderParser,
+  private val systemServiceProvider: SystemServiceProvider? = null,
+  private val sdkIntProvider: () -> Int = { Build.VERSION.SDK_INT },
+  private val canPostPromotedProvider: () -> Boolean = {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+      systemServiceProvider?.provideNotificationManager()?.canPostPromotedNotifications() ?: false
+    } else {
+      false
+    }
+  },
 ) : ViewModel() {
 
   val initialId = navKey.id
@@ -301,6 +312,15 @@ internal class BuildReminderViewModel(
     _state.update { it.copy(isCriticalChecked = checked) }
   }
 
+  fun onLiveUpdateChange(checked: Boolean) {
+    _state.update { it.copy(liveUpdateChecked = checked) }
+    if (checked && sdkIntProvider() >= LIVE_UPDATE_SDK && !canPostPromotedProvider()) {
+      viewModelScope.launch(dispatcherProvider.main()) {
+        event.emit(ViewModelEvent.OpenPromotedNotificationSettings)
+      }
+    }
+  }
+
   fun onIconSelected(index: Int?) {
     _state.update { it.copy(iconIndex = index) }
   }
@@ -408,6 +428,11 @@ internal class BuildReminderViewModel(
             }
           val finalV2 = withOfflineOnly.copy(
             isCritical = _state.value.isCriticalChecked,
+            liveUpdateEnabled = if (withOfflineOnly.recurrence is RecurrenceRule.Countdown) {
+              _state.value.liveUpdateChecked
+            } else {
+              false
+            },
             iconIndex = _state.value.iconIndex,
             colorIndex = _state.value.colorIndex,
             startAfterReminderId = _state.value.startAfterReminderId
@@ -669,6 +694,7 @@ internal class BuildReminderViewModel(
           isRemoved = seed.isRemoved,
           canSetOfflineOnly = false,
           isCriticalChecked = seed.isCritical,
+          liveUpdateChecked = seed.liveUpdateEnabled,
           iconIndex = seed.iconIndex,
           colorIndex = seed.colorIndex,
           startAfterReminderId = startAfter?.id,
@@ -958,6 +984,7 @@ internal class BuildReminderViewModel(
         isLoadingForEdit = false,
         canSetOfflineOnly = false,
         isCriticalChecked = reminderV2.isCritical,
+        liveUpdateChecked = reminderV2.liveUpdateEnabled,
         iconIndex = reminderV2.iconIndex,
         colorIndex = reminderV2.colorIndex,
         startAfterReminderId = startAfter?.id,
@@ -1112,13 +1139,17 @@ internal class BuildReminderViewModel(
   }
 
   private suspend fun updateSelector() {
-    val usedItems =
-      builderItemsLogic.getUsed().let {
-        uiBuilderItemsAdapter.calculateStates(it)
-      }
+    val rawUsedItems = builderItemsLogic.getUsed()
+    val usedItems = uiBuilderItemsAdapter.calculateStates(rawUsedItems)
 
     Logger.d(TAG, "Update selector: usedItems=${usedItems.size}")
-    _state.update { it.copy(builderItems = usedItems) }
+    val hasCountdown = rawUsedItems.any { it.biType == BiType.COUNTDOWN_TIMER }
+    _state.update {
+      it.copy(
+        builderItems = usedItems,
+        canShowLiveUpdate = sdkIntProvider() >= LIVE_UPDATE_SDK && hasCountdown,
+      )
+    }
 
     val errors =
       usedItems
@@ -1416,9 +1447,12 @@ internal class BuildReminderViewModel(
     data class RedirectToTodoEdit(
       val id: String,
     ) : ViewModelEvent
+
+    data object OpenPromotedNotificationSettings : ViewModelEvent
   }
 
   companion object {
     private const val TAG = "BuildReminderViewModel"
+    internal const val LIVE_UPDATE_SDK = 36
   }
 }

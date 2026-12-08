@@ -551,7 +551,8 @@ private fun ReminderV2Json.toDomain(): ReminderV2 = ReminderV2(
   iconIndex = iconIndex,
   colorIndex = colorIndex,
   startAfterReminderId = startAfterReminderId,
-  timeZoneId = timeZoneId.toKnownTimeZoneIdOrNull()
+  timeZoneId = timeZoneId.toKnownTimeZoneIdOrNull(),
+  liveUpdateEnabled = liveUpdateEnabled
 )
 
 private fun NotificationSettingsOverrideJson.toDomain(): NotificationSettingsOverride =
@@ -782,7 +783,8 @@ private fun ReminderV2.toJson(): ReminderV2Json {
     iconIndex = iconIndex,
     colorIndex = colorIndex,
     startAfterReminderId = startAfterReminderId,
-    timeZoneId = timeZoneId
+    timeZoneId = timeZoneId,
+    liveUpdateEnabled = liveUpdateEnabled
   )
 }
 

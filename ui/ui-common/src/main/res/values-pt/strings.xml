@@ -1411,4 +1411,8 @@
     <string name="search_no_results">Nenhum resultado para \"%1$s\"</string>
     <string name="search_start_prompt">Pesquise em seus lembretes, notas, aniversários e mais</string>
     <string name="action_remind_me">Lembrar-me</string>
+    <string name="countdown_live_update">Atualização ao vivo</string>
+    <string name="countdown_live_update_description">Mostrar uma contagem regressiva ao vivo na barra de status e na tela de bloqueio nos últimos 15 minutos.</string>
+    <string name="countdown_live_update_channel_name">Atualizações ao vivo da contagem regressiva</string>
+    <string name="countdown_live_update_channel_description">Progresso da contagem regressiva ao vivo antes de um lembrete de temporizador disparar</string>
 </resources>

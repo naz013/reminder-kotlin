@@ -1397,4 +1397,8 @@
     <string name="search_no_results">Tidak ada hasil untuk \"%1$s\"</string>
     <string name="search_start_prompt">Cari di pengingat, catatan, ulang tahun, dan lainnya</string>
     <string name="action_remind_me">Ingatkan saya</string>
+    <string name="countdown_live_update">Pembaruan Langsung</string>
+    <string name="countdown_live_update_description">Tampilkan hitung mundur langsung di bilah status dan layar kunci selama 15 menit terakhir.</string>
+    <string name="countdown_live_update_channel_name">Pembaruan langsung hitung mundur</string>
+    <string name="countdown_live_update_channel_description">Progres hitung mundur langsung sebelum pengingat timer berbunyi</string>
 </resources>

@@ -1401,4 +1401,8 @@
     <string name="search_no_results">Keine Ergebnisse für \"%1$s\"</string>
     <string name="search_start_prompt">Durchsuche Erinnerungen, Notizen, Geburtstage und mehr</string>
     <string name="action_remind_me">Erinnere mich</string>
+    <string name="countdown_live_update">Live-Update</string>
+    <string name="countdown_live_update_description">In den letzten 15 Minuten einen Live-Countdown in der Statusleiste und auf dem Sperrbildschirm anzeigen.</string>
+    <string name="countdown_live_update_channel_name">Countdown-Live-Updates</string>
+    <string name="countdown_live_update_channel_description">Live-Countdown-Fortschritt bevor eine Timer-Erinnerung ausgelöst wird</string>
 </resources>

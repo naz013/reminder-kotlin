@@ -1405,4 +1405,8 @@
     <string name="search_no_results">Няма резултати за \"%1$s\"</string>
     <string name="search_start_prompt">Търсете в напомнянията, бележките, рождените дни и други</string>
     <string name="action_remind_me">Напомни ми</string>
+    <string name="countdown_live_update">Обновяване на живо</string>
+    <string name="countdown_live_update_description">Показване на обратно броене на живо в лентата на състоянието и заключения екран през последните 15 минути.</string>
+    <string name="countdown_live_update_channel_name">Обновявания на живо за обратно броене</string>
+    <string name="countdown_live_update_channel_description">Напредък на обратното броене на живо преди задействане на таймера</string>
 </resources>

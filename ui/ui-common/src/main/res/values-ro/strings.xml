@@ -1411,4 +1411,8 @@
     <string name="search_no_results">Niciun rezultat pentru \"%1$s\"</string>
     <string name="search_start_prompt">Caută în mementouri, note, zile de naștere și altele</string>
     <string name="action_remind_me">Amintește-mi</string>
+    <string name="countdown_live_update">Actualizare live</string>
+    <string name="countdown_live_update_description">Afișează o numărătoare inversă live în bara de stare și pe ecranul de blocare în ultimele 15 minute.</string>
+    <string name="countdown_live_update_channel_name">Actualizări live pentru numărătoarea inversă</string>
+    <string name="countdown_live_update_channel_description">Progresul numărătorii inverse live înainte ca un memento cu cronometru să se declanșeze</string>
 </resources>
