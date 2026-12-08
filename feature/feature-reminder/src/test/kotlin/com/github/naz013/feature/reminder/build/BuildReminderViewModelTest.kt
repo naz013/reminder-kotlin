@@ -44,6 +44,7 @@ import com.github.naz013.platform.BuildInfo
 import com.github.naz013.datecalc.DateTimeManager
 import com.github.naz013.domain.PresetType
 import com.github.naz013.domain.RecurPreset
+import com.github.naz013.domain.reminder.BiType
 import com.github.naz013.domain.reminder.v2.RecurrenceRule
 import com.github.naz013.domain.reminder.v2.ReminderSchedule
 import com.github.naz013.domain.reminder.v2.ReminderV2
@@ -401,6 +402,119 @@ class BuildReminderViewModelTest : BaseTest() {
     createViewModel(deepLinkQuickAdd = quickAdd, deepLinkText = "pay rent")
 
     verify { builderItemsLogic.addNew(match { it is SummaryBuilderItem }) }
+  }
+
+  @Test
+  fun `init with a text deep link seeds schedule, recurrence, summary, and link builder items`() {
+    val localDateTime = LocalDateTime.of(2025, 6, 2, 10, 0)
+    val utcDateTime = LocalDateTime.of(2025, 6, 2, 8, 0)
+    val recurrence = RecurrenceRule.Daily(repeatInterval = 1)
+    every {
+      sharedTextReminderParser.parse(
+        text = "Read article https://example.com/a tomorrow at 10am",
+        subject = "Article",
+        now = any(),
+      )
+    } returns
+      ParsedSharedText(
+        summary = "Article",
+        linkUrl = "https://example.com/a",
+        startDateTime = localDateTime,
+        recurrence = recurrence,
+      )
+    every { dateTimeManager.localToUtc(localDateTime) } returns utcDateTime
+    val seedReminder = slot<ReminderV2>()
+    val decomposed = listOf(groupItem())
+    coEvery { reminderToBiDecomposer(capture(seedReminder)) } returns decomposed
+    val linkItem = WebAddressBuilderItem(title = "Link", description = null).apply {
+      modifier.update("https://example.com/a")
+    }
+    coEvery {
+      biFactory.createWithValue(BiType.LINK, "https://example.com/a", WebAddressBuilderItem::class.java)
+    } returns linkItem
+
+    createViewModel(
+      deepLinkText = "Read article https://example.com/a tomorrow at 10am",
+      deepLinkSubject = "Article",
+    )
+
+    assertEquals(recurrence, seedReminder.captured.recurrence)
+    assertEquals(utcDateTime, seedReminder.captured.schedule.startDateTime)
+    assertEquals(utcDateTime, seedReminder.captured.schedule.eventDateTime)
+    verify { builderItemsLogic.setAll(decomposed) }
+    verify {
+      builderItemsLogic.addNew(
+        match { it is SummaryBuilderItem && it.modifier.getValue() == "Article" },
+      )
+    }
+    verify { builderItemsLogic.addNew(linkItem) }
+  }
+
+  @Test
+  fun `init with a subject-only deep link parses empty text with subject and seeds summary`() {
+    every {
+      sharedTextReminderParser.parse(text = "", subject = "Call mom", now = any())
+    } returns
+      ParsedSharedText(
+        summary = "Call mom",
+        linkUrl = null,
+        startDateTime = null,
+        recurrence = null,
+      )
+
+    createViewModel(deepLinkText = null, deepLinkSubject = "Call mom")
+
+    coVerify(exactly = 0) { reminderToBiDecomposer(any()) }
+    verify {
+      builderItemsLogic.addNew(
+        match { it is SummaryBuilderItem && it.modifier.getValue() == "Call mom" },
+      )
+    }
+    coVerify(exactly = 0) { biFactory.createWithValue(BiType.LINK, any(), WebAddressBuilderItem::class.java) }
+  }
+
+  @Test
+  fun `init with a plain text deep link without url or schedule seeds only summary`() {
+    every {
+      sharedTextReminderParser.parse(text = "Buy milk", subject = null, now = any())
+    } returns
+      ParsedSharedText(
+        summary = "Buy milk",
+        linkUrl = null,
+        startDateTime = null,
+        recurrence = null,
+      )
+
+    createViewModel(deepLinkText = "Buy milk", deepLinkSubject = null)
+
+    coVerify(exactly = 0) { reminderToBiDecomposer(any()) }
+    verify {
+      builderItemsLogic.addNew(
+        match { it is SummaryBuilderItem && it.modifier.getValue() == "Buy milk" },
+      )
+    }
+    coVerify(exactly = 0) { biFactory.createWithValue(BiType.LINK, any(), WebAddressBuilderItem::class.java) }
+  }
+
+  @Test
+  fun `init with a text deep link that parses to blank summary adds an empty summary item`() {
+    every {
+      sharedTextReminderParser.parse(text = "   ", subject = null, now = any())
+    } returns
+      ParsedSharedText(
+        summary = "",
+        linkUrl = null,
+        startDateTime = null,
+        recurrence = null,
+      )
+
+    createViewModel(deepLinkText = "   ", deepLinkSubject = null)
+
+    verify {
+      builderItemsLogic.addNew(
+        match { it is SummaryBuilderItem && it.modifier.getValue() == "" },
+      )
+    }
   }
 
   @Test
