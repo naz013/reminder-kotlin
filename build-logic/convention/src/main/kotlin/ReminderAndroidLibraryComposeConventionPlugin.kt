@@ -17,9 +17,6 @@ class ReminderAndroidLibraryComposeConventionPlugin : Plugin<Project> {
         buildFeatures {
           compose = true
         }
-        composeOptions {
-          kotlinCompilerExtensionVersion = catalog.stringVersion("kotlinCompilerExtensionVersion")
-        }
 
         compileOptions {
           sourceCompatibility = JavaVersion.VERSION_17

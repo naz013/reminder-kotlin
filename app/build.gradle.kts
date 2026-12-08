@@ -160,9 +160,6 @@ extensions.configure<ApplicationExtension> {
     checkReleaseBuilds = false
     abortOnError = false
   }
-  composeOptions {
-    kotlinCompilerExtensionVersion = libs.versions.kotlinCompilerExtensionVersion.get()
-  }
 }
 
 play {

@@ -6,16 +6,15 @@ kotlinTargetJvm = "17"
 
 # Analysis
 detekt = "1.23.8"
-detekt-compose = "0.6.8"
+detekt-compose = "0.6.10"
 
 # Plugins
-agp = "9.3.2"
-kotlin = "2.4.21"
-google-services = "4.5.0"
+agp = "9.5.3"
+kotlin = "2.5.0"
+google-services = "4.6.0"
 crashlytics-gradle = "3.0.8"
 play-publisher = "4.1.1"
-ksp = "2.3.6"
-kotlinCompilerExtensionVersion = "1.5.15"
+ksp = "2.3.15"
 
 # Libraries
 firebase-bom = "35.1.0"
@@ -66,7 +65,7 @@ androidx-room = "2.8.5"
 androidx-navigation3 = "1.2.0"
 androidx-lifecycle-viewmodel-navigation3 = "2.11.0"
 
-kotlinx-serialization = "1.12.0"
+kotlinx-serialization = "1.13.0"
 
 material = "1.14.0"
 
