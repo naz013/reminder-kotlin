@@ -1,11 +1,13 @@
 package com.github.naz013.cloudapi.googledrive
 
+import android.accounts.Account
 import android.content.Context
 import com.github.naz013.cloudapi.CloudFile
 import com.github.naz013.cloudapi.CloudFileSearchParams
 import com.github.naz013.cloudapi.Source
 import com.github.naz013.files.FileConfig
 import com.github.naz013.logging.Logger
+import com.google.api.client.googleapis.extensions.android.accounts.GoogleAccountManager
 import com.google.api.client.googleapis.extensions.android.gms.auth.GoogleAccountCredential
 import com.google.api.client.http.InputStreamContent
 import com.google.api.client.http.javanet.NetHttpTransport
@@ -176,7 +178,11 @@ internal class GoogleDriveApiImpl(
         context,
         Collections.singleton(DriveScopes.DRIVE_APPDATA)
       )
-      credential.selectedAccountName = googleDriveAuthManager.getUserName()
+      val userName = googleDriveAuthManager.getUserName()
+      if (userName.isNotBlank()) {
+        // Set Account directly to avoid setSelectedAccountName's synchronous AccountManager binder IPC.
+        credential.selectedAccount = Account(userName, GoogleAccountManager.ACCOUNT_TYPE)
+      }
       drive = Drive.Builder(NetHttpTransport(), GsonFactory(), credential)
         .setApplicationName(APPLICATION_NAME)
         .build()

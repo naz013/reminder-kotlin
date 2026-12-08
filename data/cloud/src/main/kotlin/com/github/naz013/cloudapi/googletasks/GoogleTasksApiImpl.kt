@@ -1,9 +1,11 @@
 package com.github.naz013.cloudapi.googletasks
 
+import android.accounts.Account
 import android.content.Context
 import com.github.naz013.domain.GoogleTask
 import com.github.naz013.domain.GoogleTaskList
 import com.github.naz013.logging.Logger
+import com.google.api.client.googleapis.extensions.android.accounts.GoogleAccountManager
 import com.google.api.client.googleapis.extensions.android.gms.auth.GoogleAccountCredential
 import com.google.api.client.http.javanet.NetHttpTransport
 import com.google.api.client.json.gson.GsonFactory
@@ -38,7 +40,11 @@ internal class GoogleTasksApiImpl(
         context,
         Collections.singleton(TasksScopes.TASKS)
       )
-      credential.selectedAccountName = googleTasksAuthManager.getUserName()
+      val userName = googleTasksAuthManager.getUserName()
+      if (userName.isNotBlank()) {
+        // Set Account directly to avoid setSelectedAccountName's synchronous AccountManager binder IPC.
+        credential.selectedAccount = Account(userName, GoogleAccountManager.ACCOUNT_TYPE)
+      }
       tasks = Tasks.Builder(NetHttpTransport(), GsonFactory(), credential)
         .setApplicationName(APPLICATION_NAME)
         .build()
