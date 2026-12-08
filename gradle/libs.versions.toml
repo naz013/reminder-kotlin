@@ -18,7 +18,7 @@ play-publisher = "4.1.1"
 ksp = "2.3.15"
 
 # Libraries
-firebase-bom = "35.1.0"
+firebase-bom = "35.2.0"
 
 play-services-location = "21.4.0"
 play-services-maps = "20.1.0"
@@ -34,7 +34,7 @@ androidx-wear-protolayout = "1.4.2"
 androidx-credentials = "1.6.0"
 google-id = "1.2.1"
 
-ads-mobile-sdk = "1.6.0"
+ads-mobile-sdk = "1.7.0"
 install-referrer = "2.2"
 play-review = "2.0.2"
 
@@ -81,7 +81,7 @@ jsr305 = "3.0.2"
 okhttp3-logging-interceptor = "5.5.1"
 dropbox-core-sdk = "8.0.2"
 lib-recur = "0.17.1"
-commons-lang3 = "3.21.0"
+commons-lang3 = "3.22.0"
 threetenbp = "1.7.5"
 threetenabp = "1.4.9"
 lottie = "6.7.1"
@@ -92,13 +92,13 @@ pdfbox-android = "2.0.27.0"
 slf4j-api = "2.0.20"
 logback-android = "3.0.0"
 
-google-api-services-calendar = "v3-rev20260708-2.0.0"
-google-api-services-tasks = "v1-rev20251102-2.0.0"
-google-api-services-drive = "v3-rev20260823-2.0.0"
+google-api-services-calendar = "v3-rev20261030-2.9.2"
+google-api-services-tasks = "v1-rev20261201-2.9.2"
+google-api-services-drive = "v3-rev20261106-2.9.2"
 google-http-client-gson = "2.2.0"
-google-api-client-android = "2.9.2"
+google-api-client-android = "2.9.3"
 
-grpc = "1.85.1"
+grpc = "1.86.0"
 
 # Testing
 junit = "4.13.2"
