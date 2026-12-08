@@ -14,7 +14,7 @@ agp = "9.5.3"
 kotlin = "2.5.0"
 google-services = "4.6.0"
 crashlytics-gradle = "3.0.8"
-play-publisher = "4.1.1"
+play-publisher = "4.1.2"
 ksp = "2.3.15"
 
 # Libraries
