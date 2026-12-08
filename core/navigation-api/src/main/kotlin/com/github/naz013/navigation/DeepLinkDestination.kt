@@ -57,7 +57,8 @@ data class ViewReminderScreen(
 @Parcelize
 data class EditReminderScreen(
   val fromIntentItem: Boolean = false,
-  val deepLinkText: String? = null
+  val deepLinkText: String? = null,
+  val deepLinkSubject: String? = null,
 ) : DeepLinkDestination()
 
 @Parcelize

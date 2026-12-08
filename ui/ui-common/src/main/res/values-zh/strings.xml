@@ -1394,4 +1394,5 @@
     <string name="search_recent_title">最近搜索</string>
     <string name="search_no_results">未找到\"%1$s\"的结果</string>
     <string name="search_start_prompt">搜索您的提醒、笔记、生日等</string>
+    <string name="action_remind_me">提醒我</string>
 </resources>

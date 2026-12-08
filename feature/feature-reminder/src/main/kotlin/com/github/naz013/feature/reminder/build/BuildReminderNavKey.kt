@@ -12,6 +12,7 @@ sealed interface BuildReminderNavKey : NavKey {
     val deepLinkDateTimeMillis: Long? = null,
     val deepLinkTodo: Boolean = false,
     val deepLinkText: String? = null,
+    val deepLinkSubject: String? = null,
     val groupUuId: String? = null,
     val seedFromTodoEdit: Boolean = false,
     val isEditingExtend: Boolean = false,

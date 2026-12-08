@@ -1426,4 +1426,5 @@
     <string name="search_recent_title">عمليات البحث الأخيرة</string>
     <string name="search_no_results">لا توجد نتائج لـ \"%1$s\"</string>
     <string name="search_start_prompt">ابحث في التذكيرات والملاحظات وأعياد الميلاد والمزيد</string>
+    <string name="action_remind_me">ذكرني</string>
 </resources>

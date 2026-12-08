@@ -1402,4 +1402,5 @@
     <string name="search_recent_title">Senaste sökningar</string>
     <string name="search_no_results">Inga resultat för \"%1$s\"</string>
     <string name="search_start_prompt">Sök bland dina påminnelser, anteckningar, födelsedagar och mer</string>
+    <string name="action_remind_me">Påminn mig</string>
 </resources>

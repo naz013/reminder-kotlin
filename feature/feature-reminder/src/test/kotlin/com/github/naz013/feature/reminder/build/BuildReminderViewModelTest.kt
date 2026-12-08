@@ -127,6 +127,7 @@ class BuildReminderViewModelTest : BaseTest() {
   private val dropboxAuthManager = mockk<DropboxAuthManager>()
   private val findStartAfterCandidatesUseCase = mockk<FindStartAfterCandidatesUseCase>()
   private val resolveChainedStartUseCase = mockk<ResolveChainedStartUseCase>()
+  private val sharedTextReminderParser = mockk<SharedTextReminderParser>()
 
   @Before
   override fun setUp() {
@@ -170,6 +171,7 @@ class BuildReminderViewModelTest : BaseTest() {
     deepLinkDateTimeMillis: Long? = null,
     deepLinkTodo: Boolean = false,
     deepLinkText: String? = null,
+    deepLinkSubject: String? = null,
     seedFromTodoEdit: Boolean = false,
     isEditingExtend: Boolean = false,
     deepLinkQuickAdd: BuildReminderNavKey.Main.QuickAddDeepLink? = null,
@@ -182,6 +184,7 @@ class BuildReminderViewModelTest : BaseTest() {
         deepLinkDateTimeMillis = deepLinkDateTimeMillis,
         deepLinkTodo = deepLinkTodo,
         deepLinkText = deepLinkText,
+        deepLinkSubject = deepLinkSubject,
         seedFromTodoEdit = seedFromTodoEdit,
         isEditingExtend = isEditingExtend,
         deepLinkQuickAdd = deepLinkQuickAdd,
@@ -234,6 +237,7 @@ class BuildReminderViewModelTest : BaseTest() {
       dropboxAuthManager = dropboxAuthManager,
       findStartAfterCandidatesUseCase = findStartAfterCandidatesUseCase,
       resolveChainedStartUseCase = resolveChainedStartUseCase,
+      sharedTextReminderParser = sharedTextReminderParser,
     )
 
   @Test

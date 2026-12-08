@@ -1402,4 +1402,5 @@
     <string name="search_recent_title">Recente zoekopdrachten</string>
     <string name="search_no_results">Geen resultaten voor \"%1$s\"</string>
     <string name="search_start_prompt">Zoek in je herinneringen, notities, verjaardagen en meer</string>
+    <string name="action_remind_me">Herinner mij</string>
 </resources>

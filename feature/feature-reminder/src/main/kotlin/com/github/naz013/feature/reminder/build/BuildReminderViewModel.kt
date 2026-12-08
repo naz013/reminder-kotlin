@@ -152,6 +152,7 @@ internal class BuildReminderViewModel(
   private val dropboxAuthManager: DropboxAuthManager,
   private val findStartAfterCandidatesUseCase: FindStartAfterCandidatesUseCase,
   private val resolveChainedStartUseCase: ResolveChainedStartUseCase,
+  private val sharedTextReminderParser: SharedTextReminderParser,
 ) : ViewModel() {
 
   val initialId = navKey.id
@@ -174,6 +175,7 @@ internal class BuildReminderViewModel(
       !navKey.deepLinkTodo &&
       !navKey.seedFromTodoEdit &&
       navKey.deepLinkText == null &&
+      navKey.deepLinkSubject == null &&
       navKey.groupUuId == null
 
   private val isCloudLoggedIn: Boolean =
@@ -464,7 +466,8 @@ internal class BuildReminderViewModel(
 
         navKey.deepLinkQuickAdd != null -> readQuickAddDeepLink(navKey.deepLinkQuickAdd)
 
-        navKey.deepLinkText != null -> readTextDeepLink(navKey.deepLinkText)
+        navKey.deepLinkText != null || navKey.deepLinkSubject != null ->
+          readTextDeepLink(navKey.deepLinkText.orEmpty(), navKey.deepLinkSubject)
 
         navKey.groupUuId != null -> readGroupDeepLink(navKey.groupUuId)
 
@@ -681,13 +684,49 @@ internal class BuildReminderViewModel(
     }
   }
 
-  private suspend fun readTextDeepLink(text: String) {
+  private suspend fun readTextDeepLink(
+    text: String,
+    subject: String?,
+  ) {
     while (builderItemsLogic.getAvailable().isEmpty()) {
       delay(50.milliseconds)
     }
     Logger.i(TAG, "Handle reminder text Deep Link")
-    addSummaryItemToBuilder(text)
+    val parsed = sharedTextReminderParser.parse(text = text, subject = subject)
+    if (parsed.startDateTime != null) {
+      val utcDateTime = dateTimeManager.localToUtc(parsed.startDateTime)
+      val seedReminder =
+        ReminderV2(
+          recurrence = parsed.recurrence ?: RecurrenceRule.Once,
+          schedule = ReminderSchedule(startDateTime = utcDateTime, eventDateTime = utcDateTime),
+        )
+      val builderItems = reminderToBiDecomposer(seedReminder)
+      if (builderItems.isNotEmpty()) {
+        builderItemsLogic.setAll(builderItems)
+      }
+      prefillTimeZoneIfNeeded()
+    }
+    if (parsed.summary.isNotBlank()) {
+      addSummaryItemToBuilder(parsed.summary)
+    } else {
+      addEmptySummaryItemToBuilderIfNeeded()
+    }
+    parsed.linkUrl?.let { addLinkItemToBuilder(it) }
     updateSelector()
+  }
+
+  private suspend fun addLinkItemToBuilder(url: String) {
+    val itemIndex = builderItemsLogic.getUsed().indexOfFirst { it.biType == BiType.LINK }
+    Logger.i(TAG, "Add Link builder item")
+    if (itemIndex == -1) {
+      biFactory
+        .createWithValue(BiType.LINK, url, WebAddressBuilderItem::class.java)
+        ?.also { builderItemsLogic.addNew(it) }
+    } else {
+      val item = builderItemsLogic.getUsed()[itemIndex] as? WebAddressBuilderItem ?: return
+      item.modifier.update(url)
+      builderItemsLogic.update(itemIndex, item)
+    }
   }
 
   /** Seeds the date/time/recurrence [quickAdd] recognized (REM-1221) by round-tripping a throwaway

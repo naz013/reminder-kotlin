@@ -1394,4 +1394,5 @@
     <string name="search_recent_title">최근 검색</string>
     <string name="search_no_results">\"%1$s\"에 대한 결과 없음</string>
     <string name="search_start_prompt">미리 알림, 메모, 생일 등을 검색하세요</string>
+    <string name="action_remind_me">알림 받기</string>
 </resources>

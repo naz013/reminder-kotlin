@@ -1416,4 +1416,5 @@
     <string name="search_recent_title">Ostatnie wyszukiwania</string>
     <string name="search_no_results">Brak wyników dla \"%1$s\"</string>
     <string name="search_start_prompt">Przeszukuj przypomnienia, notatki, urodziny i więcej</string>
+    <string name="action_remind_me">Przypomnij mi</string>
 </resources>

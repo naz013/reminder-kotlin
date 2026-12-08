@@ -19,25 +19,44 @@ class CreateReminderIntentActivity : LightThemedActivity() {
     val type = intent.type
     Logger.i(TAG, "Incoming intent with action: $action, type: $type")
 
-    if (action == Intent.ACTION_SEND && "text/plain" == type) {
-      val text = intent.getStringExtra(Intent.EXTRA_TEXT)
-      if (text == null) {
+    val text: String?
+    val subject: String?
+    when {
+      action == Intent.ACTION_SEND && "text/plain" == type -> {
+        text = intent.getStringExtra(Intent.EXTRA_TEXT)
+        subject = intent.getStringExtra(Intent.EXTRA_SUBJECT)
+      }
+      action == Intent.ACTION_PROCESS_TEXT && "text/plain" == type -> {
+        text = intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString()
+        subject = null
+      }
+      else -> {
+        Logger.i(TAG, "Unsupported action")
         finish()
         return
       }
-      navigator.navigate(
-        ActivityDestination(
-          screen = DestinationScreen.ReminderCreate,
-          extras = Bundle().apply { putString(Intent.EXTRA_TEXT, text) },
-          flags = Intent.FLAG_ACTIVITY_NEW_TASK,
-          isLoggedIn = true,
-          action = Intent.ACTION_VIEW,
-        ),
-      )
-    } else {
-      Logger.i(TAG, "Unsupported action")
-      finish()
     }
+
+    if (text.isNullOrBlank() && subject.isNullOrBlank()) {
+      finish()
+      return
+    }
+
+    navigator.navigate(
+      ActivityDestination(
+        screen = DestinationScreen.ReminderCreate,
+        extras = Bundle().apply {
+          putString(Intent.EXTRA_TEXT, text.orEmpty())
+          if (!subject.isNullOrBlank()) {
+            putString(Intent.EXTRA_SUBJECT, subject)
+          }
+        },
+        flags = Intent.FLAG_ACTIVITY_NEW_TASK,
+        isLoggedIn = true,
+        action = Intent.ACTION_VIEW,
+      ),
+    )
+    finish()
   }
 
   companion object {

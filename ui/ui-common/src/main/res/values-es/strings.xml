@@ -1410,4 +1410,5 @@
     <string name="search_recent_title">Búsquedas recientes</string>
     <string name="search_no_results">Sin resultados para \"%1$s\"</string>
     <string name="search_start_prompt">Busca en tus recordatorios, notas, cumpleaños y más</string>
+    <string name="action_remind_me">Recuérdame</string>
 </resources>

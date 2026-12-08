@@ -1410,4 +1410,5 @@
     <string name="search_recent_title">Căutări recente</string>
     <string name="search_no_results">Niciun rezultat pentru \"%1$s\"</string>
     <string name="search_start_prompt">Caută în mementouri, note, zile de naștere și altele</string>
+    <string name="action_remind_me">Amintește-mi</string>
 </resources>

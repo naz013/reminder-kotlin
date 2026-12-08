@@ -1396,4 +1396,5 @@
     <string name="search_recent_title">Tìm kiếm gần đây</string>
     <string name="search_no_results">Không có kết quả cho \"%1$s\"</string>
     <string name="search_start_prompt">Tìm trong lời nhắc, ghi chú, sinh nhật và hơn thế nữa</string>
+    <string name="action_remind_me">Nhắc tôi</string>
 </resources>

@@ -1404,4 +1404,5 @@
     <string name="search_recent_title">Son aramalar</string>
     <string name="search_no_results">\"%1$s\" için sonuç yok</string>
     <string name="search_start_prompt">Hatırlatıcılarda, notlarda, doğum günlerinde ve daha fazlasında arayın</string>
+    <string name="action_remind_me">Bana hatırlat</string>
 </resources>

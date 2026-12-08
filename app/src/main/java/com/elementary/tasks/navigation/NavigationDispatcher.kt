@@ -88,7 +88,11 @@ class NavigationDispatcher(
       DestinationScreen.BirthdayPreview -> ViewBirthdayScreen(id = bundle.getString(IntentKeys.INTENT_ID))
       DestinationScreen.GoogleTaskCreate -> EditGoogleTaskScreen
       DestinationScreen.GoogleTaskPreview -> ViewGoogleTaskScreen(id = bundle.getString(IntentKeys.INTENT_ID))
-      DestinationScreen.ReminderCreate -> EditReminderScreen(deepLinkText = bundle.getString(Intent.EXTRA_TEXT))
+      DestinationScreen.ReminderCreate ->
+        EditReminderScreen(
+          deepLinkText = bundle.getString(Intent.EXTRA_TEXT),
+          deepLinkSubject = bundle.getString(Intent.EXTRA_SUBJECT),
+        )
       DestinationScreen.ReminderPreview -> ViewReminderScreen(id = bundle.getString(IntentKeys.INTENT_ID))
       DestinationScreen.NoteCreate ->
         EditNoteScreen(

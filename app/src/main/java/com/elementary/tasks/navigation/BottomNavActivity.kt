@@ -268,6 +268,7 @@ class BottomNavActivity : BaseAuthActivity() {
             BuildReminderNavKey.Main(
               fromIntentItem = deepLinkDestination.fromIntentItem,
               deepLinkText = deepLinkDestination.deepLinkText,
+              deepLinkSubject = deepLinkDestination.deepLinkSubject,
             ),
           )
 

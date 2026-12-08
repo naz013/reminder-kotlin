@@ -6,6 +6,7 @@ import com.github.naz013.feature.reminder.apps.SelectApplicationViewModel
 import com.github.naz013.feature.reminder.build.ApplicationPickerResultHolder
 import com.github.naz013.feature.reminder.build.BuildReminderNavKey
 import com.github.naz013.feature.reminder.build.BuildReminderViewModel
+import com.github.naz013.feature.reminder.build.SharedTextReminderParser
 import com.github.naz013.feature.reminder.build.adapter.BiErrorForUiAdapter
 import com.github.naz013.feature.reminder.build.adapter.BiTypeForUiAdapter
 import com.github.naz013.feature.reminder.build.adapter.BiValueForUiAdapter
@@ -101,6 +102,7 @@ val featureReminderModule = module {
   viewModelOf(::SnoozePresetsSettingsViewModel)
 
   single { QuickAddParser() }
+  factory { SharedTextReminderParser(get(), get()) }
   viewModelOf(::QuickAddViewModel)
 
   viewModel { (id: String) ->
@@ -180,6 +182,7 @@ val featureReminderModule = module {
   viewModel { (key: BuildReminderNavKey.Main) ->
     BuildReminderViewModel(
       key,
+      get(),
       get(),
       get(),
       get(),

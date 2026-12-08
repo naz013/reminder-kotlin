@@ -1394,4 +1394,5 @@
     <string name="search_recent_title">最近の検索</string>
     <string name="search_no_results">「%1$s」の結果はありません</string>
     <string name="search_start_prompt">リマインダー、メモ、誕生日などを検索</string>
+    <string name="action_remind_me">リマインドする</string>
 </resources>

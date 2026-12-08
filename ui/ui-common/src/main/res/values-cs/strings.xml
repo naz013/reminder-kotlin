@@ -1416,4 +1416,5 @@
     <string name="search_recent_title">Nedávná hledání</string>
     <string name="search_no_results">Žádné výsledky pro \"%1$s\"</string>
     <string name="search_start_prompt">Hledejte v připomínkách, poznámkách, narozeninách a dalších</string>
+    <string name="action_remind_me">Připomenout</string>
 </resources>

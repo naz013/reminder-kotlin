@@ -1392,4 +1392,5 @@
     <string name="search_recent_title">การค้นหาล่าสุด</string>
     <string name="search_no_results">ไม่พบผลลัพธ์สำหรับ \"%1$s\"</string>
     <string name="search_start_prompt">ค้นหาในการเตือน บันทึก วันเกิด และอื่นๆ</string>
+    <string name="action_remind_me">เตือนฉัน</string>
 </resources>

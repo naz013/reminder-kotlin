@@ -1400,4 +1400,5 @@
     <string name="search_recent_title">हाल की खोजें</string>
     <string name="search_no_results">\"%1$s\" के लिए कोई परिणाम नहीं</string>
     <string name="search_start_prompt">अपने रिमाइंडर, नोट्स, जन्मदिन और अन्य में खोजें</string>
+    <string name="action_remind_me">मुझे याद दिलाएं</string>
 </resources>
