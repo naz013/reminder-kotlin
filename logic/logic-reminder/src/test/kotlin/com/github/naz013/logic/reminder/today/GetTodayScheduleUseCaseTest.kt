@@ -189,6 +189,59 @@ class GetTodayScheduleUseCaseTest {
   }
 
   @Test
+  fun `expands recurring calendar event with floating all-day UNTIL without crashing`() = runTest {
+    every { dateTimeManager.toMillis(any<LocalDateTime>()) } answers {
+      firstArg<LocalDateTime>().atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+    }
+    val series = calendarEvent(
+      deviceEventId = 10,
+      start = now.minusDays(3).withHour(9),
+      title = "Floating Until Date",
+    ).copy(rrule = "FREQ=DAILY;UNTIL=20261017")
+    coEvery { googleCalendarEventRepository.getVisible() } returns listOf(series)
+
+    val result = useCase(now)
+
+    val item = result.single() as TodayItem.CalendarEvent
+    assertEquals(LocalDateTime.of(2026, 10, 17, 9, 0), item.dateTime)
+  }
+
+  @Test
+  fun `expands recurring calendar event with floating date-time UNTIL without crashing`() = runTest {
+    every { dateTimeManager.toMillis(any<LocalDateTime>()) } answers {
+      firstArg<LocalDateTime>().atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+    }
+    val series = calendarEvent(
+      deviceEventId = 11,
+      start = now.minusDays(2).withHour(9),
+      title = "Floating Until DateTime",
+    ).copy(rrule = "FREQ=DAILY;UNTIL=20261020T235959")
+    coEvery { googleCalendarEventRepository.getVisible() } returns listOf(series)
+
+    val result = useCase(now)
+
+    val item = result.single() as TodayItem.CalendarEvent
+    assertEquals(LocalDateTime.of(2026, 10, 17, 9, 0), item.dateTime)
+  }
+
+  @Test
+  fun `excludes recurring calendar event whose floating UNTIL is before today`() = runTest {
+    every { dateTimeManager.toMillis(any<LocalDateTime>()) } answers {
+      firstArg<LocalDateTime>().atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+    }
+    val ended = calendarEvent(
+      deviceEventId = 12,
+      start = now.minusDays(5).withHour(9),
+      title = "Ended Series",
+    ).copy(rrule = "FREQ=DAILY;UNTIL=20261015")
+    coEvery { googleCalendarEventRepository.getVisible() } returns listOf(ended)
+
+    val result = useCase(now)
+
+    assertTrue(result.isEmpty())
+  }
+
+  @Test
   fun `shows timed calendar event that started yesterday and ends today`() = runTest {
     val event = calendarEvent(deviceEventId = 7, start = now.minusDays(1).withHour(22))
       .copy(endDateTime = now.withHour(2))

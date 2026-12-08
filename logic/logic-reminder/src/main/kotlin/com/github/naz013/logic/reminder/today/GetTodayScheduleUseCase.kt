@@ -123,10 +123,13 @@ class GetTodayScheduleUseCase(
     val startMillis = dateTimeManager.toMillis(start)
     val windowStart = dateTimeManager.toMillis(dayStart) - durationMillis
     val windowEnd = dateTimeManager.toMillis(dayEnd)
+    val timeZone = TimeZone.getDefault()
     return try {
-      val iterator = RecurrenceRule(rrule).iterator(DateTime(TimeZone.getDefault(), startMillis))
+      val rule = RecurrenceRule(rrule)
+      normalizeUntil(rule, timeZone)
+      val iterator = rule.iterator(DateTime(timeZone, startMillis))
       if (windowStart > startMillis) {
-        iterator.fastForward(DateTime(TimeZone.getDefault(), windowStart))
+        iterator.fastForward(DateTime(timeZone, windowStart))
       }
       val result = mutableListOf<LocalDateTime>()
       var guard = 0
@@ -139,6 +142,19 @@ class GetTodayScheduleUseCase(
     } catch (e: InvalidRecurrenceRuleException) {
       Logger.e(TAG, "Failed to parse recurrence rule: $rrule", e)
       listOf(start)
+    } catch (e: IllegalArgumentException) {
+      Logger.e(TAG, "Failed to evaluate recurrence rule: $rrule", e)
+      listOf(start)
+    }
+  }
+
+  private fun normalizeUntil(rule: RecurrenceRule, timeZone: TimeZone) {
+    val until = rule.until ?: return
+    if (!until.isFloating) return
+    rule.until = if (until.isAllDay) {
+      DateTime(timeZone, until.year, until.month, until.dayOfMonth, 23, 59, 59)
+    } else {
+      DateTime(timeZone, until.year, until.month, until.dayOfMonth, until.hours, until.minutes, until.seconds)
     }
   }
 
