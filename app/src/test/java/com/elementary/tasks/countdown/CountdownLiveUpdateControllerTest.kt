@@ -154,11 +154,42 @@ class CountdownLiveUpdateControllerTest : BaseTest() {
   @Test
   fun `showForReminderId posts notification for active countdown with live update enabled`() {
     coEvery { reminderV2Repository.getById("rem-1") } returns countdownReminder()
+    var completed = 0
 
     controller(nowMillis = 100_000L, sdkInt = 36)
-      .showForReminderId("rem-1", windowStartMillis = 50_000L, fireTimeMillis = 200_000L)
+      .showForReminderId("rem-1", windowStartMillis = 50_000L, fireTimeMillis = 200_000L) {
+        completed++
+      }
 
     verify(exactly = 1) { notifier.notify(CountdownLiveUpdateController.NOTIFICATION_TAG, 42, notification) }
+    assertEquals(1, completed)
+  }
+
+  @Test
+  fun `showForReminderId invokes onComplete on API 35 early return`() {
+    var completed = 0
+
+    controller(nowMillis = 100_000L, sdkInt = 35)
+      .showForReminderId("rem-1", windowStartMillis = 50_000L, fireTimeMillis = 200_000L) {
+        completed++
+      }
+
+    verify(exactly = 0) { notifier.notify(any<String>(), any(), any()) }
+    assertEquals(1, completed)
+  }
+
+  @Test
+  fun `showForReminderId invokes onComplete even when async lookup skips posting`() {
+    coEvery { reminderV2Repository.getById("missing") } returns null
+    var completed = 0
+
+    controller(nowMillis = 100_000L, sdkInt = 36)
+      .showForReminderId("missing", windowStartMillis = 50_000L, fireTimeMillis = 200_000L) {
+        completed++
+      }
+
+    verify(exactly = 0) { notifier.notify(any<String>(), any(), any()) }
+    assertEquals(1, completed)
   }
 
   @Test
