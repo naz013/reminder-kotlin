@@ -13,6 +13,7 @@ import com.github.naz013.feature.home.HomeScreenState
 import com.github.naz013.feature.home.ListState
 import com.github.naz013.feature.home.TimeSection
 import com.github.naz013.feature.home.TodaySchedule
+import com.github.naz013.feature.home.events
 import com.github.naz013.feature.home.withSelectedEvent
 import com.github.naz013.testing.mockDispatcherProvider
 import com.github.naz013.analytics.AnalyticsEventSender
@@ -39,8 +40,10 @@ import kotlinx.coroutines.test.runTest
 import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import com.github.naz013.domain.Birthday
+import com.github.naz013.domain.reminder.v2.ReminderV2
 import com.github.naz013.domain.sync.SyncState
 import com.github.naz013.logic.reminder.today.TodayBucket
 import com.github.naz013.logic.reminder.today.TodayItem
@@ -52,6 +55,7 @@ import com.github.naz013.repository.ReminderV2Repository
 import com.github.naz013.logic.reminder.usecase.RestoreReminderStatesUseCase
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.threeten.bp.LocalDateTime
 import org.junit.Before
@@ -866,6 +870,340 @@ class ScheduleHomeViewModelTest : BaseTest() {
       val result = viewModel.event.value!!.peekContent() as ScheduleHomeViewModel.ViewModelEvent.ShowRescheduleResult
       assertFalse(result.canUndo)
       coVerify(exactly = 0) { restoreReminderStatesUseCase(any()) }
+    }
+
+  @Test
+  fun `long pressing a reminder starts multi-select and marks it selected`() = runTest {
+    stubSchedule(listOf(overdueReminder("r1"), overdueReminder("r2")))
+    val current = observeLatestState()
+
+    viewModel.onEventLongClicked(homeEvent("r1"))
+
+    assertEquals(setOf("r1"), current().selectedIdsOnScreen())
+    assertEquals(1, current().selectedCount)
+  }
+
+  @Test
+  fun `long pressing a birthday does not start multi-select`() = runTest {
+    stubSchedule(listOf(overdueReminder("r1")))
+    val current = observeLatestState()
+
+    viewModel.onEventLongClicked(homeEvent("b1").copy(type = HomeEvent.EventType.Birthday))
+
+    assertEquals(0, current().selectedCount)
+  }
+
+  @Test
+  fun `tapping a reminder while selecting toggles it without opening details`() = runTest {
+    stubSchedule(listOf(overdueReminder("r1"), overdueReminder("r2")))
+    val current = observeLatestState()
+    viewModel.onEventLongClicked(homeEvent("r1"))
+
+    viewModel.onEventClicked(homeEvent("r2"))
+    assertEquals(setOf("r1", "r2"), current().selectedIdsOnScreen())
+    viewModel.onEventClicked(homeEvent("r1"))
+
+    assertEquals(setOf("r2"), current().selectedIdsOnScreen())
+    assertNull(viewModel.event.value?.peekContent())
+  }
+
+  @Test
+  fun `deselecting the last reminder exits selection so the next tap opens its details`() = runTest {
+    stubSchedule(listOf(overdueReminder("r1")))
+    val current = observeLatestState()
+    viewModel.onEventLongClicked(homeEvent("r1"))
+
+    viewModel.onEventClicked(homeEvent("r1"))
+    assertEquals(0, current().selectedCount)
+    viewModel.onEventClicked(homeEvent("r1"))
+
+    assertEquals(
+      ScheduleHomeViewModel.ViewModelEvent.OpenReminderDetails("r1"),
+      viewModel.event.value?.peekContent(),
+    )
+  }
+
+  @Test
+  fun `cancelling selection clears every selected reminder`() = runTest {
+    stubSchedule(listOf(overdueReminder("r1"), overdueReminder("r2")))
+    val current = observeLatestState()
+    viewModel.onEventLongClicked(homeEvent("r1"))
+    viewModel.onEventLongClicked(homeEvent("r2"))
+
+    viewModel.onSelectionCancel()
+
+    assertEquals(0, current().selectedCount)
+    assertTrue(current().selectedIdsOnScreen().isEmpty())
+  }
+
+  @Test
+  fun `tapping a birthday while selecting still opens its details and keeps the selection`() = runTest {
+    stubSchedule(listOf(overdueReminder("r1")))
+    val current = observeLatestState()
+    viewModel.onEventLongClicked(homeEvent("r1"))
+
+    viewModel.onEventClicked(homeEvent("b1").copy(type = HomeEvent.EventType.Birthday))
+
+    assertEquals(
+      ScheduleHomeViewModel.ViewModelEvent.OpenBirthdayDetails("b1"),
+      viewModel.event.value?.peekContent(),
+    )
+    assertEquals(1, current().selectedCount)
+  }
+
+  @Test
+  fun `selected reminders that leave the live list are dropped and do not come back selected`() = runTest {
+    val snapshots = MutableStateFlow(
+      TodaySnapshot(listOf(overdueReminder("r1"), overdueReminder("r2")), NOW),
+    )
+    stubSchedule(emptyList())
+    every { observeTodayScheduleUseCase() } returns snapshots
+    val current = observeLatestState()
+    viewModel.onEventLongClicked(homeEvent("r1"))
+    viewModel.onEventLongClicked(homeEvent("r2"))
+
+    snapshots.value = TodaySnapshot(listOf(overdueReminder("r2")), NOW)
+    assertEquals(setOf("r2"), current().selectedIdsOnScreen())
+    assertEquals(1, current().selectedCount)
+
+    snapshots.value = TodaySnapshot(listOf(overdueReminder("r1"), overdueReminder("r2")), NOW)
+    assertEquals(setOf("r2"), current().selectedIdsOnScreen())
+  }
+
+  @Test
+  fun `highlighting a reminder keeps it separate from the multi-selected one`() = runTest {
+    stubSchedule(listOf(overdueReminder("r1"), overdueReminder("r2")))
+    val current = observeLatestState()
+    viewModel.onEventLongClicked(homeEvent("r1"))
+
+    viewModel.onSelectedEventIdChanged("r2")
+
+    val byId = current().allEvents().associateBy { it.id }
+    assertTrue(byId.getValue("r1").isSelected)
+    assertFalse(byId.getValue("r1").isHighlighted)
+    assertTrue(byId.getValue("r2").isHighlighted)
+    assertFalse(byId.getValue("r2").isSelected)
+  }
+
+  @Test
+  fun `completing the selection completes each selected reminder and offers no undo`() = runTest {
+    val reminderA = mockk<ReminderV2>(relaxed = true)
+    val reminderB = mockk<ReminderV2>(relaxed = true)
+    stubSchedule(listOf(overdueReminder("a"), overdueReminder("b"), overdueReminder("c")))
+    coEvery { reminderV2Repository.getById("a") } returns reminderA
+    coEvery { reminderV2Repository.getById("b") } returns reminderB
+    coEvery { completeReminderUseCase(any()) } answers { firstArg() }
+    val current = observeLatestState()
+    viewModel.onEventLongClicked(homeEvent("a"))
+    viewModel.onEventLongClicked(homeEvent("b"))
+
+    viewModel.onCompleteSelectedClicked()
+
+    coVerify(exactly = 1) { completeReminderUseCase(reminderA) }
+    coVerify(exactly = 1) { completeReminderUseCase(reminderB) }
+    assertEquals(0, current().selectedCount)
+    assertNull(viewModel.undoDelete.latestEvent.value)
+    assertNull(viewModel.event.value?.peekContent())
+  }
+
+  @Test
+  fun `archiving the selection hides those reminders while the undo window is open`() = runTest {
+    stubSchedule(listOf(overdueReminder("a"), overdueReminder("b"), overdueReminder("c")))
+    stubBulkTexts()
+    val current = observeLatestState()
+    viewModel.onEventLongClicked(homeEvent("a"))
+    viewModel.onEventLongClicked(homeEvent("b"))
+
+    viewModel.onArchiveSelectedClicked()
+
+    assertEquals(listOf("c"), current().allEvents().map { it.id })
+    assertEquals(0, current().selectedCount)
+    assertEquals("archived", viewModel.undoDelete.latestEvent.value?.message)
+    coVerify(exactly = 0) { moveReminderToArchiveUseCase(any()) }
+  }
+
+  @Test
+  fun `undoing an archive restores the reminders and never archives them`() = runTest {
+    stubSchedule(listOf(overdueReminder("a"), overdueReminder("b"), overdueReminder("c")))
+    stubBulkTexts()
+    val current = observeLatestState()
+    viewModel.onEventLongClicked(homeEvent("a"))
+    viewModel.onEventLongClicked(homeEvent("b"))
+    viewModel.onArchiveSelectedClicked()
+
+    viewModel.undoDelete.undo(viewModel.undoDelete.latestEvent.value!!)
+    clearViewModel()
+
+    assertEquals(setOf("a", "b", "c"), current().allEvents().map { it.id }.toSet())
+    coVerify(exactly = 0) { moveReminderToArchiveUseCase(any()) }
+  }
+
+  @Test
+  fun `committing an archive moves each selected reminder to the archive`() = runTest {
+    stubSchedule(listOf(overdueReminder("a"), overdueReminder("b"), overdueReminder("c")))
+    stubBulkTexts()
+    coEvery { moveReminderToArchiveUseCase(any()) } just Runs
+    observeLatestState()
+    viewModel.onEventLongClicked(homeEvent("a"))
+    viewModel.onEventLongClicked(homeEvent("b"))
+    viewModel.onArchiveSelectedClicked()
+
+    viewModel.undoDelete.commit(viewModel.undoDelete.latestEvent.value!!)
+
+    coVerify(exactly = 1) { moveReminderToArchiveUseCase("a") }
+    coVerify(exactly = 1) { moveReminderToArchiveUseCase("b") }
+    coVerify(exactly = 0) { moveReminderToArchiveUseCase("c") }
+  }
+
+  @Test
+  fun `leaving the screen commits a pending archive instead of dropping it`() = runTest {
+    stubSchedule(listOf(overdueReminder("a")))
+    stubBulkTexts()
+    coEvery { moveReminderToArchiveUseCase(any()) } just Runs
+    observeLatestState()
+    viewModel.onEventLongClicked(homeEvent("a"))
+    viewModel.onArchiveSelectedClicked()
+
+    clearViewModel()
+
+    coVerify(exactly = 1) { moveReminderToArchiveUseCase("a") }
+  }
+
+  @Test
+  fun `deleting the selection hides the reminders and deletes each one once committed`() = runTest {
+    val reminderA = mockk<ReminderV2>(relaxed = true)
+    val reminderB = mockk<ReminderV2>(relaxed = true)
+    stubSchedule(listOf(overdueReminder("a"), overdueReminder("b"), overdueReminder("c")))
+    stubBulkTexts()
+    coEvery { reminderV2Repository.getById("a") } returns reminderA
+    coEvery { reminderV2Repository.getById("b") } returns reminderB
+    coEvery { deleteReminderUseCase(any()) } just Runs
+    val current = observeLatestState()
+    viewModel.onEventLongClicked(homeEvent("a"))
+    viewModel.onEventLongClicked(homeEvent("b"))
+
+    viewModel.onDeleteSelectedClicked()
+    assertEquals(listOf("c"), current().allEvents().map { it.id })
+    assertEquals("deleted", viewModel.undoDelete.latestEvent.value?.message)
+    coVerify(exactly = 0) { deleteReminderUseCase(any()) }
+
+    viewModel.undoDelete.commit(viewModel.undoDelete.latestEvent.value!!)
+
+    coVerify(exactly = 1) { deleteReminderUseCase(reminderA) }
+    coVerify(exactly = 1) { deleteReminderUseCase(reminderB) }
+  }
+
+  @Test
+  fun `reschedule selected does nothing when no reminder is selected`() = runTest {
+    stubSchedule(listOf(overdueReminder("late")))
+    stubRescheduleTexts()
+    val current = observeLatestState()
+
+    viewModel.onRescheduleSelectedClicked()
+
+    assertFalse(current().isRescheduleSheetVisible)
+  }
+
+  @Test
+  fun `reschedule selected moves only the selected reminders and clears the selection`() = runTest {
+    stubSchedule(listOf(overdueReminder("late"), upcomingReminder("later")))
+    stubRescheduleTexts()
+    coEvery { restoreReminderStatesUseCase.capture(listOf("later")) } returns listOf(before.copy(id = "later"))
+    coEvery { rescheduleRemindersUseCase(any(), any()) } returns
+      RescheduleRemindersUseCase.Summary(moved = 1, skipped = emptyList())
+    val current = observeLatestState()
+    viewModel.onEventLongClicked(homeEvent("later"))
+
+    viewModel.onRescheduleSelectedClicked()
+    assertTrue(current().isRescheduleSheetVisible)
+    viewModel.onRescheduleTodayClicked()
+
+    coVerify(exactly = 1) {
+      rescheduleRemindersUseCase(listOf("later"), RescheduleRemindersUseCase.Target.Today)
+    }
+    assertEquals(0, current().selectedCount)
+    assertFalse(current().isRescheduleSheetVisible)
+  }
+
+  @Test
+  fun `reschedule all still targets only overdue reminders while a selection exists`() = runTest {
+    stubSchedule(listOf(overdueReminder("late"), upcomingReminder("later")))
+    stubRescheduleTexts()
+    coEvery { restoreReminderStatesUseCase.capture(any()) } returns listOf(before)
+    coEvery { rescheduleRemindersUseCase(any(), any()) } returns
+      RescheduleRemindersUseCase.Summary(moved = 1, skipped = emptyList())
+    observeLatestState()
+    viewModel.onEventLongClicked(homeEvent("later"))
+
+    viewModel.onRescheduleAllClicked()
+    viewModel.onRescheduleTodayClicked()
+
+    coVerify(exactly = 1) {
+      rescheduleRemindersUseCase(listOf("late"), RescheduleRemindersUseCase.Target.Today)
+    }
+    coVerify(exactly = 0) { rescheduleRemindersUseCase(listOf("later"), any()) }
+  }
+
+  @Test
+  fun `reschedule all after a selection reschedule goes back to overdue reminders`() = runTest {
+    stubSchedule(listOf(overdueReminder("late"), upcomingReminder("later")))
+    stubRescheduleTexts()
+    coEvery { restoreReminderStatesUseCase.capture(any()) } returns listOf(before)
+    coEvery { rescheduleRemindersUseCase(any(), any()) } returns
+      RescheduleRemindersUseCase.Summary(moved = 1, skipped = emptyList())
+    observeLatestState()
+    viewModel.onEventLongClicked(homeEvent("later"))
+    viewModel.onRescheduleSelectedClicked()
+    viewModel.onRescheduleTodayClicked()
+
+    viewModel.onRescheduleAllClicked()
+    viewModel.onRescheduleTodayClicked()
+
+    coVerify(exactly = 1) {
+      rescheduleRemindersUseCase(listOf("later"), RescheduleRemindersUseCase.Target.Today)
+    }
+    coVerify(exactly = 1) {
+      rescheduleRemindersUseCase(listOf("late"), RescheduleRemindersUseCase.Target.Today)
+    }
+  }
+
+  private fun TestScope.observeLatestState(): () -> HomeScreenState {
+    var latest = HomeScreenState()
+    backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+      viewModel.state.collect { latest = it }
+    }
+    return { latest }
+  }
+
+  private fun HomeScreenState.allEvents(): List<HomeEvent> =
+    (listState as? ListState.Ready)?.schedule?.events().orEmpty()
+
+  private fun HomeScreenState.selectedIdsOnScreen(): Set<String> =
+    allEvents().filter { it.isSelected }.mapTo(mutableSetOf()) { it.id }
+
+  private fun clearViewModel() {
+    ScheduleHomeViewModel::class.java.getDeclaredMethod("onCleared")
+      .apply { isAccessible = true }
+      .invoke(viewModel)
+  }
+
+  private fun stubBulkTexts() {
+    every { textProvider.getText(R.string.reminders_archived_count, *anyVararg()) } returns "archived"
+    every { textProvider.getText(R.string.reminders_deleted_count, *anyVararg()) } returns "deleted"
+  }
+
+  private fun stubRescheduleTexts() {
+    every { textProvider.getQuantityString(any(), any()) } answers { "${secondArg<Int>()} other" }
+    every { textProvider.getString(any()) } answers { "s${firstArg<Int>()}" }
+    every { textProvider.getString(any(), *anyVararg()) } answers { "f${firstArg<Int>()}" }
+  }
+
+  private fun upcomingReminder(id: String): TodayItem =
+    mockk<TodayItem.Reminder>(relaxed = true) {
+      every { this@mockk.id } returns id
+      every { bucket } returns TodayBucket.Timed
+      every { dateTime } returns NOW.plusHours(2)
+      every { isOverdue } returns false
     }
 
   private fun snapshot(vararg items: TodayItem) = TodaySnapshot(items.toList(), NOW)
