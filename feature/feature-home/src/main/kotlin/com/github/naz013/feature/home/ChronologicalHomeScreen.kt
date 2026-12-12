@@ -452,7 +452,9 @@ private fun AllDayChip(
         onClick = onClick,
         onLongClick = onLongClick.takeIf { isSelectable },
       )
-      .semantics { selected = event.isSelected },
+      .then(
+        if (isSelectionMode && isSelectable) Modifier.semantics { selected = event.isSelected } else Modifier,
+      ),
     shape = AppShapes.tile,
     color = containerColor,
   ) {
@@ -892,7 +894,9 @@ private fun EventCard(
         onClick = { onEventClick(event) },
         onLongClick = if (isSelectable) ({ onEventLongClick(event) }) else null,
       )
-      .semantics { selected = event.isSelected },
+      .then(
+        if (isSelectionMode && isSelectable) Modifier.semantics { selected = event.isSelected } else Modifier,
+      ),
     colors = CardDefaults.cardColors(containerColor = containerColor),
     border = if (isMarked) BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null,
     elevation = CardDefaults.elevatedCardElevation(
