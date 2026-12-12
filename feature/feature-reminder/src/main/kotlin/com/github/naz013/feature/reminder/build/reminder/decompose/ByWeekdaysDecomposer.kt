@@ -2,7 +2,6 @@ package com.github.naz013.feature.reminder.build.reminder.decompose
 
 import com.github.naz013.feature.reminder.build.BuilderItem
 import com.github.naz013.feature.reminder.build.DaysOfWeekBuilderItem
-import com.github.naz013.feature.reminder.build.RepeatIntervalBuilderItem
 import com.github.naz013.feature.reminder.build.TimeBuilderItem
 import com.github.naz013.feature.reminder.build.bi.BiFactory
 import com.github.naz013.datecalc.DateTimeManager
@@ -26,16 +25,9 @@ internal class ByWeekdaysDecomposer(
           biFactory.createWithValue(BiType.DAYS_OF_WEEK, it, DaysOfWeekBuilderItem::class.java)
         }
 
-    // Added only when it says something, so plain weekly reminders keep their two items.
-    val repeatInterval =
-      recurrence.repeatInterval
-        .takeIf { it > 1L }
-        ?.let { biFactory.createWithValue(BiType.REPEAT_INTERVAL, it, RepeatIntervalBuilderItem::class.java) }
-
     return listOfNotNull(
       biFactory.createWithValue(BiType.TIME, dateTime.toLocalTime(), TimeBuilderItem::class.java),
       weekBuilderItem,
-      repeatInterval,
     )
   }
 }

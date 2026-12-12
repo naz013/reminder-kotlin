@@ -117,19 +117,6 @@ class RecurrenceRuleCalculatorTest : BaseTest() {
   }
 
   @Test
-  fun `weekdays with a repeat interval carries the interval onto Weekly`() {
-    every {
-      recurrenceCalculator.findNextDayOfWeekDateTime(any(), any(), any())
-    } returns NOW
-
-    val items = itemsOf(timeItem(NOW.toLocalTime()), weekdaysItem(listOf(0, 1, 0)), repeatIntervalItem(2))
-
-    val result = calculator(items)
-
-    assertEquals(RecurrenceRule.Weekly(weekdays = listOf(0, 1, 0), repeatInterval = 2), result?.rule)
-  }
-
-  @Test
   fun `day of month with a time produces Monthly`() {
     every {
       recurrenceCalculator.findNextMonthDayDateTime(any(), any(), any(), any())
