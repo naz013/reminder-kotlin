@@ -147,6 +147,51 @@ class EventDateTimeCalculatorV2Test {
   }
 
   @Test
+  fun `calculateEventDateTime returns the pre-event alert before the at time alert when both are set`() {
+    val eventTime = now.plusMinutes(20)
+
+    val result = calculator.calculateEventDateTime(
+      reminderWithAlerts(eventTime, offsets = listOf(0L, minutes(10))),
+    )
+
+    assertEquals(dateTimeManager.toMillis(now.plusMinutes(10)), result)
+  }
+
+  @Test
+  fun `calculateEventDateTime falls back to the at time alert once the pre-event alert has passed`() {
+    val eventTime = now.plusMinutes(5)
+
+    val result = calculator.calculateEventDateTime(
+      reminderWithAlerts(eventTime, offsets = listOf(0L, minutes(10))),
+    )
+
+    assertEquals(dateTimeManager.toMillis(eventTime), result)
+  }
+
+  @Test
+  fun `calculateEventDateTime returns null when the at time alert and pre-event alert are both past`() {
+    val eventTime = now.minusMinutes(5)
+
+    val result = calculator.calculateEventDateTime(
+      reminderWithAlerts(eventTime, offsets = listOf(0L, minutes(10))),
+    )
+
+    assertNull(result)
+  }
+
+  @Test
+  fun `calculateNextAlertDateTime returns the at time alert after the pre-event alert has fired`() {
+    every { dateTimeManager.getCurrentDateTime() } returns now.plusMinutes(10)
+    val eventTime = now.plusMinutes(20)
+
+    val result = calculator.calculateNextAlertDateTime(
+      reminderWithAlerts(eventTime, offsets = listOf(0L, minutes(10))),
+    )
+
+    assertEquals(dateTimeManager.toMillis(eventTime), result)
+  }
+
+  @Test
   fun `calculateEventDateTime returns null when every alert of the sequence is in the past`() {
     val eventTime = now.minusMinutes(5)
 

@@ -1334,17 +1334,19 @@ class ReminderRecurrenceE2ETest : KoinTest {
    *  `decomposeDuration(null)` (`DurationValueEditors.kt`) defaults a fresh item's unit wheel to
    *  SECOND (index 0), left untouched here, so the persisted duration is exactly [seconds] *
    *  1000ms - same convention as [setRepeatTimeSeconds]. */
-  private fun setBeforeTimeSeconds(seconds: Int) {
+  /** Sets the custom pre-event alert value in `AlertOffsetsValueEditor`'s `ValueAndTypePicker`. The unit
+   *  wheel defaults to minutes, so [minutes] is persisted as `minutes * 60_000` ms. */
+  private fun setCustomAlertMinutes(minutes: Int) {
     composeRule
       .onNode(hasSetTextAction(), useUnmergedTree = true)
-      .performTextReplacement(seconds.toString())
+      .performTextReplacement(minutes.toString())
     composeRule.waitForIdle()
   }
 
-  /** B14: "Remind before" duration persists onto the reminder's own `NotificationSettingsOverride`
-   *  (`BeforeTimeBuilderItem`'s custom `putInto`: `notification.remindBefore`, nullable there like
-   *  the rest of that override shape - see [addingATimerExclusionWindowPersistsTheExcludedHours]'s
-   *  kdoc for the same distinction from the fully-resolved `NotificationSettings`). */
+  /** B14: "Remind before" persists onto the reminder's own `NotificationSettingsOverride`. The editor is
+   *  multi-select: a custom value must be opened with "Custom" and confirmed with "Add" before it's
+   *  selected. `BeforeTimeBuilderItem` writes the single alert to `notification.remindBefore` as well as
+   *  `remindBeforeList` (see `withAlertOffsets`). */
   @Test
   fun addingARemindBeforeDurationPersistsIt() {
     val idsBefore = captureExistingReminderIds()
@@ -1353,13 +1355,15 @@ class ReminderRecurrenceE2ETest : KoinTest {
     addDateAndTime()
 
     addBuilderItem(r(R.string.before_time))
-    setBeforeTimeSeconds(45)
+    clickText(r(R.string.alert_custom))
+    setCustomAlertMinutes(45)
+    clickText(r(R.string.alert_add))
     closeValueEditor()
 
     tapSave()
 
     val created = awaitNewReminder(idsBefore)
-    assertEquals(45_000L, created.notification.remindBefore)
+    assertEquals(45 * 60_000L, created.notification.remindBefore)
   }
 
   companion object {
