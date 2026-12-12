@@ -1419,4 +1419,13 @@
     <string name="repeat_from_scheduled_date">วันที่กำหนดไว้</string>
     <string name="repeat_from_completion_date">วันที่ทำเสร็จ</string>
     <string name="repeat_from_completion_badge">ทำซ้ำจากวันที่ทำเสร็จ</string>
+    <string name="alert_at_time">ตรงเวลา</string>
+    <string name="alert_10_minutes_before">ก่อน 10 นาที</string>
+    <string name="alert_30_minutes_before">ก่อน 30 นาที</string>
+    <string name="alert_1_hour_before">ก่อน 1 ชั่วโมง</string>
+    <string name="alert_1_day_before">ก่อน 1 วัน</string>
+    <string name="alert_custom">กำหนดเอง</string>
+    <string name="alert_add">เพิ่มการแจ้งเตือน</string>
+    <string name="alert_selected_count">การแจ้งเตือนที่เลือก: %1$d จาก %2$d</string>
+    <string name="alert_event_time_implied">คุณจะได้รับการแจ้งเตือนเมื่อถึงเวลากิจกรรมด้วย</string>
 </resources>

@@ -255,6 +255,7 @@ val featureReminderModule = module {
       get(),
       get(),
       get(),
+      get(),
     )
   }
   factory { BiFactoryICal(get(), get(), get(), get()) }

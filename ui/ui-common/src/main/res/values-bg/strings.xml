@@ -1433,4 +1433,13 @@
     <string name="repeat_from_scheduled_date">Планираната дата</string>
     <string name="repeat_from_completion_date">Датата на изпълнение</string>
     <string name="repeat_from_completion_badge">Повтаря се от датата на изпълнение</string>
+    <string name="alert_at_time">В часа на събитието</string>
+    <string name="alert_10_minutes_before">10 мин преди</string>
+    <string name="alert_30_minutes_before">30 мин преди</string>
+    <string name="alert_1_hour_before">1 час преди</string>
+    <string name="alert_1_day_before">1 ден преди</string>
+    <string name="alert_custom">По избор</string>
+    <string name="alert_add">Добавяне на сигнал</string>
+    <string name="alert_selected_count">Избрани сигнали: %1$d от %2$d</string>
+    <string name="alert_event_time_implied">Ще получите сигнал и в часа на събитието.</string>
 </resources>

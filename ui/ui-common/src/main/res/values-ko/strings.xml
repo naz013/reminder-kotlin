@@ -1421,4 +1421,13 @@
     <string name="repeat_from_scheduled_date">예정일</string>
     <string name="repeat_from_completion_date">완료일</string>
     <string name="repeat_from_completion_badge">완료일부터 반복</string>
+    <string name="alert_at_time">정시</string>
+    <string name="alert_10_minutes_before">10분 전</string>
+    <string name="alert_30_minutes_before">30분 전</string>
+    <string name="alert_1_hour_before">1시간 전</string>
+    <string name="alert_1_day_before">1일 전</string>
+    <string name="alert_custom">맞춤</string>
+    <string name="alert_add">알림 추가</string>
+    <string name="alert_selected_count">선택한 알림: %1$d/%2$d</string>
+    <string name="alert_event_time_implied">일정 시간에도 알림이 울립니다.</string>
 </resources>

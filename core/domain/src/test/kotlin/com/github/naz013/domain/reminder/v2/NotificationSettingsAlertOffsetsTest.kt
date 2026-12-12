@@ -21,10 +21,10 @@ class NotificationSettingsAlertOffsetsTest {
   }
 
   @Test
-  fun `normalize drops zero because zero means no pre-event alert`() {
-    val result = normalizeAlertOffsets(listOf(0L, 300L))
+  fun `normalize keeps zero as the event time alert next to earlier alerts`() {
+    val result = normalizeAlertOffsets(listOf(300L, 0L))
 
-    assertEquals(listOf(300L), result)
+    assertEquals(listOf(0L, 300L), result)
   }
 
   @Test

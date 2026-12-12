@@ -1449,4 +1449,13 @@
     <string name="repeat_from_scheduled_date">Zaplanowanej daty</string>
     <string name="repeat_from_completion_date">Daty ukończenia</string>
     <string name="repeat_from_completion_badge">Powtarza się od daty ukończenia</string>
+    <string name="alert_at_time">O czasie</string>
+    <string name="alert_10_minutes_before">10 min wcześniej</string>
+    <string name="alert_30_minutes_before">30 min wcześniej</string>
+    <string name="alert_1_hour_before">1 godzinę wcześniej</string>
+    <string name="alert_1_day_before">1 dzień wcześniej</string>
+    <string name="alert_custom">Własne</string>
+    <string name="alert_add">Dodaj alert</string>
+    <string name="alert_selected_count">Wybrane alerty: %1$d z %2$d</string>
+    <string name="alert_event_time_implied">Otrzymasz też alert w chwili wydarzenia.</string>
 </resources>

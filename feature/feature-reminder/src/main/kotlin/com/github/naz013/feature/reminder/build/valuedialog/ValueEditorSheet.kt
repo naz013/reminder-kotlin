@@ -72,7 +72,7 @@ import com.github.naz013.feature.reminder.build.adapter.ParamToTextAdapter
 import com.github.naz013.feature.reminder.build.valuedialog.controller.attachments.UriToAttachmentFileAdapter
 import com.github.naz013.feature.reminder.build.valuedialog.editor.ApplicationValueEditor
 import com.github.naz013.feature.reminder.build.valuedialog.editor.AttachmentsValueEditor
-import com.github.naz013.feature.reminder.build.valuedialog.editor.BeforeTimeValueEditor
+import com.github.naz013.feature.reminder.build.valuedialog.editor.AlertOffsetsValueEditor
 import com.github.naz013.feature.reminder.build.valuedialog.editor.BypassDndValueEditor
 import com.github.naz013.feature.reminder.build.valuedialog.editor.CategoryValueEditor
 import com.github.naz013.feature.reminder.build.valuedialog.editor.CountdownExclusionValueEditor
@@ -260,7 +260,12 @@ private fun ValueEditorContent(
     is DaysOfWeekBuilderItem -> DaysOfWeekValueEditor(builderItem, onValueChange)
     is PriorityBuilderItem -> PriorityValueEditor(builderItem, onValueChange, hapticFeedbackEnabled)
     is RepeatLimitBuilderItem -> RepeatLimitValueEditor(builderItem, onValueChange, hapticFeedbackEnabled)
-    is BeforeTimeBuilderItem -> BeforeTimeValueEditor(builderItem, onValueChange, hapticFeedbackEnabled)
+    is BeforeTimeBuilderItem ->
+      AlertOffsetsValueEditor(
+        builderItem = builderItem,
+        onValueChange = onValueChange,
+        hapticFeedbackEnabled = hapticFeedbackEnabled,
+      )
     is RepeatTimeBuilderItem -> RepeatTimeValueEditor(builderItem, onValueChange, hapticFeedbackEnabled)
     is RepeatIntervalBuilderItem -> RepeatIntervalValueEditor(builderItem, onValueChange, hapticFeedbackEnabled)
     is TimerBuilderItem -> CountdownTimeValueEditor(builderItem, onValueChange)

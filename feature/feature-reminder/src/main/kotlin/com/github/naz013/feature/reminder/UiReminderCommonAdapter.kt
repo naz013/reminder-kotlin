@@ -15,6 +15,7 @@ import com.github.naz013.common.PackageManagerWrapper
 import com.github.naz013.common.TextProvider
 import com.github.naz013.common.contacts.ContactsReader
 import com.github.naz013.datecalc.DateTimeManager
+import com.github.naz013.domain.reminder.v2.alertOffsets
 import com.github.naz013.domain.reminder.v2.ReminderAction
 import com.github.naz013.domain.reminder.v2.ReminderV2
 import com.github.naz013.domain.reminder.v2.RecurrenceRule
@@ -84,12 +85,16 @@ internal class UiReminderCommonAdapter(
   }
 
   fun getDueV2(reminder: ReminderV2): UiReminderDueData {
-    val remindBefore = reminder.notification.remindBefore
-    val before = if (remindBefore == null || remindBefore == 0L) {
-      null
-    } else {
-      IntervalUtil.getBeforeTime(remindBefore) { getBeforePattern(it) }
-    }
+    val before = reminder.notification.alertOffsets()
+      .orEmpty()
+      .joinToString("\n") { offset ->
+        if (offset == 0L) {
+          textProvider.getText(R.string.alert_at_time)
+        } else {
+          IntervalUtil.getBeforeTime(offset) { getBeforePattern(it) }
+        }
+      }
+      .ifEmpty { null }
     val dateTime = reminder.schedule.eventDateTime?.let { dateTimeManager.utcToLocal(it) }
     val dueMillis = dateTime?.let { dateTimeManager.toMillis(it) } ?: 0L
     val due = dateTime?.let { dateTimeManager.getFullDateTime(it) }

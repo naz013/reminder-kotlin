@@ -10,7 +10,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringArrayResource
 import com.github.naz013.ui.common.R
-import com.github.naz013.feature.reminder.build.BeforeTimeBuilderItem
 import com.github.naz013.feature.reminder.build.BuilderItem
 import com.github.naz013.feature.reminder.build.DelayMinutesBuilderItem
 import com.github.naz013.feature.reminder.build.RepeatIntervalBuilderItem
@@ -18,38 +17,6 @@ import com.github.naz013.feature.reminder.build.RepeatTimeBuilderItem
 import com.github.naz013.datecalc.DateTimeManager
 import com.github.naz013.ui.common.compose.foundation.component.NumberStepperField
 import com.github.naz013.ui.common.compose.foundation.component.ValueAndTypePicker
-
-/** "Before the reminder fires" duration (N seconds/minutes/hours/days/weeks/months). Replaces
- *  `BeforeTimeController` with [ValueAndTypePicker]. */
-@Composable
-internal fun BeforeTimeValueEditor(
-  builderItem: BeforeTimeBuilderItem,
-  onValueChange: (BuilderItem<*>) -> Unit,
-  hapticFeedbackEnabled: Boolean = true,
-) {
-  val items = stringArrayResource(R.array.before_times).toList()
-  val initial = remember(builderItem) { decomposeDuration(builderItem.modifier.getValue()) }
-  var value by remember(builderItem) { mutableLongStateOf(initial.first) }
-  var typeIndex by remember(builderItem) { mutableIntStateOf(initial.second) }
-
-  ValueAndTypePicker(
-    value = value,
-    onValueChange = {
-      value = it
-      builderItem.modifier.update(it * durationMultiplier(typeIndex))
-      onValueChange(builderItem)
-    },
-    typeItems = items,
-    selectedTypeIndex = typeIndex,
-    onTypeIndexChange = {
-      typeIndex = it
-      builderItem.modifier.update(value * durationMultiplier(it))
-      onValueChange(builderItem)
-    },
-    hapticFeedbackEnabled = hapticFeedbackEnabled,
-    modifier = Modifier.fillMaxWidth(),
-  )
-}
 
 /** Repeat time duration (N seconds/minutes/hours/days/weeks/months). Replaces
  *  `RepeatTimeController` with [ValueAndTypePicker]. */
@@ -104,7 +71,7 @@ internal fun RepeatIntervalValueEditor(
   )
 }
 
-/** Notification delay, in plain minutes (unlike [BeforeTimeValueEditor], no unit picker - the
+/** Notification delay, in plain minutes (unlike [RepeatTimeValueEditor], no unit picker - the
  *  domain field is already minutes). Reuses [NumberStepperField] the same way
  *  [RepeatIntervalValueEditor] does. */
 @Composable

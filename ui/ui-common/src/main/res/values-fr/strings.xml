@@ -1441,4 +1441,13 @@
     <string name="repeat_from_scheduled_date">Date prévue</string>
     <string name="repeat_from_completion_date">Date d\'achèvement</string>
     <string name="repeat_from_completion_badge">Se répète à partir de la date d\'achèvement</string>
+    <string name="alert_at_time">À l\'heure prévue</string>
+    <string name="alert_10_minutes_before">10 min avant</string>
+    <string name="alert_30_minutes_before">30 min avant</string>
+    <string name="alert_1_hour_before">1 heure avant</string>
+    <string name="alert_1_day_before">1 jour avant</string>
+    <string name="alert_custom">Personnalisé</string>
+    <string name="alert_add">Ajouter une alerte</string>
+    <string name="alert_selected_count">Alertes sélectionnées : %1$d sur %2$d</string>
+    <string name="alert_event_time_implied">Vous serez aussi alerté à l\'heure de l\'événement.</string>
 </resources>

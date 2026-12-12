@@ -1429,4 +1429,13 @@
     <string name="repeat_from_scheduled_date">निर्धारित तारीख</string>
     <string name="repeat_from_completion_date">पूरा होने की तारीख</string>
     <string name="repeat_from_completion_badge">पूरा होने की तारीख से दोहराता है</string>
+    <string name="alert_at_time">समय पर</string>
+    <string name="alert_10_minutes_before">10 मिनट पहले</string>
+    <string name="alert_30_minutes_before">30 मिनट पहले</string>
+    <string name="alert_1_hour_before">1 घंटा पहले</string>
+    <string name="alert_1_day_before">1 दिन पहले</string>
+    <string name="alert_custom">कस्टम</string>
+    <string name="alert_add">अलर्ट जोड़ें</string>
+    <string name="alert_selected_count">चुने गए अलर्ट: %2$d में से %1$d</string>
+    <string name="alert_event_time_implied">आपको इवेंट के समय भी अलर्ट मिलेगा।</string>
 </resources>

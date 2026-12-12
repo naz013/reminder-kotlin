@@ -140,7 +140,7 @@ internal class BuilderPresetToBiAdapter(
       LEAVING_COORDINATES -> create(scheme, LeavingCoordinatesBuilderItem::class.java)
       SUMMARY -> create(scheme, SummaryBuilderItem::class.java)
       COUNTDOWN_TIMER_EXCLUSION -> create(scheme, TimerExclusionBuilderItem::class.java)
-      BEFORE_TIME -> create(scheme, BeforeTimeBuilderItem::class.java)
+      BEFORE_TIME -> create(scheme, BeforeTimeBuilderItem::class.java)?.also { it.modifier.trimToLimit() }
       REPEAT_TIME -> create(scheme, RepeatTimeBuilderItem::class.java)
       REPEAT_INTERVAL -> create(scheme, RepeatIntervalBuilderItem::class.java)
       REPEAT_LIMIT -> create(scheme, RepeatLimitBuilderItem::class.java)

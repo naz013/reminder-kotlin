@@ -20,6 +20,7 @@ import com.github.naz013.feature.reminder.build.bi.GoogleTaskListModifier
 import com.github.naz013.feature.reminder.build.bi.GroupModifier
 import com.github.naz013.feature.reminder.build.bi.IntModifier
 import com.github.naz013.feature.reminder.build.bi.ListIntModifier
+import com.github.naz013.feature.reminder.build.bi.AlertOffsetsModifier
 import com.github.naz013.feature.reminder.build.bi.ListLongModifier
 import com.github.naz013.feature.reminder.build.bi.ListStringModifier
 import com.github.naz013.feature.reminder.build.bi.LongModifier
@@ -54,7 +55,7 @@ import com.github.naz013.feature.reminder.build.formatter.RepeatLimitFormatter
 import com.github.naz013.feature.reminder.build.formatter.TimerExclusionFormatter
 import com.github.naz013.ui.notification.settings.VibrationPatternFormatter
 import com.github.naz013.feature.reminder.build.formatter.WakeScreenFormatter
-import com.github.naz013.feature.reminder.build.formatter.datetime.BeforeTimeFormatter
+import com.github.naz013.feature.reminder.build.formatter.datetime.AlertOffsetsFormatter
 import com.github.naz013.feature.reminder.build.formatter.datetime.DateFormatter
 import com.github.naz013.feature.reminder.build.formatter.datetime.DayOfMonthFormatter
 import com.github.naz013.feature.reminder.build.formatter.datetime.DayOfYearFormatter
@@ -361,15 +362,12 @@ internal data class GroupBuilderItem(
 internal data class BeforeTimeBuilderItem(
   override val title: String,
   override val description: String?,
-  private val beforeTimeFormatter: BeforeTimeFormatter,
-) : BuilderItem<Long>() {
+  private val alertOffsetsFormatter: AlertOffsetsFormatter,
+  private val maxAlerts: Int,
+) : BuilderItem<List<Long>>() {
   override val iconRes: Int = R.drawable.ic_builder_before_time
   override val isForPro: Boolean = false
-  override val modifier: BuilderModifier<Long> =
-    object : LongModifier(beforeTimeFormatter) {
-      override fun putInto(reminder: ReminderV2): ReminderV2 =
-        storage.value?.let { reminder.copy(notification = reminder.notification.copy(remindBefore = it)) } ?: reminder
-    }
+  override val modifier: AlertOffsetsModifier = AlertOffsetsModifier(alertOffsetsFormatter, maxAlerts)
   override val biType: BiType = BiType.BEFORE_TIME
   override val biGroup: BiGroup = BiGroup.PARAMS
   override val constraints: List<BiConstraint<*>> =

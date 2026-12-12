@@ -3,6 +3,8 @@ package com.github.naz013.feature.reminder.build.reminder.decompose
 import com.github.naz013.platform.BuildInfo
 import com.github.naz013.feature.reminder.build.AttachmentsBuilderItem
 import com.github.naz013.feature.reminder.build.BeforeTimeBuilderItem
+import com.github.naz013.feature.reminder.build.bi.AlertOffsetsModifier
+import com.github.naz013.domain.reminder.v2.alertOffsets
 import com.github.naz013.feature.reminder.build.BuilderItem
 import com.github.naz013.feature.reminder.build.BypassDndBuilderItem
 import com.github.naz013.feature.reminder.build.CategoryBuilderItem
@@ -58,8 +60,7 @@ internal class ExtrasDecomposer(
         }
 
     val beforeTime =
-      notification.remindBefore
-        ?.takeIf { it > 0 }
+      alertOffsetsToRestore(reminder)
         ?.let { biFactory.createWithValue(BiType.BEFORE_TIME, it, BeforeTimeBuilderItem::class.java) }
 
     val repeatLimit =
@@ -214,5 +215,13 @@ internal class ExtrasDecomposer(
     is ReminderAction.Sms -> subject
     is ReminderAction.Email -> subject
     else -> ""
+  }
+
+  // "At time" alone is stored as "no pre-event alert", so only the builder scheme tells it was chosen.
+  private fun alertOffsetsToRestore(reminder: ReminderV2): List<Long>? {
+    val offsets = reminder.notification.alertOffsets() ?: return null
+    if (offsets.isNotEmpty()) return offsets
+    return listOf(AlertOffsetsModifier.AT_TIME)
+      .takeIf { reminder.builderScheme.orEmpty().any { it.type == BiType.BEFORE_TIME.ordinal } }
   }
 }

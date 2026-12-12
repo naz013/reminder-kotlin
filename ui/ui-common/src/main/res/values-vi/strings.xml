@@ -1423,4 +1423,13 @@
     <string name="repeat_from_scheduled_date">Ngày đã lên lịch</string>
     <string name="repeat_from_completion_date">Ngày hoàn thành</string>
     <string name="repeat_from_completion_badge">Lặp lại từ ngày hoàn thành</string>
+    <string name="alert_at_time">Đúng giờ</string>
+    <string name="alert_10_minutes_before">Trước 10 phút</string>
+    <string name="alert_30_minutes_before">Trước 30 phút</string>
+    <string name="alert_1_hour_before">Trước 1 giờ</string>
+    <string name="alert_1_day_before">Trước 1 ngày</string>
+    <string name="alert_custom">Tùy chỉnh</string>
+    <string name="alert_add">Thêm cảnh báo</string>
+    <string name="alert_selected_count">Cảnh báo đã chọn: %1$d/%2$d</string>
+    <string name="alert_event_time_implied">Bạn cũng sẽ được nhắc vào giờ diễn ra sự kiện.</string>
 </resources>

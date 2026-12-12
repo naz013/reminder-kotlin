@@ -49,9 +49,14 @@ data class NotificationSettingsOverride(
   val remindBeforeList: List<Long>? = null
 )
 
-/** Sorted, duplicate-free, positive offsets only: zero means "no pre-event alert". */
-internal fun normalizeAlertOffsets(offsets: List<Long>): List<Long> =
-  offsets.filter { it > 0 }.distinct().sorted()
+/**
+ * Sorted and duplicate-free. Zero is the alert at the event time and is kept only next to earlier
+ * alerts: on its own it means "no pre-event alert", as a zero `remindBefore` always did.
+ */
+internal fun normalizeAlertOffsets(offsets: List<Long>): List<Long> {
+  val sorted = offsets.filter { it >= 0 }.distinct().sorted()
+  return if (sorted.any { it > 0 }) sorted else emptyList()
+}
 
 /**
  * The alerts set on this level, or `null` to inherit. Data stored before the list existed only has
@@ -65,7 +70,7 @@ fun NotificationSettingsOverride.alertOffsets(): List<Long>? =
  * single-alert consumers. An empty list is stored as `null` plus a zero [remindBefore], because
  * Room does not tell an empty list from a missing one.
  */
-internal fun NotificationSettingsOverride.withAlertOffsets(offsets: List<Long>?): NotificationSettingsOverride {
+fun NotificationSettingsOverride.withAlertOffsets(offsets: List<Long>?): NotificationSettingsOverride {
   val normalized = offsets?.let(::normalizeAlertOffsets)
   return copy(
     remindBefore = normalized?.let { it.lastOrNull() ?: 0L },

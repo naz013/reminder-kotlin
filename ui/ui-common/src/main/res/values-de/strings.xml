@@ -1429,4 +1429,13 @@
     <string name="repeat_from_scheduled_date">Geplantem Datum</string>
     <string name="repeat_from_completion_date">Erledigungsdatum</string>
     <string name="repeat_from_completion_badge">Wiederholt sich ab Erledigungsdatum</string>
+    <string name="alert_at_time">Zum Zeitpunkt</string>
+    <string name="alert_10_minutes_before">10 Min. vorher</string>
+    <string name="alert_30_minutes_before">30 Min. vorher</string>
+    <string name="alert_1_hour_before">1 Stunde vorher</string>
+    <string name="alert_1_day_before">1 Tag vorher</string>
+    <string name="alert_custom">Benutzerdefiniert</string>
+    <string name="alert_add">Hinweis hinzufügen</string>
+    <string name="alert_selected_count">Ausgewählte Hinweise: %1$d von %2$d</string>
+    <string name="alert_event_time_implied">Sie werden auch zum Zeitpunkt des Ereignisses benachrichtigt.</string>
 </resources>

@@ -1463,4 +1463,13 @@
     <string name="repeat_from_scheduled_date">التاريخ المجدول</string>
     <string name="repeat_from_completion_date">تاريخ الإكمال</string>
     <string name="repeat_from_completion_badge">يتكرر من تاريخ الإكمال</string>
+    <string name="alert_at_time">في الموعد</string>
+    <string name="alert_10_minutes_before">قبل 10 دقائق</string>
+    <string name="alert_30_minutes_before">قبل 30 دقيقة</string>
+    <string name="alert_1_hour_before">قبل ساعة</string>
+    <string name="alert_1_day_before">قبل يوم</string>
+    <string name="alert_custom">مخصص</string>
+    <string name="alert_add">إضافة تنبيه</string>
+    <string name="alert_selected_count">التنبيهات المحددة: %1$d من %2$d</string>
+    <string name="alert_event_time_implied">ستتلقى تنبيهًا أيضًا في وقت الحدث.</string>
 </resources>

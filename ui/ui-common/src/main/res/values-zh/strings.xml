@@ -1421,4 +1421,13 @@
     <string name="repeat_from_scheduled_date">计划日期</string>
     <string name="repeat_from_completion_date">完成日期</string>
     <string name="repeat_from_completion_badge">从完成日期起重复</string>
+    <string name="alert_at_time">准时</string>
+    <string name="alert_10_minutes_before">提前10分钟</string>
+    <string name="alert_30_minutes_before">提前30分钟</string>
+    <string name="alert_1_hour_before">提前1小时</string>
+    <string name="alert_1_day_before">提前1天</string>
+    <string name="alert_custom">自定义</string>
+    <string name="alert_add">添加提醒</string>
+    <string name="alert_selected_count">已选提醒：%1$d/%2$d</string>
+    <string name="alert_event_time_implied">事件发生时也会提醒您。</string>
 </resources>

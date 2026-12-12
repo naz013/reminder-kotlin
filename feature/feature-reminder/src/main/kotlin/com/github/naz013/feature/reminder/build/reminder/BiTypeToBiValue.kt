@@ -63,7 +63,6 @@ class BiTypeToBiValue {
       -> value.toInt() as? V
 
       BiType.COUNTDOWN_TIMER,
-      BiType.BEFORE_TIME,
       BiType.REPEAT_TIME,
       BiType.REPEAT_INTERVAL,
       -> value.toLong() as? V
@@ -73,6 +72,7 @@ class BiTypeToBiValue {
       -> value.toBoolean() as? V
 
       BiType.VIBRATION_PATTERN,
+      BiType.BEFORE_TIME,
       -> parseLongList(value) as? V
 
       BiType.ARRIVING_COORDINATES,

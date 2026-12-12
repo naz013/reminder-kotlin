@@ -1431,4 +1431,13 @@
     <string name="repeat_from_scheduled_date">Planlagt dato</string>
     <string name="repeat_from_completion_date">Fuldførelsesdato</string>
     <string name="repeat_from_completion_badge">Gentages fra fuldførelsesdatoen</string>
+    <string name="alert_at_time">På tidspunktet</string>
+    <string name="alert_10_minutes_before">10 min. før</string>
+    <string name="alert_30_minutes_before">30 min. før</string>
+    <string name="alert_1_hour_before">1 time før</string>
+    <string name="alert_1_day_before">1 dag før</string>
+    <string name="alert_custom">Tilpasset</string>
+    <string name="alert_add">Tilføj advarsel</string>
+    <string name="alert_selected_count">Valgte advarsler: %1$d af %2$d</string>
+    <string name="alert_event_time_implied">Du får også en advarsel på begivenhedens tidspunkt.</string>
 </resources>

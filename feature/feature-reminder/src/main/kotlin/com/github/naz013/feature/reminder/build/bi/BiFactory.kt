@@ -61,6 +61,7 @@ import com.github.naz013.feature.reminder.build.formatter.RepeatLimitFormatter
 import com.github.naz013.feature.reminder.build.formatter.TimerExclusionFormatter
 import com.github.naz013.ui.notification.settings.VibrationPatternFormatter
 import com.github.naz013.feature.reminder.build.formatter.WakeScreenFormatter
+import com.github.naz013.feature.reminder.build.formatter.datetime.AlertOffsetsFormatter
 import com.github.naz013.feature.reminder.build.formatter.datetime.BeforeTimeFormatter
 import com.github.naz013.feature.reminder.build.formatter.datetime.DateFormatter
 import com.github.naz013.feature.reminder.build.formatter.datetime.DayOfMonthFormatter
@@ -82,6 +83,7 @@ import com.github.naz013.datecalc.DateTimeManager
 import com.github.naz013.domain.reminder.BiType
 import com.github.naz013.logging.Logger
 import com.github.naz013.repository.GoogleTaskListRepository
+import com.github.naz013.platform.BuildInfo
 import com.github.naz013.repository.GroupV2Repository
 import com.github.naz013.repository.NoteRepository
 
@@ -98,6 +100,7 @@ internal class BiFactory(
   private val biFactoryICal: BiFactoryICal,
   private val noteRepository: NoteRepository,
   private val uiNoteListAdapter: UiNoteListAdapter,
+  private val buildInfo: BuildInfo,
 ) {
   private val context: Context = contextProvider.themedContext
 
@@ -212,7 +215,9 @@ internal class BiFactory(
             context.getString(
               R.string.builder_set_how_much_time_before_the_event_should_show_the_notification,
             ),
-          beforeTimeFormatter = BeforeTimeFormatter(context, dateTimeManager),
+          alertOffsetsFormatter =
+            AlertOffsetsFormatter(context, BeforeTimeFormatter(context, dateTimeManager)),
+          maxAlerts = AlertOffsetsModifier.maxAlerts(buildInfo.isPro),
         )
       }
 

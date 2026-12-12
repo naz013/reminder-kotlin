@@ -1431,4 +1431,13 @@
     <string name="repeat_from_scheduled_date">Geplande datum</string>
     <string name="repeat_from_completion_date">Voltooiingsdatum</string>
     <string name="repeat_from_completion_badge">Herhaalt vanaf de voltooiingsdatum</string>
+    <string name="alert_at_time">Op het tijdstip</string>
+    <string name="alert_10_minutes_before">10 min. van tevoren</string>
+    <string name="alert_30_minutes_before">30 min. van tevoren</string>
+    <string name="alert_1_hour_before">1 uur van tevoren</string>
+    <string name="alert_1_day_before">1 dag van tevoren</string>
+    <string name="alert_custom">Aangepast</string>
+    <string name="alert_add">Melding toevoegen</string>
+    <string name="alert_selected_count">Geselecteerde meldingen: %1$d van %2$d</string>
+    <string name="alert_event_time_implied">Je krijgt ook een melding op het tijdstip van de gebeurtenis.</string>
 </resources>

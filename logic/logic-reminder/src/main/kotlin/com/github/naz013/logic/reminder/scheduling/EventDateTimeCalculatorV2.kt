@@ -57,7 +57,7 @@ class EventDateTimeCalculatorV2(
       when (offsets.size) {
         0 -> listOf(0L)
         1 -> offsets
-        else -> offsets.asReversed() + 0L
+        else -> (offsets.asReversed() + 0L).distinct()
       }
     val keepSeconds = strategyResolver.resolve(reminder) is TimerRepeatStrategyV2
     return alertOffsets.map { offset ->
