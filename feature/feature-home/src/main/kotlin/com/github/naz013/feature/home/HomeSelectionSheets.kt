@@ -1,14 +1,9 @@
 package com.github.naz013.feature.home
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -21,8 +16,6 @@ import com.github.naz013.ui.common.R
 import com.github.naz013.ui.common.compose.AppIcons
 import com.github.naz013.ui.common.compose.foundation.component.AppModalBottomSheet
 import com.github.naz013.ui.common.compose.foundation.component.BottomSheetHeader
-import com.github.naz013.ui.tag.TagChipPicker
-import com.github.naz013.ui.tag.TagChipState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -50,47 +43,6 @@ internal fun MoveToGroupSheet(
           },
         )
       }
-    }
-  }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-internal fun ApplyTagsSheet(
-  modifier: Modifier = Modifier,
-  tags: List<TagChipState>,
-  selectedTagIds: Set<String>,
-  onDismissRequest: () -> Unit,
-  onTagClick: (String) -> Unit,
-  onManageTagsClick: () -> Unit,
-  onApplyClick: () -> Unit,
-) {
-  AppModalBottomSheet(
-    modifier = modifier,
-    onDismissRequest = onDismissRequest,
-  ) {
-    BottomSheetHeader(title = stringResource(R.string.apply_tags))
-    Column(
-      modifier = Modifier
-        .weight(1f, fill = false)
-        .verticalScroll(rememberScrollState())
-        .padding(horizontal = 16.dp),
-    ) {
-      TagChipPicker(
-        allTags = tags,
-        selectedTagIds = selectedTagIds,
-        onToggle = { onTagClick(it.id) },
-        onManageTagsClick = onManageTagsClick,
-      )
-    }
-    Button(
-      modifier = Modifier
-        .fillMaxWidth()
-        .padding(16.dp),
-      enabled = selectedTagIds.isNotEmpty(),
-      onClick = onApplyClick,
-    ) {
-      Text(stringResource(R.string.save))
     }
   }
 }
