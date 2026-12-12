@@ -1408,4 +1408,9 @@
     <plurals name="habits_deleted_count">
         <item quantity="other">%d kebiasaan dihapus</item>
     </plurals>
+    <string name="pomodoro_complete_prompt">Sesi fokus selesai. Selesaikan “%1$s”?</string>
+    <string name="pomodoro_complete_reminder">Selesaikan pengingat</string>
+    <string name="pomodoro_complete_not_now">Jangan sekarang</string>
+    <string name="insights_focus_by_reminder">Waktu fokus per pengingat</string>
+    <string name="insights_focus_by_group">Waktu fokus per grup</string>
 </resources>

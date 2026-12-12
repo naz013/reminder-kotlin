@@ -1418,4 +1418,9 @@
         <item quantity="one">%d alışkanlık silindi</item>
         <item quantity="other">%d alışkanlık silindi</item>
     </plurals>
+    <string name="pomodoro_complete_prompt">Odak oturumu bitti. “%1$s” tamamlansın mı?</string>
+    <string name="pomodoro_complete_reminder">Hatırlatıcıyı tamamla</string>
+    <string name="pomodoro_complete_not_now">Şimdi değil</string>
+    <string name="insights_focus_by_reminder">Hatırlatıcıya göre odak süresi</string>
+    <string name="insights_focus_by_group">Gruba göre odak süresi</string>
 </resources>

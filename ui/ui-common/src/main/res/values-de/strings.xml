@@ -1414,4 +1414,9 @@
         <item quantity="one">%d Gewohnheit gelöscht</item>
         <item quantity="other">%d Gewohnheiten gelöscht</item>
     </plurals>
+    <string name="pomodoro_complete_prompt">Fokusphase beendet. „%1$s“ abschließen?</string>
+    <string name="pomodoro_complete_reminder">Erinnerung abschließen</string>
+    <string name="pomodoro_complete_not_now">Nicht jetzt</string>
+    <string name="insights_focus_by_reminder">Fokuszeit nach Erinnerung</string>
+    <string name="insights_focus_by_group">Fokuszeit nach Gruppe</string>
 </resources>

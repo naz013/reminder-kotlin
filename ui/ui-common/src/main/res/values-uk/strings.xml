@@ -1434,4 +1434,9 @@
         <item quantity="many">Видалено %d звичок</item>
         <item quantity="other">Видалено %d звички</item>
     </plurals>
+    <string name="pomodoro_complete_prompt">Сеанс фокусування завершено. Виконати «%1$s»?</string>
+    <string name="pomodoro_complete_reminder">Виконати нагадування</string>
+    <string name="pomodoro_complete_not_now">Не зараз</string>
+    <string name="insights_focus_by_reminder">Час фокусування за нагадуваннями</string>
+    <string name="insights_focus_by_group">Час фокусування за групами</string>
 </resources>

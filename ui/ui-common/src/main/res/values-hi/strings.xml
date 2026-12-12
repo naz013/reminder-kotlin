@@ -1414,4 +1414,9 @@
         <item quantity="one">%d आदत हटाई गई</item>
         <item quantity="other">%d आदतें हटाई गईं</item>
     </plurals>
+    <string name="pomodoro_complete_prompt">फ़ोकस सत्र पूरा हुआ। “%1$s” पूरा करें?</string>
+    <string name="pomodoro_complete_reminder">रिमाइंडर पूरा करें</string>
+    <string name="pomodoro_complete_not_now">अभी नहीं</string>
+    <string name="insights_focus_by_reminder">रिमाइंडर के अनुसार फ़ोकस समय</string>
+    <string name="insights_focus_by_group">समूह के अनुसार फ़ोकस समय</string>
 </resources>

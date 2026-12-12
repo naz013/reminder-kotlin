@@ -1406,4 +1406,9 @@
     <plurals name="habits_deleted_count">
         <item quantity="other">%d件の習慣を削除しました</item>
     </plurals>
+    <string name="pomodoro_complete_prompt">集中セッションが終了しました。「%1$s」を完了しますか？</string>
+    <string name="pomodoro_complete_reminder">リマインダーを完了</string>
+    <string name="pomodoro_complete_not_now">後で</string>
+    <string name="insights_focus_by_reminder">リマインダー別の集中時間</string>
+    <string name="insights_focus_by_group">グループ別の集中時間</string>
 </resources>

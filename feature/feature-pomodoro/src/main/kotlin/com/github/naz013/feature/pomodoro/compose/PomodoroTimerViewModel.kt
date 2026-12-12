@@ -2,15 +2,20 @@ package com.github.naz013.feature.pomodoro.compose
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.github.naz013.domain.reminder.v2.ReminderV2
 import com.github.naz013.feature.common.coroutine.DispatcherProvider
 import com.github.naz013.feature.pomodoro.engine.PomodoroEngineState
 import com.github.naz013.feature.pomodoro.engine.PomodoroMode
 import com.github.naz013.feature.pomodoro.engine.PomodoroTimerEngine
+import com.github.naz013.logic.reminder.usecase.CompleteReminderUseCase
 import com.github.naz013.repository.ReminderV2Repository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -18,10 +23,18 @@ internal class PomodoroTimerViewModel(
   initialLinkedReminderId: String?,
   private val pomodoroTimerEngine: PomodoroTimerEngine,
   private val reminderV2Repository: ReminderV2Repository,
+  private val completeReminderUseCase: CompleteReminderUseCase,
   private val dispatcherProvider: DispatcherProvider,
 ) : ViewModel() {
 
-  private val linkedReminderSummary = MutableStateFlow<String?>(null)
+  private val linkedReminderSummary = pomodoroTimerEngine.state
+    .map { it.linkedReminderId }
+    .distinctUntilChanged()
+    .map { id -> id?.let { reminderV2Repository.getById(it)?.summary } }
+    .flowOn(dispatcherProvider.io())
+  private val completionPrompt = pomodoroTimerEngine.completedLinkedReminderId
+    .map { id -> id?.let { findOpenReminder(it) }?.let { UiCompletionPrompt(it.uuId, it.summary) } }
+    .flowOn(dispatcherProvider.io())
   private val reminderPickerVisible = MutableStateFlow(false)
   private val availableReminders = MutableStateFlow<List<UiPickableReminder>>(emptyList())
 
@@ -30,14 +43,18 @@ internal class PomodoroTimerViewModel(
     linkedReminderSummary,
     reminderPickerVisible,
     availableReminders,
-  ) { engineState, summary, pickerVisible, reminders ->
-    engineState.toScreenState(summary, pickerVisible, reminders)
+    completionPrompt,
+  ) { engineState, summary, pickerVisible, reminders, prompt ->
+    engineState.toScreenState(summary, pickerVisible, reminders, prompt)
   }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), PomodoroScreenState())
 
   init {
     if (initialLinkedReminderId != null) {
-      loadLinkedReminderSummary(initialLinkedReminderId)
-      pomodoroTimerEngine.start(initialLinkedReminderId)
+      if (pomodoroTimerEngine.state.value.isRunning) {
+        pomodoroTimerEngine.linkReminder(initialLinkedReminderId)
+      } else {
+        pomodoroTimerEngine.start(initialLinkedReminderId)
+      }
     }
   }
 
@@ -58,7 +75,6 @@ internal class PomodoroTimerViewModel(
 
   fun onStopClick() {
     pomodoroTimerEngine.stop(discard = false)
-    linkedReminderSummary.value = null
   }
 
   fun onLinkReminderClick() {
@@ -76,26 +92,38 @@ internal class PomodoroTimerViewModel(
 
   fun onReminderPicked(reminder: UiPickableReminder) {
     reminderPickerVisible.value = false
-    linkedReminderSummary.value = reminder.summary
-    // The engine only reads the linked id when a new work session starts; if one is already
-    // running the link takes effect for the *next* session, which the UI communicates via the
-    // now-updated linkedReminderSummary.
     if (pomodoroTimerEngine.state.value.mode == PomodoroMode.Idle) {
       pomodoroTimerEngine.start(reminder.id)
+    } else {
+      pomodoroTimerEngine.linkReminder(reminder.id)
     }
   }
 
-  private fun loadLinkedReminderSummary(reminderId: String) {
+  fun onCompleteReminderClick() {
+    val reminderId = pomodoroTimerEngine.completedLinkedReminderId.value ?: return
+    pomodoroTimerEngine.consumeCompletedLink()
     viewModelScope.launch(dispatcherProvider.io()) {
-      val reminder = reminderV2Repository.getById(reminderId)
-      linkedReminderSummary.value = reminder?.summary
+      val reminder = findOpenReminder(reminderId) ?: return@launch
+      val completed = completeReminderUseCase(reminder)
+      // A repeating reminder stays linked for the next session, a finished one must not.
+      if (!completed.isActive && pomodoroTimerEngine.state.value.linkedReminderId == reminderId) {
+        pomodoroTimerEngine.linkReminder(null)
+      }
     }
   }
+
+  fun onCompletionPromptDismiss() {
+    pomodoroTimerEngine.consumeCompletedLink()
+  }
+
+  private suspend fun findOpenReminder(reminderId: String): ReminderV2? =
+    reminderV2Repository.getById(reminderId)?.takeIf { it.isActive && !it.isRemoved }
 
   private fun PomodoroEngineState.toScreenState(
     summary: String?,
     pickerVisible: Boolean,
     reminders: List<UiPickableReminder>,
+    prompt: UiCompletionPrompt?,
   ): PomodoroScreenState = PomodoroScreenState(
     mode = mode,
     isRunning = isRunning,
@@ -109,6 +137,7 @@ internal class PomodoroTimerViewModel(
     linkedReminderSummary = summary,
     isReminderPickerVisible = pickerVisible,
     availableReminders = reminders,
+    completionPrompt = prompt,
   )
 
   private fun formatTime(totalSeconds: Int): String {

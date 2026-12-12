@@ -7,6 +7,7 @@ import com.github.naz013.domain.routine.RoutineExecutionRecord
 import com.github.naz013.feature.common.coroutine.DispatcherProvider
 import com.github.naz013.feature.common.viewmodel.stateInWhileSubscribed
 import com.github.naz013.insights.aggregator.CompletionStatsCalculator
+import com.github.naz013.insights.aggregator.PomodoroAttributionCalculator
 import com.github.naz013.insights.aggregator.PomodoroFocusCalculator
 import com.github.naz013.insights.aggregator.ReminderStreakCalculator
 import com.github.naz013.insights.aggregator.RoutineStepDropoffCalculator
@@ -14,6 +15,7 @@ import com.github.naz013.insights.aggregator.RoutineStreakCalculator
 import com.github.naz013.insights.aggregator.StreakMilestoneCalculator
 import com.github.naz013.logic.routine.RoutineDurationCalculator
 import com.github.naz013.repository.EventHistoryRepository
+import com.github.naz013.repository.GroupV2Repository
 import com.github.naz013.repository.PomodoroSessionRepository
 import com.github.naz013.repository.ReminderV2Repository
 import com.github.naz013.repository.RoutineExecutionRepository
@@ -33,6 +35,7 @@ internal class InsightsViewModel(
   private val routineExecutionRepository: RoutineExecutionRepository,
   private val routineDurationCalculator: RoutineDurationCalculator,
   private val pomodoroSessionRepository: PomodoroSessionRepository,
+  private val groupV2Repository: GroupV2Repository,
 ) : ViewModel() {
 
   private val _state = MutableStateFlow(InsightsScreenState())
@@ -75,7 +78,7 @@ internal class InsightsViewModel(
     val pomodoroInsight = buildPomodoroInsight(today)
 
     return InsightsScreenState(
-      listState = if (uiStreaks.isEmpty() && routineInsights.isEmpty()) {
+      listState = if (uiStreaks.isEmpty() && routineInsights.isEmpty() && pomodoroInsight == null) {
         InsightsListState.Empty
       } else {
         InsightsListState.Ready(uiStreaks)
@@ -91,13 +94,36 @@ internal class InsightsViewModel(
     val records = pomodoroSessionRepository.getByDateRange(today.minusDays(LOOKBACK_DAYS), today)
     if (records.isEmpty()) return null
     val summary = PomodoroFocusCalculator.calculate(records, today)
+    val reminders = records.mapNotNull { it.linkedReminderId }
+      .distinct()
+      .mapNotNull { reminderV2Repository.getById(it) }
+      .associateBy { it.uuId }
+    val attribution = PomodoroAttributionCalculator.calculate(
+      records = records,
+      groupIdByReminderId = reminders.mapValues { it.value.groupId },
+    )
     return UiPomodoroInsight(
       totalFocusTimeLabel = routineDurationCalculator.formatDuration(summary.totalFocusSeconds),
       currentStreakDays = summary.currentStreakDays,
       longestStreakDays = summary.longestStreakDays,
       milestone = StreakMilestoneCalculator.calculate(summary.currentStreakDays),
+      reminderFocus = attribution.reminders.map {
+        toUiAttribution(it, reminders.getValue(it.id).summary)
+      },
+      groupFocus = attribution.groups.mapNotNull { group ->
+        groupV2Repository.getById(group.id)?.let { toUiAttribution(group, it.title) }
+      },
     )
   }
+
+  private fun toUiAttribution(
+    attribution: PomodoroAttributionCalculator.Attribution,
+    title: String,
+  ) = UiFocusAttribution(
+    id = attribution.id,
+    title = title,
+    focusTimeLabel = routineDurationCalculator.formatDuration(attribution.focusSeconds),
+  )
 
   private suspend fun buildRoutineInsights(today: LocalDate): List<UiRoutineInsight> {
     val records = routineExecutionRepository.getByDateRange(today.minusDays(LOOKBACK_DAYS), today)

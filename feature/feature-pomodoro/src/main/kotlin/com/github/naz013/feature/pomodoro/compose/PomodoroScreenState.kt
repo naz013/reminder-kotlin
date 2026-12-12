@@ -15,6 +15,12 @@ internal data class PomodoroScreenState(
   val linkedReminderSummary: String? = null,
   val isReminderPickerVisible: Boolean = false,
   val availableReminders: List<UiPickableReminder> = emptyList(),
+  val completionPrompt: UiCompletionPrompt? = null,
+)
+
+internal data class UiCompletionPrompt(
+  val reminderId: String,
+  val summary: String,
 )
 
 internal data class UiPickableReminder(

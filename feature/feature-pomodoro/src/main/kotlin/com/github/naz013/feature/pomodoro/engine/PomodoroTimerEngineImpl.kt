@@ -31,6 +31,9 @@ internal class PomodoroTimerEngineImpl(
   private val _state = MutableStateFlow(PomodoroEngineState())
   override val state: StateFlow<PomodoroEngineState> = _state.asStateFlow()
 
+  private val _completedLinkedReminderId = MutableStateFlow<String?>(null)
+  override val completedLinkedReminderId: StateFlow<String?> = _completedLinkedReminderId.asStateFlow()
+
   private var deadlineAtMillis = 0L
   private var pausedRemainingMillis: Long? = null
   private var workStartedAt: LocalDateTime? = null
@@ -42,6 +45,15 @@ internal class PomodoroTimerEngineImpl(
     Logger.d(TAG, "Start work session, linkedReminderId=$linkedReminderId")
     beginWork(linkedReminderId)
     ensureTicker()
+  }
+
+  override fun linkReminder(reminderId: String?) {
+    Logger.d(TAG, "Link reminder, linkedReminderId=$reminderId")
+    _state.update { it.copy(linkedReminderId = reminderId) }
+  }
+
+  override fun consumeCompletedLink() {
+    _completedLinkedReminderId.value = null
   }
 
   override fun pause() {
@@ -75,9 +87,16 @@ internal class PomodoroTimerEngineImpl(
     if (current.mode == PomodoroMode.Work && !discard) {
       finishWork(wasCompleted = false)
     }
+    resetToIdle(linkedReminderId = null)
+  }
+
+  private fun resetToIdle(linkedReminderId: String?) {
     pausedRemainingMillis = null
     workStartedAt = null
-    _state.value = PomodoroEngineState(completedWorkSessionsToday = completedWorkSessionsToday)
+    _state.value = PomodoroEngineState(
+      linkedReminderId = linkedReminderId,
+      completedWorkSessionsToday = completedWorkSessionsToday,
+    )
     pomodoroForegroundNotifier.stop()
     refreshWidget()
   }
@@ -135,6 +154,7 @@ internal class PomodoroTimerEngineImpl(
       .let { if (wasCompleted) plannedWorkSeconds else it.coerceAtLeast(0) }
     if (wasCompleted) completedWorkSessionsToday += 1
     val reminderId = _state.value.linkedReminderId
+    if (wasCompleted && reminderId != null) _completedLinkedReminderId.value = reminderId
     engineScope.launch(dispatcherProvider.io()) {
       recordPomodoroSessionUseCase(
         linkedReminderId = reminderId,
@@ -194,7 +214,8 @@ internal class PomodoroTimerEngineImpl(
         if (pomodoroPreferences.autoStartNext) {
           beginWork(_state.value.linkedReminderId)
         } else {
-          stop(discard = true)
+          // The link outlives the break, so the next manual Start is still attributed to it.
+          resetToIdle(_state.value.linkedReminderId)
         }
       }
       PomodoroMode.Idle -> Unit

@@ -1448,4 +1448,9 @@
         <item quantity="many">تم حذف %d عادةً</item>
         <item quantity="other">تم حذف %d عادة</item>
     </plurals>
+    <string name="pomodoro_complete_prompt">انتهت جلسة التركيز. هل تريد إكمال «%1$s»؟</string>
+    <string name="pomodoro_complete_reminder">إكمال التذكير</string>
+    <string name="pomodoro_complete_not_now">ليس الآن</string>
+    <string name="insights_focus_by_reminder">وقت التركيز حسب التذكير</string>
+    <string name="insights_focus_by_group">وقت التركيز حسب المجموعة</string>
 </resources>

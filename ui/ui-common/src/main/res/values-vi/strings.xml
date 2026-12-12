@@ -1408,4 +1408,9 @@
     <plurals name="habits_deleted_count">
         <item quantity="other">Đã xóa %d thói quen</item>
     </plurals>
+    <string name="pomodoro_complete_prompt">Phiên tập trung đã xong. Hoàn thành “%1$s”?</string>
+    <string name="pomodoro_complete_reminder">Hoàn thành lời nhắc</string>
+    <string name="pomodoro_complete_not_now">Để sau</string>
+    <string name="insights_focus_by_reminder">Thời gian tập trung theo lời nhắc</string>
+    <string name="insights_focus_by_group">Thời gian tập trung theo nhóm</string>
 </resources>

@@ -25,6 +25,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -68,6 +69,8 @@ internal fun PomodoroScreen(
   onLinkReminderClick: () -> Unit,
   onReminderPickerDismiss: () -> Unit,
   onReminderPicked: (UiPickableReminder) -> Unit,
+  onCompleteReminderClick: () -> Unit,
+  onCompletionPromptDismiss: () -> Unit,
 ) {
   AnimatedGradientBackground(
     modifier = modifier,
@@ -113,6 +116,14 @@ internal fun PomodoroScreen(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.align(Alignment.CenterHorizontally),
+          )
+        }
+
+        state.completionPrompt?.let { prompt ->
+          CompletionPromptCard(
+            prompt = prompt,
+            onCompleteClick = onCompleteReminderClick,
+            onDismissClick = onCompletionPromptDismiss,
           )
         }
 
@@ -251,6 +262,37 @@ private fun LinkedReminderRow(summary: String?, onClick: () -> Unit, modifier: M
       text = summary ?: stringResource(R.string.pomodoro_link_reminder),
       modifier = Modifier.padding(start = 8.dp),
     )
+  }
+}
+
+@Composable
+private fun CompletionPromptCard(
+  modifier: Modifier = Modifier,
+  prompt: UiCompletionPrompt,
+  onCompleteClick: () -> Unit,
+  onDismissClick: () -> Unit,
+) {
+  Card(modifier = modifier.fillMaxWidth()) {
+    Column(
+      modifier = Modifier.padding(16.dp),
+      verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+      Text(
+        text = stringResource(R.string.pomodoro_complete_prompt, prompt.summary),
+        style = MaterialTheme.typography.bodyLarge,
+      )
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+      ) {
+        TextButton(onClick = onDismissClick) {
+          Text(stringResource(R.string.pomodoro_complete_not_now))
+        }
+        Button(onClick = onCompleteClick) {
+          Text(stringResource(R.string.pomodoro_complete_reminder))
+        }
+      }
+    }
   }
 }
 

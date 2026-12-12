@@ -308,6 +308,43 @@ private fun PomodoroInsightCard(
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
       MilestoneBadge(milestone = insight.milestone)
+      FocusAttributionList(
+        title = stringResource(R.string.insights_focus_by_reminder),
+        items = insight.reminderFocus,
+      )
+      FocusAttributionList(
+        title = stringResource(R.string.insights_focus_by_group),
+        items = insight.groupFocus,
+      )
+    }
+  }
+}
+
+@Composable
+private fun FocusAttributionList(
+  modifier: Modifier = Modifier,
+  title: String,
+  items: List<UiFocusAttribution>,
+) {
+  if (items.isEmpty()) return
+  Column(modifier = modifier.fillMaxWidth().padding(top = 12.dp)) {
+    Text(title, style = MaterialTheme.typography.titleSmall)
+    items.forEach { item ->
+      Row(
+        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+      ) {
+        Text(
+          text = item.title,
+          style = MaterialTheme.typography.bodySmall,
+          modifier = Modifier.weight(1f),
+        )
+        Text(
+          text = item.focusTimeLabel,
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
     }
   }
 }

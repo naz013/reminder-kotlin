@@ -1426,4 +1426,9 @@
         <item quantity="few">%d obiceiuri șterse</item>
         <item quantity="other">%d de obiceiuri șterse</item>
     </plurals>
+    <string name="pomodoro_complete_prompt">Sesiunea de concentrare s-a încheiat. Finalizați „%1$s”?</string>
+    <string name="pomodoro_complete_reminder">Finalizează mementoul</string>
+    <string name="pomodoro_complete_not_now">Nu acum</string>
+    <string name="insights_focus_by_reminder">Timp de concentrare pe memento</string>
+    <string name="insights_focus_by_group">Timp de concentrare pe grup</string>
 </resources>

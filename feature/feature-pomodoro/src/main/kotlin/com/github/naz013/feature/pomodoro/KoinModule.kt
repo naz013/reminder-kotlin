@@ -16,6 +16,7 @@ val featurePomodoroModule = module {
       initialLinkedReminderId = linkedReminderId,
       pomodoroTimerEngine = get(),
       reminderV2Repository = get(),
+      completeReminderUseCase = get(),
       dispatcherProvider = get(),
     )
   }

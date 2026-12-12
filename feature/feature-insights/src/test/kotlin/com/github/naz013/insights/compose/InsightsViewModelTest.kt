@@ -4,6 +4,7 @@ import com.github.naz013.datecalc.DateTimeManager
 import com.github.naz013.domain.history.EventHistoricalRecord
 import com.github.naz013.domain.history.EventHistoricalRecordType
 import com.github.naz013.domain.pomodoro.PomodoroSessionRecord
+import com.github.naz013.domain.reminder.v2.GroupV2
 import com.github.naz013.domain.reminder.v2.ReminderSchedule
 import com.github.naz013.domain.reminder.v2.ReminderV2
 import com.github.naz013.domain.routine.Routine
@@ -12,6 +13,7 @@ import com.github.naz013.domain.routine.RoutineStep
 import com.github.naz013.feature.common.coroutine.DispatcherProvider
 import com.github.naz013.logic.routine.RoutineDurationCalculator
 import com.github.naz013.repository.EventHistoryRepository
+import com.github.naz013.repository.GroupV2Repository
 import com.github.naz013.repository.PomodoroSessionRepository
 import com.github.naz013.repository.ReminderV2Repository
 import com.github.naz013.repository.RoutineExecutionRepository
@@ -38,6 +40,7 @@ class InsightsViewModelTest {
   private val routineExecutionRepository = mockk<RoutineExecutionRepository>()
   private val routineDurationCalculator = RoutineDurationCalculator()
   private val pomodoroSessionRepository = mockk<PomodoroSessionRepository>(relaxed = true)
+  private val groupV2Repository = mockk<GroupV2Repository>(relaxed = true)
   private val today = LocalDate.of(2026, 8, 2)
 
   private fun dispatcherProvider(): DispatcherProvider {
@@ -95,6 +98,7 @@ class InsightsViewModelTest {
       routineExecutionRepository,
       routineDurationCalculator,
       pomodoroSessionRepository,
+      groupV2Repository,
     )
   }
 
@@ -264,6 +268,97 @@ class InsightsViewModelTest {
     assertNull(milestone.nextDays)
     assertEquals(1f, milestone.progress, 1e-6f)
   }
+
+  @Test
+  fun `shows a pomodoro-only user the pomodoro card instead of the empty state`() = runTest {
+    coEvery { eventHistoryRepository.getByDateRange(any(), any()) } returns emptyList()
+    coEvery { routineExecutionRepository.getByDateRange(any(), any()) } returns emptyList()
+    coEvery { pomodoroSessionRepository.getByDateRange(any(), any()) } returns listOf(
+      pomodoroSession(linkedReminderId = null, seconds = 1500),
+    )
+
+    val result = viewModel().buildState()
+
+    assertTrue(result.listState is InsightsListState.Ready)
+    assertEquals("25m", result.pomodoroInsight!!.totalFocusTimeLabel)
+  }
+
+  @Test
+  fun `attributes linked focus time to each reminder by its summary`() = runTest {
+    coEvery { eventHistoryRepository.getByDateRange(any(), any()) } returns emptyList()
+    coEvery { routineExecutionRepository.getByDateRange(any(), any()) } returns emptyList()
+    coEvery { pomodoroSessionRepository.getByDateRange(any(), any()) } returns listOf(
+      pomodoroSession(linkedReminderId = "r1", seconds = 1500),
+      pomodoroSession(linkedReminderId = "r1", seconds = 1500),
+      pomodoroSession(linkedReminderId = null, seconds = 600),
+    )
+    coEvery { reminderV2Repository.getById("r1") } returns reminder("r1", "Write report")
+
+    val result = viewModel().buildState()
+
+    val focus = result.pomodoroInsight!!.reminderFocus
+    assertEquals(listOf(UiFocusAttribution("r1", "Write report", "50m")), focus)
+    assertEquals("1h", result.pomodoroInsight!!.totalFocusTimeLabel)
+  }
+
+  @Test
+  fun `attributes focus time to the group of a linked reminder`() = runTest {
+    coEvery { eventHistoryRepository.getByDateRange(any(), any()) } returns emptyList()
+    coEvery { routineExecutionRepository.getByDateRange(any(), any()) } returns emptyList()
+    coEvery { pomodoroSessionRepository.getByDateRange(any(), any()) } returns listOf(
+      pomodoroSession(linkedReminderId = "r1", seconds = 1500),
+    )
+    coEvery { reminderV2Repository.getById("r1") } returns reminder("r1", "Write report").copy(groupId = "g1")
+    coEvery { groupV2Repository.getById("g1") } returns GroupV2(uuId = "g1", title = "Work")
+
+    val result = viewModel().buildState()
+
+    assertEquals(
+      listOf(UiFocusAttribution("g1", "Work", "25m")),
+      result.pomodoroInsight!!.groupFocus,
+    )
+  }
+
+  @Test
+  fun `omits attribution for reminders that were deleted after the session`() = runTest {
+    coEvery { eventHistoryRepository.getByDateRange(any(), any()) } returns emptyList()
+    coEvery { routineExecutionRepository.getByDateRange(any(), any()) } returns emptyList()
+    coEvery { pomodoroSessionRepository.getByDateRange(any(), any()) } returns listOf(
+      pomodoroSession(linkedReminderId = "gone", seconds = 1500),
+    )
+    coEvery { reminderV2Repository.getById("gone") } returns null
+
+    val result = viewModel().buildState()
+
+    val insight = result.pomodoroInsight!!
+    assertTrue(insight.reminderFocus.isEmpty())
+    assertTrue(insight.groupFocus.isEmpty())
+    assertEquals("25m", insight.totalFocusTimeLabel)
+  }
+
+  @Test
+  fun `omits group attribution when the group no longer exists`() = runTest {
+    coEvery { eventHistoryRepository.getByDateRange(any(), any()) } returns emptyList()
+    coEvery { routineExecutionRepository.getByDateRange(any(), any()) } returns emptyList()
+    coEvery { pomodoroSessionRepository.getByDateRange(any(), any()) } returns listOf(
+      pomodoroSession(linkedReminderId = "r1", seconds = 1500),
+    )
+    coEvery { reminderV2Repository.getById("r1") } returns reminder("r1", "Write report").copy(groupId = "g1")
+    coEvery { groupV2Repository.getById("g1") } returns null
+
+    val result = viewModel().buildState()
+
+    assertTrue(result.pomodoroInsight!!.groupFocus.isEmpty())
+    assertEquals(1, result.pomodoroInsight!!.reminderFocus.size)
+  }
+
+  private fun pomodoroSession(linkedReminderId: String?, seconds: Int) = PomodoroSessionRecord(
+    linkedReminderId = linkedReminderId,
+    startedAt = today.atTime(LocalTime.NOON),
+    plannedFocusSeconds = 1500,
+    actualFocusSeconds = seconds,
+    wasCompleted = true,
+  )
 
   private fun consecutiveDays(count: Int): List<LocalDate> = (0 until count).map { today.minusDays(it.toLong()) }
 }

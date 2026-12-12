@@ -1416,4 +1416,9 @@
         <item quantity="one">%d vana borttagen</item>
         <item quantity="other">%d vanor borttagna</item>
     </plurals>
+    <string name="pomodoro_complete_prompt">Fokuspasset är klart. Slutföra ”%1$s”?</string>
+    <string name="pomodoro_complete_reminder">Slutför påminnelsen</string>
+    <string name="pomodoro_complete_not_now">Inte nu</string>
+    <string name="insights_focus_by_reminder">Fokustid per påminnelse</string>
+    <string name="insights_focus_by_group">Fokustid per grupp</string>
 </resources>

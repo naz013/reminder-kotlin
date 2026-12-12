@@ -1426,4 +1426,9 @@
         <item quantity="many">%d hábitos eliminados</item>
         <item quantity="other">%d hábitos eliminados</item>
     </plurals>
+    <string name="pomodoro_complete_prompt">Sesión de enfoque terminada. ¿Completar “%1$s”?</string>
+    <string name="pomodoro_complete_reminder">Completar recordatorio</string>
+    <string name="pomodoro_complete_not_now">Ahora no</string>
+    <string name="insights_focus_by_reminder">Tiempo de enfoque por recordatorio</string>
+    <string name="insights_focus_by_group">Tiempo de enfoque por grupo</string>
 </resources>

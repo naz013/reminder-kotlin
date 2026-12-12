@@ -52,5 +52,13 @@ internal data class UiPomodoroInsight(
   val totalFocusTimeLabel: String,
   val currentStreakDays: Int,
   val longestStreakDays: Int,
-  val milestone: StreakMilestone = StreakMilestone(null, null, 0, 0f)
+  val milestone: StreakMilestone = StreakMilestone(null, null, 0, 0f),
+  val reminderFocus: List<UiFocusAttribution> = emptyList(),
+  val groupFocus: List<UiFocusAttribution> = emptyList(),
+)
+
+internal data class UiFocusAttribution(
+  val id: String,
+  val title: String,
+  val focusTimeLabel: String,
 )

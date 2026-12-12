@@ -30,5 +30,7 @@ private fun TimerEntry(key: PomodoroNavKey.Timer, backStack: MutableList<NavKey>
     onLinkReminderClick = viewModel::onLinkReminderClick,
     onReminderPickerDismiss = viewModel::onReminderPickerDismiss,
     onReminderPicked = viewModel::onReminderPicked,
+    onCompleteReminderClick = viewModel::onCompleteReminderClick,
+    onCompletionPromptDismiss = viewModel::onCompletionPromptDismiss,
   )
 }

@@ -1434,4 +1434,9 @@
         <item quantity="many">Smazáno %d návyku</item>
         <item quantity="other">Smazáno %d návyků</item>
     </plurals>
+    <string name="pomodoro_complete_prompt">Soustředěné sezení je hotové. Dokončit „%1$s“?</string>
+    <string name="pomodoro_complete_reminder">Dokončit připomínku</string>
+    <string name="pomodoro_complete_not_now">Teď ne</string>
+    <string name="insights_focus_by_reminder">Čas soustředění podle připomínek</string>
+    <string name="insights_focus_by_group">Čas soustředění podle skupin</string>
 </resources>

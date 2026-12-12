@@ -1426,4 +1426,9 @@
         <item quantity="many">%d habitudes supprimées</item>
         <item quantity="other">%d habitudes supprimées</item>
     </plurals>
+    <string name="pomodoro_complete_prompt">Séance de concentration terminée. Terminer « %1$s » ?</string>
+    <string name="pomodoro_complete_reminder">Terminer le rappel</string>
+    <string name="pomodoro_complete_not_now">Pas maintenant</string>
+    <string name="insights_focus_by_reminder">Temps de concentration par rappel</string>
+    <string name="insights_focus_by_group">Temps de concentration par groupe</string>
 </resources>

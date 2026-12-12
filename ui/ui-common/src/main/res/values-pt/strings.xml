@@ -1426,4 +1426,9 @@
         <item quantity="many">%d hábitos excluídos</item>
         <item quantity="other">%d hábitos excluídos</item>
     </plurals>
+    <string name="pomodoro_complete_prompt">Sessão de foco concluída. Concluir “%1$s”?</string>
+    <string name="pomodoro_complete_reminder">Concluir lembrete</string>
+    <string name="pomodoro_complete_not_now">Agora não</string>
+    <string name="insights_focus_by_reminder">Tempo de foco por lembrete</string>
+    <string name="insights_focus_by_group">Tempo de foco por grupo</string>
 </resources>

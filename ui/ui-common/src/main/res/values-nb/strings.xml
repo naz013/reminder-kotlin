@@ -1416,4 +1416,9 @@
         <item quantity="one">%d vane slettet</item>
         <item quantity="other">%d vaner slettet</item>
     </plurals>
+    <string name="pomodoro_complete_prompt">Fokusøkten er ferdig. Fullføre «%1$s»?</string>
+    <string name="pomodoro_complete_reminder">Fullfør påminnelse</string>
+    <string name="pomodoro_complete_not_now">Ikke nå</string>
+    <string name="insights_focus_by_reminder">Fokustid per påminnelse</string>
+    <string name="insights_focus_by_group">Fokustid per gruppe</string>
 </resources>

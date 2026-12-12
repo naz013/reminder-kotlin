@@ -1406,4 +1406,9 @@
     <plurals name="habits_deleted_count">
         <item quantity="other">습관 %d개가 삭제됨</item>
     </plurals>
+    <string name="pomodoro_complete_prompt">집중 세션이 끝났습니다. “%1$s” 항목을 완료할까요?</string>
+    <string name="pomodoro_complete_reminder">리마인더 완료</string>
+    <string name="pomodoro_complete_not_now">나중에</string>
+    <string name="insights_focus_by_reminder">리마인더별 집중 시간</string>
+    <string name="insights_focus_by_group">그룹별 집중 시간</string>
 </resources>

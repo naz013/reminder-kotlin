@@ -1434,4 +1434,9 @@
         <item quantity="many">Usunięto %d nawyków</item>
         <item quantity="other">Usunięto %d nawyku</item>
     </plurals>
+    <string name="pomodoro_complete_prompt">Sesja skupienia zakończona. Ukończyć „%1$s”?</string>
+    <string name="pomodoro_complete_reminder">Ukończ przypomnienie</string>
+    <string name="pomodoro_complete_not_now">Nie teraz</string>
+    <string name="insights_focus_by_reminder">Czas skupienia według przypomnień</string>
+    <string name="insights_focus_by_group">Czas skupienia według grup</string>
 </resources>

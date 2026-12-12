@@ -1418,4 +1418,9 @@
         <item quantity="one">%d навик изтрит</item>
         <item quantity="other">%d навика изтрити</item>
     </plurals>
+    <string name="pomodoro_complete_prompt">Сесията за фокус приключи. Да се завърши ли „%1$s“?</string>
+    <string name="pomodoro_complete_reminder">Завършване на напомнянето</string>
+    <string name="pomodoro_complete_not_now">Не сега</string>
+    <string name="insights_focus_by_reminder">Време за фокус по напомняния</string>
+    <string name="insights_focus_by_group">Време за фокус по групи</string>
 </resources>

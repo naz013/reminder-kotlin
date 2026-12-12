@@ -1404,4 +1404,9 @@
     <plurals name="habits_deleted_count">
         <item quantity="other">ลบนิสัย %d รายการแล้ว</item>
     </plurals>
+    <string name="pomodoro_complete_prompt">เซสชันโฟกัสเสร็จแล้ว ทำ “%1$s” ให้เสร็จหรือไม่</string>
+    <string name="pomodoro_complete_reminder">ทำการเตือนให้เสร็จ</string>
+    <string name="pomodoro_complete_not_now">ไว้ก่อน</string>
+    <string name="insights_focus_by_reminder">เวลาโฟกัสตามการเตือน</string>
+    <string name="insights_focus_by_group">เวลาโฟกัสตามกลุ่ม</string>
 </resources>

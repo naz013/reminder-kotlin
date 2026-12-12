@@ -12,7 +12,15 @@ import kotlinx.coroutines.flow.StateFlow
 interface PomodoroTimerEngine {
   val state: StateFlow<PomodoroEngineState>
 
+  /** Reminder of the last fully completed linked session, until [consumeCompletedLink]. */
+  val completedLinkedReminderId: StateFlow<String?>
+
   fun start(linkedReminderId: String?)
+
+  /** Re-links the running session; sessions started afterwards inherit the link. */
+  fun linkReminder(reminderId: String?)
+
+  fun consumeCompletedLink()
 
   fun pause()
 

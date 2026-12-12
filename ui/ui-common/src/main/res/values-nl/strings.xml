@@ -1416,4 +1416,9 @@
         <item quantity="one">%d gewoonte verwijderd</item>
         <item quantity="other">%d gewoonten verwijderd</item>
     </plurals>
+    <string name="pomodoro_complete_prompt">Focussessie klaar. “%1$s” voltooien?</string>
+    <string name="pomodoro_complete_reminder">Herinnering voltooien</string>
+    <string name="pomodoro_complete_not_now">Niet nu</string>
+    <string name="insights_focus_by_reminder">Focustijd per herinnering</string>
+    <string name="insights_focus_by_group">Focustijd per groep</string>
 </resources>

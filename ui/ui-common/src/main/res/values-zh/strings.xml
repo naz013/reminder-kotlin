@@ -1406,4 +1406,9 @@
     <plurals name="habits_deleted_count">
         <item quantity="other">已删除 %d 个习惯</item>
     </plurals>
+    <string name="pomodoro_complete_prompt">专注时段已结束。要完成“%1$s”吗？</string>
+    <string name="pomodoro_complete_reminder">完成提醒</string>
+    <string name="pomodoro_complete_not_now">暂不</string>
+    <string name="insights_focus_by_reminder">按提醒统计的专注时间</string>
+    <string name="insights_focus_by_group">按分组统计的专注时间</string>
 </resources>
