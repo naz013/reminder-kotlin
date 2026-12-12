@@ -44,7 +44,11 @@ import com.github.naz013.domain.Birthday
 import com.github.naz013.domain.sync.SyncState
 import com.github.naz013.logic.reminder.today.TodayBucket
 import com.github.naz013.logic.reminder.today.TodayItem
+import com.github.naz013.logic.reminder.usecase.CompleteReminderUseCase
+import com.github.naz013.logic.reminder.usecase.DeleteReminderUseCase
+import com.github.naz013.logic.reminder.usecase.MoveReminderToArchiveUseCase
 import com.github.naz013.logic.reminder.usecase.RescheduleRemindersUseCase
+import com.github.naz013.repository.ReminderV2Repository
 import com.github.naz013.logic.reminder.usecase.RestoreReminderStatesUseCase
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
@@ -73,6 +77,10 @@ class ScheduleHomeViewModelTest : BaseTest() {
   private val proTrialController = mockk<ProTrialController>()
   private val rescheduleRemindersUseCase = mockk<RescheduleRemindersUseCase>()
   private val restoreReminderStatesUseCase = mockk<RestoreReminderStatesUseCase>()
+  private val reminderV2Repository = mockk<ReminderV2Repository>()
+  private val completeReminderUseCase = mockk<CompleteReminderUseCase>()
+  private val moveReminderToArchiveUseCase = mockk<MoveReminderToArchiveUseCase>()
+  private val deleteReminderUseCase = mockk<DeleteReminderUseCase>()
   private val remainingMillis = MutableStateFlow(0L)
 
   private lateinit var viewModel: ScheduleHomeViewModel
@@ -127,6 +135,10 @@ class ScheduleHomeViewModelTest : BaseTest() {
         proTrialController = proTrialController,
         rescheduleRemindersUseCase = rescheduleRemindersUseCase,
         restoreReminderStatesUseCase = restoreReminderStatesUseCase,
+        reminderV2Repository = reminderV2Repository,
+        completeReminderUseCase = completeReminderUseCase,
+        moveReminderToArchiveUseCase = moveReminderToArchiveUseCase,
+        deleteReminderUseCase = deleteReminderUseCase,
       )
   }
 
@@ -408,10 +420,10 @@ class ScheduleHomeViewModelTest : BaseTest() {
     val allDaySelected = (state.withSelectedEvent("allDay").listState as ListState.Ready).schedule
     val earlierSelected = (state.withSelectedEvent("early").listState as ListState.Ready).schedule
 
-    assertTrue(allDaySelected.allDay.single().isSelected)
-    assertFalse(allDaySelected.earlierTimed.single().event.isSelected)
-    assertTrue(earlierSelected.earlierTimed.single().event.isSelected)
-    assertFalse(earlierSelected.allDay.single().isSelected)
+    assertTrue(allDaySelected.allDay.single().isHighlighted)
+    assertFalse(allDaySelected.earlierTimed.single().event.isHighlighted)
+    assertTrue(earlierSelected.earlierTimed.single().event.isHighlighted)
+    assertFalse(earlierSelected.allDay.single().isHighlighted)
   }
 
   @Test

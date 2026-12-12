@@ -16,21 +16,36 @@ data class HomeScreenState(
   val listState: ListState = ListState.Loading,
   val bannerState: BannerState? = null,
   val isRescheduleSheetVisible: Boolean = false,
+  val selectedCount: Int = 0,
 )
 
-fun HomeScreenState.withSelectedEvent(selectedEventId: String?): HomeScreenState {
+fun HomeScreenState.withSelectedEvent(selectedEventId: String?): HomeScreenState =
+  mapEvents { it.copy(isHighlighted = it.id == selectedEventId) }
+
+/** Multi-select is for reminders only; [selectedCount] counts just the ids still on screen. */
+internal fun HomeScreenState.withMultiSelection(selectedIds: Set<String>): HomeScreenState {
+  val marked = mapEvents {
+    it.copy(isSelected = it.type == HomeEvent.EventType.Reminder && it.id in selectedIds)
+  }
+  val ready = marked.listState as? ListState.Ready ?: return marked.copy(selectedCount = 0)
+  return marked.copy(selectedCount = ready.schedule.events().count { it.isSelected })
+}
+
+internal fun TodaySchedule.events(): List<HomeEvent> =
+  overdue + allDay + earlierTimed.map { it.event } + upcomingTimed.map { it.event } + anytime
+
+private fun HomeScreenState.mapEvents(transform: (HomeEvent) -> HomeEvent): HomeScreenState {
   val ready = listState as? ListState.Ready ?: return this
   val schedule = ready.schedule
-  fun HomeEvent.select() = copy(isSelected = id == selectedEventId)
-  fun List<TimeSection>.select() = map { it.copy(event = it.event.select()) }
+  fun List<TimeSection>.mapSections() = map { it.copy(event = transform(it.event)) }
   return copy(
     listState = ready.copy(
       schedule = schedule.copy(
-        earlierTimed = schedule.earlierTimed.select(),
-        upcomingTimed = schedule.upcomingTimed.select(),
-        allDay = schedule.allDay.map { it.select() },
-        anytime = schedule.anytime.map { it.select() },
-        overdue = schedule.overdue.map { it.select() },
+        earlierTimed = schedule.earlierTimed.mapSections(),
+        upcomingTimed = schedule.upcomingTimed.mapSections(),
+        allDay = schedule.allDay.map(transform),
+        anytime = schedule.anytime.map(transform),
+        overdue = schedule.overdue.map(transform),
       ),
     ),
   )
@@ -96,6 +111,7 @@ data class HomeEvent(
   val date: LocalDate,
   val time: LocalTime,
   val type: EventType,
+  val isHighlighted: Boolean = false,
   val isSelected: Boolean = false,
   val isOverdue: Boolean = false,
   val iconRes: Int = DrawableCatalog.Fluent.Alert,

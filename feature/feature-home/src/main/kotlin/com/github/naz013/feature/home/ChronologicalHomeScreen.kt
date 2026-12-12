@@ -1,5 +1,6 @@
 package com.github.naz013.feature.home
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.MutableTransitionState
@@ -9,7 +10,6 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -60,6 +60,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -69,6 +71,8 @@ import com.github.naz013.ui.common.R
 import com.github.naz013.ui.common.compose.AppIcons
 import com.github.naz013.ui.common.compose.AppShapes
 import com.github.naz013.ui.common.compose.foundation.MenuIconButton
+import com.github.naz013.ui.common.compose.foundation.SelectionOverlay
+import com.github.naz013.ui.common.compose.foundation.SelectionTopBar
 import com.github.naz013.ui.common.compose.foundation.component.AppDropdownMenu
 import com.github.naz013.ui.common.compose.foundation.component.PopupMenuItem
 import com.github.naz013.ui.common.compose.foundation.component.RescheduleTargetSheet
@@ -99,6 +103,12 @@ fun ChronologicalHomeScreen(
   onHeaderNavigationItemClick: (HeaderNavigationItem) -> Unit,
   onHeaderNavigationItemLongClick: () -> Unit,
   onEventClick: (HomeEvent) -> Unit,
+  onEventLongClick: (HomeEvent) -> Unit,
+  onSelectionCancel: () -> Unit,
+  onCompleteSelectedClick: () -> Unit,
+  onRescheduleSelectedClick: () -> Unit,
+  onArchiveSelectedClick: () -> Unit,
+  onDeleteSelectedClick: () -> Unit,
   onEventActionClick: (HomeEvent.EventAction) -> Unit,
   onEarlierTodayClick: () -> Unit,
   onOverdueClick: () -> Unit,
@@ -128,22 +138,36 @@ fun ChronologicalHomeScreen(
     label = "header_container_color",
   )
 
+  val isSelectionMode = state.selectedCount > 0
+  BackHandler(enabled = isSelectionMode) { onSelectionCancel() }
+
   Column(modifier = modifier.fillMaxSize()) {
-    Column(
-      modifier = Modifier.background(headerContainerColor),
-    ) {
-      Header(
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
-        text = state.greeting,
-        summary = state.daySummary,
-        addMenuItems = state.addMenuItems,
-        onAddMenuItemClick = onAddMenuItemClick,
-        onSettingsClick = onSettingsClick,
-        onSearchClick = onSearchClick,
-        // On Medium+ width, Settings is a rail item (see appRailDestinations in AppNavGraph.kt) -
-        // showing this button too would be a redundant second entry point.
-        showSettingsButton = showHeaderNavigation,
+    if (isSelectionMode) {
+      HomeSelectionTopBar(
+        selectedCount = state.selectedCount,
+        onCancelClick = onSelectionCancel,
+        onCompleteClick = onCompleteSelectedClick,
+        onRescheduleClick = onRescheduleSelectedClick,
+        onArchiveClick = onArchiveSelectedClick,
+        onDeleteClick = onDeleteSelectedClick,
       )
+    } else {
+      Column(
+        modifier = Modifier.background(headerContainerColor),
+      ) {
+        Header(
+          modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
+          text = state.greeting,
+          summary = state.daySummary,
+          addMenuItems = state.addMenuItems,
+          onAddMenuItemClick = onAddMenuItemClick,
+          onSettingsClick = onSettingsClick,
+          onSearchClick = onSearchClick,
+          // On Medium+ width, Settings is a rail item (see appRailDestinations in AppNavGraph.kt) -
+          // showing this button too would be a redundant second entry point.
+          showSettingsButton = showHeaderNavigation,
+        )
+      }
     }
     LazyColumn(
       modifier = Modifier.fillMaxSize(),
@@ -167,7 +191,9 @@ fun ChronologicalHomeScreen(
             onEarlierTodayClick = onEarlierTodayClick,
             onOverdueClick = onOverdueClick,
             onRescheduleAllClick = onRescheduleAllClick,
+            isSelectionMode = isSelectionMode,
             onEventClick = onEventClick,
+            onEventLongClick = onEventLongClick,
             onEventActionClick = onEventActionClick,
           )
         }
@@ -198,12 +224,63 @@ fun ChronologicalHomeScreen(
   }
 }
 
+private enum class HomeSelectionAction { COMPLETE, RESCHEDULE, ARCHIVE, DELETE }
+
+@Composable
+private fun HomeSelectionTopBar(
+  modifier: Modifier = Modifier,
+  selectedCount: Int,
+  onCancelClick: () -> Unit,
+  onCompleteClick: () -> Unit,
+  onRescheduleClick: () -> Unit,
+  onArchiveClick: () -> Unit,
+  onDeleteClick: () -> Unit,
+) {
+  SelectionTopBar(
+    modifier = modifier,
+    title = stringResource(R.string.selected_count, selectedCount),
+    onCancelClick = onCancelClick,
+    actions = listOf(
+      PopupMenuItem(
+        id = HomeSelectionAction.COMPLETE.ordinal,
+        title = stringResource(R.string.action_complete),
+        iconRes = DrawableCatalog.Fluent.Checkmark,
+      ),
+      PopupMenuItem(
+        id = HomeSelectionAction.RESCHEDULE.ordinal,
+        title = stringResource(R.string.reschedule_action),
+        iconRes = DrawableCatalog.Fluent.ClockAlarm,
+      ),
+      PopupMenuItem(
+        id = HomeSelectionAction.ARCHIVE.ordinal,
+        title = stringResource(R.string.move_to_archive),
+        iconRes = DrawableCatalog.Fluent.Archive,
+      ),
+      PopupMenuItem(
+        id = HomeSelectionAction.DELETE.ordinal,
+        title = stringResource(R.string.delete),
+        iconRes = DrawableCatalog.Fluent.Delete,
+      ),
+    ),
+    onActionClick = { id ->
+      when (HomeSelectionAction.entries[id]) {
+        HomeSelectionAction.COMPLETE -> onCompleteClick()
+        HomeSelectionAction.RESCHEDULE -> onRescheduleClick()
+        HomeSelectionAction.ARCHIVE -> onArchiveClick()
+        HomeSelectionAction.DELETE -> onDeleteClick()
+      }
+    },
+  )
+}
+
 private fun LazyListScope.scheduleItems(
   schedule: TodaySchedule,
   onEarlierTodayClick: () -> Unit,
   onOverdueClick: () -> Unit,
   onRescheduleAllClick: () -> Unit,
+  isSelectionMode: Boolean,
   onEventClick: (HomeEvent) -> Unit,
+  onEventLongClick: (HomeEvent) -> Unit,
   onEventActionClick: (HomeEvent.EventAction) -> Unit,
 ) {
   if (schedule.overdue.isNotEmpty()) {
@@ -229,7 +306,9 @@ private fun LazyListScope.scheduleItems(
         EventCard(
           modifier = Modifier.padding(horizontal = 16.dp),
           event = event,
+          isSelectionMode = isSelectionMode,
           onEventClick = onEventClick,
+          onEventLongClick = onEventLongClick,
           onEventActionClick = onEventActionClick,
         )
       }
@@ -239,7 +318,9 @@ private fun LazyListScope.scheduleItems(
     item(key = "all_day") {
       AllDayBand(
         events = schedule.allDay,
+        isSelectionMode = isSelectionMode,
         onEventClick = onEventClick,
+        onEventLongClick = onEventLongClick,
       )
     }
   }
@@ -261,7 +342,9 @@ private fun LazyListScope.scheduleItems(
           modifier = Modifier.padding(horizontal = 16.dp),
           timeSection = section,
           index = index,
+          isSelectionMode = isSelectionMode,
           onEventClick = onEventClick,
+          onEventLongClick = onEventLongClick,
           onEventActionClick = onEventActionClick,
         )
       }
@@ -284,7 +367,9 @@ private fun LazyListScope.scheduleItems(
         modifier = Modifier.padding(horizontal = 16.dp),
         timeSection = section,
         index = index,
+        isSelectionMode = isSelectionMode,
         onEventClick = onEventClick,
+        onEventLongClick = onEventLongClick,
         onEventActionClick = onEventActionClick,
       )
     }
@@ -297,7 +382,9 @@ private fun LazyListScope.scheduleItems(
       EventCard(
         modifier = Modifier.padding(horizontal = 16.dp),
         event = event,
+        isSelectionMode = isSelectionMode,
         onEventClick = onEventClick,
+        onEventLongClick = onEventLongClick,
         onEventActionClick = onEventActionClick,
       )
     }
@@ -322,6 +409,8 @@ private fun AllDayBand(
   modifier: Modifier = Modifier,
   events: List<HomeEvent>,
   onEventClick: (HomeEvent) -> Unit,
+  isSelectionMode: Boolean = false,
+  onEventLongClick: (HomeEvent) -> Unit = {},
 ) {
   Column(modifier = modifier) {
     SectionTitle(text = stringResource(R.string.all_day))
@@ -330,7 +419,12 @@ private fun AllDayBand(
       contentPadding = PaddingValues(horizontal = 16.dp),
     ) {
       items(events, key = { it.id }) { event ->
-        AllDayChip(event = event, onClick = { onEventClick(event) })
+        AllDayChip(
+          event = event,
+          isSelectionMode = isSelectionMode,
+          onClick = { onEventClick(event) },
+          onLongClick = { onEventLongClick(event) },
+        )
       }
     }
   }
@@ -340,9 +434,12 @@ private fun AllDayBand(
 private fun AllDayChip(
   modifier: Modifier = Modifier,
   event: HomeEvent,
+  isSelectionMode: Boolean,
   onClick: () -> Unit,
+  onLongClick: () -> Unit,
 ) {
-  val containerColor = if (event.isSelected) {
+  val isSelectable = event.type == HomeEvent.EventType.Reminder
+  val containerColor = if (event.isHighlighted || event.isSelected) {
     MaterialTheme.colorScheme.primaryContainer
   } else {
     MaterialTheme.colorScheme.tertiaryContainer
@@ -350,7 +447,12 @@ private fun AllDayChip(
   Surface(
     modifier = modifier
       .clip(AppShapes.tile)
-      .clickable(role = Role.Button, onClick = onClick),
+      .combinedClickable(
+        role = Role.Button,
+        onClick = onClick,
+        onLongClick = onLongClick.takeIf { isSelectable },
+      )
+      .semantics { selected = event.isSelected },
     shape = AppShapes.tile,
     color = containerColor,
   ) {
@@ -360,7 +462,11 @@ private fun AllDayChip(
       horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
       Icon(
-        painter = painterResource(event.iconRes),
+        painter = when {
+          !isSelectionMode || !isSelectable -> painterResource(event.iconRes)
+          event.isSelected -> AppIcons.Fluent.CheckboxChecked
+          else -> AppIcons.Fluent.CheckboxUnchecked
+        },
         contentDescription = null,
         modifier = Modifier.size(18.dp),
         tint = MaterialTheme.colorScheme.onTertiaryContainer,
@@ -706,6 +812,8 @@ private fun TimeSectionRow(
   index: Int,
   onEventClick: (HomeEvent) -> Unit,
   onEventActionClick: (HomeEvent.EventAction) -> Unit,
+  isSelectionMode: Boolean = false,
+  onEventLongClick: (HomeEvent) -> Unit = {},
 ) {
   val visibleState = remember { MutableTransitionState(false) }
   LaunchedEffect(Unit) {
@@ -733,7 +841,9 @@ private fun TimeSectionRow(
       EventCard(
         modifier = Modifier.weight(4f),
         event = timeSection.event,
+        isSelectionMode = isSelectionMode,
         onEventClick = onEventClick,
+        onEventLongClick = onEventLongClick,
         onEventActionClick = onEventActionClick,
       )
     }
@@ -746,11 +856,15 @@ private fun EventCard(
   event: HomeEvent,
   onEventClick: (HomeEvent) -> Unit,
   onEventActionClick: (HomeEvent.EventAction) -> Unit,
+  isSelectionMode: Boolean = false,
+  onEventLongClick: (HomeEvent) -> Unit = {},
 ) {
+  val isSelectable = event.type == HomeEvent.EventType.Reminder
+  val isMarked = event.isHighlighted || event.isSelected
   val containerColor: Color
   val onContainerColor: Color
   when {
-    event.isSelected -> {
+    isMarked -> {
       containerColor = MaterialTheme.colorScheme.primaryContainer
       onContainerColor = MaterialTheme.colorScheme.onPrimaryContainer
     }
@@ -774,9 +888,13 @@ private fun EventCard(
     modifier = modifier
       .fillMaxWidth()
       .clip(AppShapes.card)
-      .clickable(onClick = { onEventClick(event) }),
+      .combinedClickable(
+        onClick = { onEventClick(event) },
+        onLongClick = if (isSelectable) ({ onEventLongClick(event) }) else null,
+      )
+      .semantics { selected = event.isSelected },
     colors = CardDefaults.cardColors(containerColor = containerColor),
-    border = if (event.isSelected) BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null,
+    border = if (isMarked) BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null,
     elevation = CardDefaults.elevatedCardElevation(
       defaultElevation = 0.dp,
       pressedElevation = 2.dp,
@@ -795,6 +913,8 @@ private fun EventCard(
         modifier = Modifier.weight(1f),
         event = event,
         onContainerColor = onContainerColor,
+        isSelecting = isSelectionMode && isSelectable,
+        onToggleSelected = { onEventClick(event) },
         onEventActionClick = onEventActionClick,
       )
     }
@@ -806,6 +926,8 @@ private fun EventCardContent(
   modifier: Modifier = Modifier,
   event: HomeEvent,
   onContainerColor: Color,
+  isSelecting: Boolean,
+  onToggleSelected: () -> Unit,
   onEventActionClick: (HomeEvent.EventAction) -> Unit,
 ) {
   Column(
@@ -837,20 +959,30 @@ private fun EventCardContent(
           )
         }
       }
-      event.action?.let { action ->
-        MenuIconButton(
-          modifier = Modifier.size(48.dp),
-          icon = painterResource(action.icon),
-          iconColor = onContainerColor,
-          contentDescription = when (action.value) {
-            is ResolvedEventAction.MakeCall -> stringResource(R.string.make_call)
-            is ResolvedEventAction.SendSms -> stringResource(R.string.send_sms)
-            is ResolvedEventAction.SendEmail -> stringResource(R.string.action_send_email)
-            is ResolvedEventAction.OpenApp -> stringResource(R.string.action_open)
-            is ResolvedEventAction.OpenLink -> stringResource(R.string.open_link)
-          },
-          onClick = { onEventActionClick(event.action) },
-        )
+      if (isSelecting || event.action != null) {
+        Box {
+          SelectionOverlay(
+            isSelectionMode = isSelecting,
+            isSelected = event.isSelected,
+            onToggleSelected = onToggleSelected,
+          ) {
+            event.action?.let { action ->
+              MenuIconButton(
+                modifier = Modifier.size(48.dp),
+                icon = painterResource(action.icon),
+                iconColor = onContainerColor,
+                contentDescription = when (action.value) {
+                  is ResolvedEventAction.MakeCall -> stringResource(R.string.make_call)
+                  is ResolvedEventAction.SendSms -> stringResource(R.string.send_sms)
+                  is ResolvedEventAction.SendEmail -> stringResource(R.string.action_send_email)
+                  is ResolvedEventAction.OpenApp -> stringResource(R.string.action_open)
+                  is ResolvedEventAction.OpenLink -> stringResource(R.string.open_link)
+                },
+                onClick = { onEventActionClick(event.action) },
+              )
+            }
+          }
+        }
       }
     }
 

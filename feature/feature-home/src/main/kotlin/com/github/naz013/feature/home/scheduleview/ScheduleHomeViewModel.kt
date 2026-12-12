@@ -14,7 +14,12 @@ import com.github.naz013.feature.home.HomeScreenState
 import com.github.naz013.feature.home.ListState
 import com.github.naz013.feature.home.TimeSection
 import com.github.naz013.feature.home.TodaySchedule
+import com.github.naz013.feature.home.events
+import com.github.naz013.feature.home.withMultiSelection
 import com.github.naz013.logic.reminder.today.TodayBucket
+import com.github.naz013.logic.reminder.usecase.CompleteReminderUseCase
+import com.github.naz013.logic.reminder.usecase.DeleteReminderUseCase
+import com.github.naz013.logic.reminder.usecase.MoveReminderToArchiveUseCase
 import com.github.naz013.logic.reminder.usecase.RescheduleRemindersUseCase
 import com.github.naz013.logic.reminder.usecase.RestoreReminderStatesUseCase
 import com.github.naz013.logic.reminder.today.TodayItem
@@ -32,6 +37,7 @@ import com.github.naz013.platform.BuildInfo
 import com.github.naz013.feature.common.coroutine.DispatcherProvider
 import com.github.naz013.feature.common.livedata.Event
 import com.github.naz013.feature.common.livedata.emit
+import com.github.naz013.feature.common.viewmodel.UndoDeleteController
 import com.github.naz013.feature.common.viewmodel.mutableLiveEventOf
 import com.github.naz013.feature.common.viewmodel.stateInWhileSubscribed
 import com.github.naz013.featureflags.FeatureFlag
@@ -39,6 +45,7 @@ import com.github.naz013.featureflags.FeatureFlags
 import com.github.naz013.legal.LegalDocumentRepository
 import com.github.naz013.legal.LegalDocumentType
 import com.github.naz013.logging.Logger
+import com.github.naz013.repository.ReminderV2Repository
 import com.github.naz013.ui.common.R
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -50,6 +57,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.threeten.bp.LocalDateTime
+import java.util.UUID
 
 class ScheduleHomeViewModel internal constructor(
   private val dispatcherProvider: DispatcherProvider,
@@ -70,16 +78,25 @@ class ScheduleHomeViewModel internal constructor(
   private val proTrialController: ProTrialController,
   private val rescheduleRemindersUseCase: RescheduleRemindersUseCase,
   private val restoreReminderStatesUseCase: RestoreReminderStatesUseCase,
+  private val reminderV2Repository: ReminderV2Repository,
+  private val completeReminderUseCase: CompleteReminderUseCase,
+  private val moveReminderToArchiveUseCase: MoveReminderToArchiveUseCase,
+  private val deleteReminderUseCase: DeleteReminderUseCase,
 ) : ViewModel() {
   private var proTrialJob: Job? = null
   private var lastRescheduledStates: List<RestoreReminderStatesUseCase.State> = emptyList()
   private var headerItemsJob: Job? = null
+  private var rescheduleScope = RescheduleScope.Overdue
 
   private val _state = MutableStateFlow(HomeScreenState())
   private val _selectedEventId = MutableStateFlow<String?>(null)
   private val _isEarlierExpanded = MutableStateFlow(false)
   private val _isOverdueExpanded = MutableStateFlow(false)
-  val state = combine(_state, _selectedEventId, HomeScreenState::withSelectedEvent)
+  private val _selectedIds = MutableStateFlow<Set<String>>(emptySet())
+  internal val undoDelete = UndoDeleteController(viewModelScope, dispatcherProvider.io())
+  val state = combine(_state, _selectedEventId, _selectedIds) { state, selectedEventId, selectedIds ->
+    state.withSelectedEvent(selectedEventId).withMultiSelection(selectedIds)
+  }
     .stateInWhileSubscribed(HomeScreenState())
     .onStart { loadData() }
   val event: LiveData<Event<ViewModelEvent>> field = mutableLiveEventOf()
@@ -90,6 +107,7 @@ class ScheduleHomeViewModel internal constructor(
 
   override fun onCleared() {
     super.onCleared()
+    undoDelete.commitAllDetached(dispatcherProvider.io())
     Logger.d(TAG, "ScheduleHomeViewModel onCleared")
   }
 
@@ -191,6 +209,10 @@ class ScheduleHomeViewModel internal constructor(
 
   fun onEventClicked(homeEvent: HomeEvent) {
     Logger.i(TAG, "On event clicked: id=${homeEvent.id}")
+    if (homeEvent.type == HomeEvent.EventType.Reminder && _selectedIds.value.isNotEmpty()) {
+      toggleSelection(homeEvent.id)
+      return
+    }
     when (homeEvent.type) {
       HomeEvent.EventType.Reminder -> {
         event.emit(ViewModelEvent.OpenReminderDetails(homeEvent.id))
@@ -210,6 +232,61 @@ class ScheduleHomeViewModel internal constructor(
     }
   }
 
+  fun onEventLongClicked(homeEvent: HomeEvent) {
+    if (homeEvent.type != HomeEvent.EventType.Reminder) return
+    Logger.i(TAG, "On event long clicked: id=${homeEvent.id}")
+    _selectedIds.update { it + homeEvent.id }
+  }
+
+  fun onSelectionCancel() {
+    _selectedIds.value = emptySet()
+  }
+
+  fun onCompleteSelectedClicked() {
+    val ids = takeSelectedIds()
+    if (ids.isEmpty()) return
+    Logger.i(TAG, "Complete selected: count=${ids.size}")
+    viewModelScope.launch(dispatcherProvider.default()) {
+      ids.forEach { id -> reminderV2Repository.getById(id)?.let { completeReminderUseCase(it) } }
+    }
+  }
+
+  fun onArchiveSelectedClicked() {
+    val ids = takeSelectedIds()
+    if (ids.isEmpty()) return
+    Logger.i(TAG, "Archive selected: count=${ids.size}")
+    undoDelete.markPending(
+      batchKey = UUID.randomUUID().toString(),
+      ids = ids,
+      message = textProvider.getText(R.string.reminders_archived_count, ids.size),
+    ) {
+      ids.forEach { moveReminderToArchiveUseCase(it) }
+    }
+  }
+
+  fun onDeleteSelectedClicked() {
+    val ids = takeSelectedIds()
+    if (ids.isEmpty()) return
+    Logger.i(TAG, "Delete selected: count=${ids.size}")
+    undoDelete.markPending(
+      batchKey = UUID.randomUUID().toString(),
+      ids = ids,
+      message = textProvider.getText(R.string.reminders_deleted_count, ids.size),
+    ) {
+      ids.forEach { id -> reminderV2Repository.getById(id)?.let { deleteReminderUseCase(it) } }
+    }
+  }
+
+  private fun toggleSelection(id: String) {
+    _selectedIds.update { if (id in it) it - id else it + id }
+  }
+
+  private fun takeSelectedIds(): Set<String> {
+    val ids = _selectedIds.value
+    onSelectionCancel()
+    return ids
+  }
+
   fun onEarlierTodayToggled() {
     Logger.i(TAG, "On earlier today toggled")
     _isEarlierExpanded.update { !it }
@@ -223,6 +300,14 @@ class ScheduleHomeViewModel internal constructor(
   fun onRescheduleAllClicked() {
     Logger.i(TAG, "On reschedule all clicked")
     if (overdueIds().isEmpty()) return
+    rescheduleScope = RescheduleScope.Overdue
+    _state.update { it.copy(isRescheduleSheetVisible = true) }
+  }
+
+  fun onRescheduleSelectedClicked() {
+    Logger.i(TAG, "On reschedule selected clicked")
+    if (_selectedIds.value.isEmpty()) return
+    rescheduleScope = RescheduleScope.Selection
     _state.update { it.copy(isRescheduleSheetVisible = true) }
   }
 
@@ -256,9 +341,12 @@ class ScheduleHomeViewModel internal constructor(
     (_state.value.listState as? ListState.Ready)?.schedule?.overdue.orEmpty().map { it.id }
 
   private fun reschedule(target: RescheduleRemindersUseCase.Target) {
-    Logger.i(TAG, "Reschedule overdue: target=$target")
+    Logger.i(TAG, "Reschedule: scope=$rescheduleScope, target=$target")
     _state.update { it.copy(isRescheduleSheetVisible = false) }
-    val ids = overdueIds()
+    val ids = when (rescheduleScope) {
+      RescheduleScope.Overdue -> overdueIds()
+      RescheduleScope.Selection -> takeSelectedIds().toList()
+    }
     if (ids.isEmpty()) return
     viewModelScope.launch(dispatcherProvider.default()) {
       val before = restoreReminderStatesUseCase.capture(ids)
@@ -346,11 +434,17 @@ class ScheduleHomeViewModel internal constructor(
     loadHeaderNavigationItems()
     viewModelScope.launch(dispatcherProvider.default()) {
       val loadedToday = observeTodayScheduleUseCase().map { snapshot -> loadToday(snapshot) }
-      combine(loadedToday, _isEarlierExpanded, _isOverdueExpanded) { loaded, earlierExpanded, overdueExpanded ->
-          toRendered(loaded, earlierExpanded, overdueExpanded)
-        }
+      combine(
+        loadedToday,
+        _isEarlierExpanded,
+        _isOverdueExpanded,
+        undoDelete.pendingIds,
+      ) { loaded, earlierExpanded, overdueExpanded, pendingIds ->
+        toRendered(loaded.without(pendingIds), earlierExpanded, overdueExpanded)
+      }
         .collect { rendered ->
           _state.update { it.copy(listState = rendered.listState, daySummary = rendered.daySummary) }
+          pruneSelection(rendered.listState)
         }
     }
   }
@@ -435,6 +529,24 @@ class ScheduleHomeViewModel internal constructor(
       isOverdueExpanded = isOverdueExpanded,
     )
     return RenderedToday(ListState.Ready(schedule), buildDaySummary(loaded))
+  }
+
+  /** Drops selected ids that left the list, so selection mode can't outlive its items. */
+  private fun pruneSelection(listState: ListState) {
+    val visibleIds = (listState as? ListState.Ready)?.schedule?.events().orEmpty().mapTo(mutableSetOf()) { it.id }
+    _selectedIds.update { ids -> ids.filterTo(mutableSetOf()) { it in visibleIds } }
+  }
+
+  private fun LoadedToday.without(ids: Set<String>): LoadedToday {
+    if (ids.isEmpty()) return this
+    fun isKept(event: HomeEvent) = event.type != HomeEvent.EventType.Reminder || event.id !in ids
+    return copy(
+      earlierTimed = earlierTimed.filter { isKept(it.event) },
+      upcomingTimed = upcomingTimed.filter { isKept(it.event) },
+      allDay = allDay.filter(::isKept),
+      anytime = anytime.filter(::isKept),
+      overdue = overdue.filter(::isKept),
+    )
   }
 
   private data class RenderedToday(
@@ -561,6 +673,8 @@ class ScheduleHomeViewModel internal constructor(
     Note(R.string.note),
     Todo(R.string.todo)
   }
+
+  private enum class RescheduleScope { Overdue, Selection }
 
   companion object {
     private const val TAG = "ScheduleHomeViewModel"

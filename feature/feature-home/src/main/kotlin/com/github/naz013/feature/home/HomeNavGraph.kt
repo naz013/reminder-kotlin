@@ -23,6 +23,7 @@ import androidx.navigation3.runtime.NavKey
 import com.github.naz013.feature.home.dayoverview.DayOverviewPane
 import com.github.naz013.feature.home.scheduleview.ScheduleHomeViewModel
 import com.github.naz013.ui.common.R
+import com.github.naz013.ui.common.compose.foundation.snackbar.UndoDeleteHost
 import com.github.naz013.ui.common.compose.foundation.snackbar.rememberUndoSnackbarDispatcher
 import com.github.naz013.ui.common.livedata.ObserveEvent
 import kotlinx.coroutines.launch
@@ -136,6 +137,8 @@ private fun HomeEntry(
   val undoLabel = stringResource(R.string.undo)
 
   LaunchedEffect(selectedEventId) { viewModel.onSelectedEventIdChanged(selectedEventId) }
+
+  UndoDeleteHost(controller = viewModel.undoDelete, snackbarHostState = snackbarHostState)
 
   viewModel.event.ObserveEvent { event ->
     when (event) {
@@ -293,6 +296,12 @@ private fun HomeEntry(
         onHeaderNavigationItemClick = { viewModel.onHeaderNavigationItemClicked(it) },
         onHeaderNavigationItemLongClick = { viewModel.onHeaderNavigationItemLongClicked() },
         onEventClick = { viewModel.onEventClicked(it) },
+        onEventLongClick = { viewModel.onEventLongClicked(it) },
+        onSelectionCancel = { viewModel.onSelectionCancel() },
+        onCompleteSelectedClick = { viewModel.onCompleteSelectedClicked() },
+        onRescheduleSelectedClick = { viewModel.onRescheduleSelectedClicked() },
+        onArchiveSelectedClick = { viewModel.onArchiveSelectedClicked() },
+        onDeleteSelectedClick = { viewModel.onDeleteSelectedClicked() },
         onEventActionClick = { viewModel.onEventActionClicked(it) },
         onEarlierTodayClick = { viewModel.onEarlierTodayToggled() },
         onOverdueClick = { viewModel.onOverdueToggled() },
