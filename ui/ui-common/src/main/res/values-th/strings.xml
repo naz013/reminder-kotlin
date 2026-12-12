@@ -1398,6 +1398,10 @@
     <string name="countdown_live_update_channel_name">อัปเดตสดของการนับถอยหลัง</string>
     <string name="countdown_live_update_channel_description">ความคืบหน้าการนับถอยหลังแบบสดก่อนที่การแจ้งเตือนตัวจับเวลาจะดังขึ้น</string>
     <string name="apply_tags">ใช้แท็ก</string>
-    <string name="routines_deleted_count">ลบกิจวัตร %1$d รายการแล้ว</string>
-    <string name="habits_deleted_count">ลบนิสัย %1$d รายการแล้ว</string>
+    <plurals name="routines_deleted_count">
+        <item quantity="other">ลบกิจวัตร %d รายการแล้ว</item>
+    </plurals>
+    <plurals name="habits_deleted_count">
+        <item quantity="other">ลบนิสัย %d รายการแล้ว</item>
+    </plurals>
 </resources>

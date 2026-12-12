@@ -144,7 +144,7 @@ internal class HabitListViewModel(
     undoDelete.markPending(
       batchKey = UUID.randomUUID().toString(),
       ids = ids,
-      message = textProvider.getText(R.string.habits_deleted_count, ids.size),
+      message = textProvider.getQuantityString(R.plurals.habits_deleted_count, ids.size),
     ) {
       ids.forEach { deleteHabitUseCase(it) }
     }

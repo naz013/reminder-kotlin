@@ -1432,6 +1432,20 @@
     <string name="countdown_live_update_channel_name">التحديثات المباشرة للعد التنازلي</string>
     <string name="countdown_live_update_channel_description">تقدم العد التنازلي المباشر قبل انطلاق تذكير المؤقت</string>
     <string name="apply_tags">تطبيق الوسوم</string>
-    <string name="routines_deleted_count">تم حذف %1$d من الروتينات</string>
-    <string name="habits_deleted_count">تم حذف %1$d من العادات</string>
+    <plurals name="routines_deleted_count">
+        <item quantity="zero">تم حذف %d من الروتينات</item>
+        <item quantity="one">تم حذف روتين واحد (%d)</item>
+        <item quantity="two">تم حذف روتينين (%d)</item>
+        <item quantity="few">تم حذف %d روتينات</item>
+        <item quantity="many">تم حذف %d روتينًا</item>
+        <item quantity="other">تم حذف %d روتين</item>
+    </plurals>
+    <plurals name="habits_deleted_count">
+        <item quantity="zero">تم حذف %d من العادات</item>
+        <item quantity="one">تم حذف عادة واحدة (%d)</item>
+        <item quantity="two">تم حذف عادتين (%d)</item>
+        <item quantity="few">تم حذف %d عادات</item>
+        <item quantity="many">تم حذف %d عادةً</item>
+        <item quantity="other">تم حذف %d عادة</item>
+    </plurals>
 </resources>

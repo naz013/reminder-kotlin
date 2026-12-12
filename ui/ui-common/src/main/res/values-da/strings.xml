@@ -1408,6 +1408,12 @@
     <string name="countdown_live_update_channel_name">Live-opdateringer for nedtælling</string>
     <string name="countdown_live_update_channel_description">Live-nedtællingsstatus før en timerpåmindelse udløses</string>
     <string name="apply_tags">Tilføj tags</string>
-    <string name="routines_deleted_count">%1$d rutiner slettet</string>
-    <string name="habits_deleted_count">%1$d vaner slettet</string>
+    <plurals name="routines_deleted_count">
+        <item quantity="one">%d rutine slettet</item>
+        <item quantity="other">%d rutiner slettet</item>
+    </plurals>
+    <plurals name="habits_deleted_count">
+        <item quantity="one">%d vane slettet</item>
+        <item quantity="other">%d vaner slettet</item>
+    </plurals>
 </resources>

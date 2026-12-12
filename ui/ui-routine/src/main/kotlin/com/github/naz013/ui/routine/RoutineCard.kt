@@ -14,6 +14,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -132,7 +133,7 @@ fun RoutineCard(
         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
         horizontalArrangement = Arrangement.End,
       ) {
-        SelectionToggleOrContent(isSelectionMode, routine.isSelected, onToggleSelected) {
+        SelectionToggleOrContent(isSelectionMode, routine, onToggleSelected) {
           Button(
             onClick = onStartClick,
             colors = ButtonDefaults.buttonColors(
@@ -152,15 +153,20 @@ fun RoutineCard(
 @Composable
 private fun SelectionToggleOrContent(
   isSelectionMode: Boolean,
-  isSelected: Boolean,
+  routine: UiRoutineListItem,
   onToggleSelected: () -> Unit,
   content: @Composable () -> Unit,
 ) {
   Box {
     SelectionOverlay(
       isSelectionMode = isSelectionMode,
-      isSelected = isSelected,
+      isSelected = routine.isSelected,
       onToggleSelected = onToggleSelected,
+      colors = CheckboxDefaults.colors(
+        checkedColor = routine.contentColor,
+        uncheckedColor = routine.contentColor,
+        checkmarkColor = routine.backgroundColor,
+      ),
     ) {
       content()
     }

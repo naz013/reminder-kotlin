@@ -1416,6 +1416,14 @@
     <string name="countdown_live_update_channel_name">Atualizações ao vivo da contagem regressiva</string>
     <string name="countdown_live_update_channel_description">Progresso da contagem regressiva ao vivo antes de um lembrete de temporizador disparar</string>
     <string name="apply_tags">Aplicar etiquetas</string>
-    <string name="routines_deleted_count">%1$d rotinas excluídas</string>
-    <string name="habits_deleted_count">%1$d hábitos excluídos</string>
+    <plurals name="routines_deleted_count">
+        <item quantity="one">%d rotina excluída</item>
+        <item quantity="many">%d rotinas excluídas</item>
+        <item quantity="other">%d rotinas excluídas</item>
+    </plurals>
+    <plurals name="habits_deleted_count">
+        <item quantity="one">%d hábito excluído</item>
+        <item quantity="many">%d hábitos excluídos</item>
+        <item quantity="other">%d hábitos excluídos</item>
+    </plurals>
 </resources>

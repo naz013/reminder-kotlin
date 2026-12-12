@@ -31,7 +31,7 @@ class HabitListViewModelTest : BaseTest() {
   private val deleteHabitUseCase = mockk<DeleteHabitUseCase>(relaxed = true)
   private val textProvider = mockk<TextProvider> {
     every { getString(any(), *anyVararg()) } answers { "text-" + (args[1] as Array<*>).joinToString("-") }
-    every { getText(any(), *anyVararg()) } returns "deleted"
+    every { getQuantityString(any(), any()) } returns "deleted"
   }
 
   private fun createViewModel() = HabitListViewModel(

@@ -1416,6 +1416,14 @@
     <string name="countdown_live_update_channel_name">Mises à jour en direct du compte à rebours</string>
     <string name="countdown_live_update_channel_description">Progression en direct du compte à rebours avant le déclenchement d\'un rappel minuteur</string>
     <string name="apply_tags">Ajouter des tags</string>
-    <string name="routines_deleted_count">%1$d routines supprimées</string>
-    <string name="habits_deleted_count">%1$d habitudes supprimées</string>
+    <plurals name="routines_deleted_count">
+        <item quantity="one">%d routine supprimée</item>
+        <item quantity="many">%d routines supprimées</item>
+        <item quantity="other">%d routines supprimées</item>
+    </plurals>
+    <plurals name="habits_deleted_count">
+        <item quantity="one">%d habitude supprimée</item>
+        <item quantity="many">%d habitudes supprimées</item>
+        <item quantity="other">%d habitudes supprimées</item>
+    </plurals>
 </resources>

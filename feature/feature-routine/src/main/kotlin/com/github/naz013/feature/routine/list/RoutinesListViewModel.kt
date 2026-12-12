@@ -239,7 +239,7 @@ internal class RoutinesListViewModel(
     undoDelete.markPending(
       batchKey = UUID.randomUUID().toString(),
       ids = ids,
-      message = textProvider.getText(R.string.routines_deleted_count, ids.size),
+      message = textProvider.getQuantityString(R.plurals.routines_deleted_count, ids.size),
     ) {
       ids.forEach { deleteRoutineUseCase(it) }
     }

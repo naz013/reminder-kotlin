@@ -1408,6 +1408,12 @@
     <string name="countdown_live_update_channel_name">Direktuppdateringar för nedräkning</string>
     <string name="countdown_live_update_channel_description">Direkt nedräkningsförlopp innan en timerpåminnelse utlöses</string>
     <string name="apply_tags">Lägg till taggar</string>
-    <string name="routines_deleted_count">%1$d rutiner borttagna</string>
-    <string name="habits_deleted_count">%1$d vanor borttagna</string>
+    <plurals name="routines_deleted_count">
+        <item quantity="one">%d rutin borttagen</item>
+        <item quantity="other">%d rutiner borttagna</item>
+    </plurals>
+    <plurals name="habits_deleted_count">
+        <item quantity="one">%d vana borttagen</item>
+        <item quantity="other">%d vanor borttagna</item>
+    </plurals>
 </resources>

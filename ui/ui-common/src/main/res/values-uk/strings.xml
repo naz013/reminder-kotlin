@@ -1422,6 +1422,16 @@
     <string name="countdown_live_update_channel_name">Живі оновлення зворотного відліку</string>
     <string name="countdown_live_update_channel_description">Перебіг зворотного відліку в реальному часі перед спрацюванням таймера</string>
     <string name="apply_tags">Додати теги</string>
-    <string name="routines_deleted_count">Видалено рутин: %1$d</string>
-    <string name="habits_deleted_count">Видалено звичок: %1$d</string>
+    <plurals name="routines_deleted_count">
+        <item quantity="one">Видалено %d рутину</item>
+        <item quantity="few">Видалено %d рутини</item>
+        <item quantity="many">Видалено %d рутин</item>
+        <item quantity="other">Видалено %d рутини</item>
+    </plurals>
+    <plurals name="habits_deleted_count">
+        <item quantity="one">Видалено %d звичку</item>
+        <item quantity="few">Видалено %d звички</item>
+        <item quantity="many">Видалено %d звичок</item>
+        <item quantity="other">Видалено %d звички</item>
+    </plurals>
 </resources>

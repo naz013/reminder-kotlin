@@ -1400,6 +1400,10 @@
     <string name="countdown_live_update_channel_name">カウントダウンのライブアップデート</string>
     <string name="countdown_live_update_channel_description">タイマーリマインダーが作動する前のライブカウントダウン進行状況</string>
     <string name="apply_tags">タグを追加</string>
-    <string name="routines_deleted_count">%1$d件のルーティンを削除しました</string>
-    <string name="habits_deleted_count">%1$d件の習慣を削除しました</string>
+    <plurals name="routines_deleted_count">
+        <item quantity="other">%d件のルーティンを削除しました</item>
+    </plurals>
+    <plurals name="habits_deleted_count">
+        <item quantity="other">%d件の習慣を削除しました</item>
+    </plurals>
 </resources>

@@ -1416,6 +1416,14 @@
     <string name="countdown_live_update_channel_name">Actualizări live pentru numărătoarea inversă</string>
     <string name="countdown_live_update_channel_description">Progresul numărătorii inverse live înainte ca un memento cu cronometru să se declanșeze</string>
     <string name="apply_tags">Aplică etichete</string>
-    <string name="routines_deleted_count">Rutine șterse: %1$d</string>
-    <string name="habits_deleted_count">Obiceiuri șterse: %1$d</string>
+    <plurals name="routines_deleted_count">
+        <item quantity="one">%d rutină ștearsă</item>
+        <item quantity="few">%d rutine șterse</item>
+        <item quantity="other">%d de rutine șterse</item>
+    </plurals>
+    <plurals name="habits_deleted_count">
+        <item quantity="one">%d obicei șters</item>
+        <item quantity="few">%d obiceiuri șterse</item>
+        <item quantity="other">%d de obiceiuri șterse</item>
+    </plurals>
 </resources>

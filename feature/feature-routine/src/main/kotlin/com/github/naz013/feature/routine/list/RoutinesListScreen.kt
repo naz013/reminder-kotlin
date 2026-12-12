@@ -144,7 +144,7 @@ internal fun RoutinesListScreen(
                 onStartClick = { onStartClick(routine.id) },
                 onLongClick = { onRoutineLongClick(routine.id) },
                 border = if (routine.isSelected) {
-                  BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
+                  BorderStroke(2.dp, routine.contentColor)
                 } else {
                   null
                 },

@@ -1416,6 +1416,14 @@
     <string name="countdown_live_update_channel_name">Aggiornamenti in tempo reale del conto alla rovescia</string>
     <string name="countdown_live_update_channel_description">Avanzamento del conto alla rovescia in tempo reale prima che scatti un promemoria con timer</string>
     <string name="apply_tags">Applica tag</string>
-    <string name="routines_deleted_count">%1$d routine eliminate</string>
-    <string name="habits_deleted_count">%1$d abitudini eliminate</string>
+    <plurals name="routines_deleted_count">
+        <item quantity="one">%d routine eliminata</item>
+        <item quantity="many">%d routine eliminate</item>
+        <item quantity="other">%d routine eliminate</item>
+    </plurals>
+    <plurals name="habits_deleted_count">
+        <item quantity="one">%d abitudine eliminata</item>
+        <item quantity="many">%d abitudini eliminate</item>
+        <item quantity="other">%d abitudini eliminate</item>
+    </plurals>
 </resources>

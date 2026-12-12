@@ -1402,6 +1402,10 @@
     <string name="countdown_live_update_channel_name">Pembaruan langsung hitung mundur</string>
     <string name="countdown_live_update_channel_description">Progres hitung mundur langsung sebelum pengingat timer berbunyi</string>
     <string name="apply_tags">Terapkan tag</string>
-    <string name="routines_deleted_count">%1$d rutinitas dihapus</string>
-    <string name="habits_deleted_count">%1$d kebiasaan dihapus</string>
+    <plurals name="routines_deleted_count">
+        <item quantity="other">%d rutinitas dihapus</item>
+    </plurals>
+    <plurals name="habits_deleted_count">
+        <item quantity="other">%d kebiasaan dihapus</item>
+    </plurals>
 </resources>

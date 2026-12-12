@@ -1402,6 +1402,10 @@
     <string name="countdown_live_update_channel_name">Cập nhật trực tiếp đếm ngược</string>
     <string name="countdown_live_update_channel_description">Tiến trình đếm ngược trực tiếp trước khi lời nhắc hẹn giờ kích hoạt</string>
     <string name="apply_tags">Gắn thẻ</string>
-    <string name="routines_deleted_count">Đã xóa %1$d thói quen định kỳ</string>
-    <string name="habits_deleted_count">Đã xóa %1$d thói quen</string>
+    <plurals name="routines_deleted_count">
+        <item quantity="other">Đã xóa %d thói quen định kỳ</item>
+    </plurals>
+    <plurals name="habits_deleted_count">
+        <item quantity="other">Đã xóa %d thói quen</item>
+    </plurals>
 </resources>

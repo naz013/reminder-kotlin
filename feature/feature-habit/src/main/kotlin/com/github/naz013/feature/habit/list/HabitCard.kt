@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -53,7 +54,7 @@ internal fun HabitCard(
       .then(if (isSelectionMode) Modifier.semantics { selected = habit.isSelected } else Modifier)
       .testTag("habit_card_${habit.id}"),
     colors = CardDefaults.cardColors(containerColor = habit.backgroundColor),
-    border = if (habit.isSelected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
+    border = if (habit.isSelected) BorderStroke(2.dp, habit.contentColor) else null,
   ) {
     Row(
       modifier = Modifier.fillMaxWidth().padding(12.dp),
@@ -111,6 +112,11 @@ internal fun HabitCard(
           isSelectionMode = isSelectionMode,
           isSelected = habit.isSelected,
           onToggleSelected = onClick,
+          colors = CheckboxDefaults.colors(
+            checkedColor = habit.contentColor,
+            uncheckedColor = habit.contentColor,
+            checkmarkColor = habit.backgroundColor,
+          ),
         ) {
           IconButton(
             onClick = onCheckInClick,

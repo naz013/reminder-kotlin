@@ -1406,6 +1406,12 @@
     <string name="countdown_live_update_channel_name">Countdown-Live-Updates</string>
     <string name="countdown_live_update_channel_description">Live-Countdown-Fortschritt bevor eine Timer-Erinnerung ausgelöst wird</string>
     <string name="apply_tags">Tags hinzufügen</string>
-    <string name="routines_deleted_count">%1$d Routinen gelöscht</string>
-    <string name="habits_deleted_count">%1$d Gewohnheiten gelöscht</string>
+    <plurals name="routines_deleted_count">
+        <item quantity="one">%d Routine gelöscht</item>
+        <item quantity="other">%d Routinen gelöscht</item>
+    </plurals>
+    <plurals name="habits_deleted_count">
+        <item quantity="one">%d Gewohnheit gelöscht</item>
+        <item quantity="other">%d Gewohnheiten gelöscht</item>
+    </plurals>
 </resources>

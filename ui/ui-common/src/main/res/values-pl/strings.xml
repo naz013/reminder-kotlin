@@ -1422,6 +1422,16 @@
     <string name="countdown_live_update_channel_name">Aktualizacje na żywo odliczania</string>
     <string name="countdown_live_update_channel_description">Postęp odliczania na żywo przed uruchomieniem przypomnienia z minutnikiem</string>
     <string name="apply_tags">Dodaj tagi</string>
-    <string name="routines_deleted_count">Usunięte rutyny: %1$d</string>
-    <string name="habits_deleted_count">Usunięte nawyki: %1$d</string>
+    <plurals name="routines_deleted_count">
+        <item quantity="one">Usunięto %d rutynę</item>
+        <item quantity="few">Usunięto %d rutyny</item>
+        <item quantity="many">Usunięto %d rutyn</item>
+        <item quantity="other">Usunięto %d rutyny</item>
+    </plurals>
+    <plurals name="habits_deleted_count">
+        <item quantity="one">Usunięto %d nawyk</item>
+        <item quantity="few">Usunięto %d nawyki</item>
+        <item quantity="many">Usunięto %d nawyków</item>
+        <item quantity="other">Usunięto %d nawyku</item>
+    </plurals>
 </resources>

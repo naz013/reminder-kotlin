@@ -58,7 +58,7 @@ class RoutinesListViewModelTest : BaseTest() {
     }
     coEvery { recurrenceResetUseCase(any()) } answers { firstArg() }
     every { textProvider.getString(any(), *anyVararg()) } returns "steps"
-    every { textProvider.getText(any(), *anyVararg()) } returns "deleted"
+    every { textProvider.getQuantityString(any(), any()) } returns "deleted"
     coEvery { tagAssignmentRepository.getItemIdsForTag(any(), TaggedItemType.ROUTINE) } answers {
       val tagId = firstArg<String>()
       attachedTagIds.filterValues { tagId in it }.keys.toList()
