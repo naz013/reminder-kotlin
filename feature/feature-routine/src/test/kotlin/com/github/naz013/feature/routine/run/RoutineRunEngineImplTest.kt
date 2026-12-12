@@ -1,6 +1,8 @@
 package com.github.naz013.feature.routine.run
 
 import com.github.naz013.appwidgets.AppWidgetUpdater
+import com.github.naz013.common.audio.AmbientSoundController
+import com.github.naz013.common.audio.AmbientSoundSource
 import com.github.naz013.domain.routine.Routine
 import com.github.naz013.domain.routine.RoutineStep
 import com.github.naz013.feature.common.coroutine.DispatcherProvider
@@ -13,6 +15,7 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import io.mockk.verifyOrder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
@@ -37,6 +40,7 @@ class RoutineRunEngineImplTest : BaseTest() {
   private val foregroundNotifier = mockk<RoutineRunForegroundNotifier>(relaxed = true)
   private val tonePlayer = mockk<StepTonePlayer>(relaxed = true)
   private val appWidgetUpdater = mockk<AppWidgetUpdater>(relaxed = true)
+  private val ambientSoundController = mockk<AmbientSoundController>(relaxed = true)
 
   private fun TestScope.createEngine(
     steps: List<RoutineStep>,
@@ -71,7 +75,7 @@ class RoutineRunEngineImplTest : BaseTest() {
       appPreferences = appPreferences,
       foregroundNotifier = foregroundNotifier,
       appWidgetUpdater = appWidgetUpdater,
-      ambientSoundController = mockk(relaxed = true),
+      ambientSoundController = ambientSoundController,
       tonePlayer = tonePlayer,
       currentTimeMillis = { testScheduler.currentTime },
     )
@@ -253,6 +257,46 @@ class RoutineRunEngineImplTest : BaseTest() {
     runCurrent()
 
     coVerify(exactly = 2) { appWidgetUpdater.updateRoutineWidget(any()) }
+  }
+
+  @Test
+  fun `starting a run makes the routine ambient sound audible`() = runTest {
+    startedEngine(listOf(step("a", 60, 0)))
+
+    verify { ambientSoundController.setRunning(AmbientSoundSource.Routine, isRunning = true) }
+  }
+
+  @Test
+  fun `pausing a run silences the routine ambient sound and resuming restores it`() = runTest {
+    val engine = startedEngine(listOf(step("a", 60, 0)))
+
+    engine.pause()
+    engine.resume()
+
+    verifyOrder {
+      ambientSoundController.setRunning(AmbientSoundSource.Routine, isRunning = true)
+      ambientSoundController.setRunning(AmbientSoundSource.Routine, isRunning = false)
+      ambientSoundController.setRunning(AmbientSoundSource.Routine, isRunning = true)
+    }
+  }
+
+  @Test
+  fun `stopping a run ends the routine ambient sound session`() = runTest {
+    val engine = startedEngine(listOf(step("a", 60, 0)))
+
+    engine.stop()
+
+    verify { ambientSoundController.endSession(AmbientSoundSource.Routine) }
+  }
+
+  @Test
+  fun `finishing a run ends the routine ambient sound session`() = runTest {
+    val engine = startedEngine(listOf(step("a", 60, 0)))
+
+    engine.completeStep()
+    runCurrent()
+
+    verify { ambientSoundController.endSession(AmbientSoundSource.Routine) }
   }
 
   @Test

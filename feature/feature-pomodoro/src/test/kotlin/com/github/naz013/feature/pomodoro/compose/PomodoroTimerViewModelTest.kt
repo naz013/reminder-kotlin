@@ -1,7 +1,9 @@
 package com.github.naz013.feature.pomodoro.compose
 
 import com.github.naz013.common.audio.AmbientSoundController
+import com.github.naz013.common.audio.AmbientSound
 import com.github.naz013.common.audio.AmbientSoundSelection
+import com.github.naz013.common.audio.AmbientSoundSource
 import com.github.naz013.domain.reminder.v2.ReminderSchedule
 import com.github.naz013.domain.reminder.v2.ReminderV2
 import com.github.naz013.feature.common.coroutine.DispatcherProvider
@@ -41,8 +43,9 @@ class PomodoroTimerViewModelTest {
   private val reminderV2Repository = mockk<ReminderV2Repository>()
   private val completeReminderUseCase = mockk<CompleteReminderUseCase>()
   private val dispatcherProvider = mockk<DispatcherProvider>()
+  private val ambientSelection = MutableStateFlow(AmbientSoundSelection())
   private val ambientSoundController = mockk<AmbientSoundController>(relaxed = true) {
-    every { selection(any()) } returns MutableStateFlow(AmbientSoundSelection())
+    every { selection(any()) } returns ambientSelection
   }
 
   @Before
@@ -205,6 +208,32 @@ class PomodoroTimerViewModelTest {
 
     verify { pomodoroTimerEngine.linkReminder("r1") }
     verify(exactly = 0) { pomodoroTimerEngine.start(any()) }
+  }
+
+  @Test
+  fun `shows the chosen ambient sound on the screen`() = runTest {
+    ambientSelection.value = AmbientSoundSelection(sound = AmbientSound.Brown, isMuted = true)
+    val viewModel = createViewModel()
+
+    assertEquals(AmbientSoundSelection(sound = AmbientSound.Brown, isMuted = true), viewModel.state.value.ambientSound)
+  }
+
+  @Test
+  fun `picking an ambient sound forwards it to the controller for the pomodoro source`() = runTest {
+    val viewModel = createViewModel()
+
+    viewModel.onAmbientSoundSelected(AmbientSound.Pink)
+
+    verify { ambientSoundController.select(AmbientSoundSource.Pomodoro, AmbientSound.Pink) }
+  }
+
+  @Test
+  fun `toggling the ambient mute forwards it to the controller for the pomodoro source`() = runTest {
+    val viewModel = createViewModel()
+
+    viewModel.onAmbientSoundMuteToggle()
+
+    verify { ambientSoundController.toggleMute(AmbientSoundSource.Pomodoro) }
   }
 
   private fun TestScope.createViewModel(initialLinkedReminderId: String? = null): PomodoroTimerViewModel {

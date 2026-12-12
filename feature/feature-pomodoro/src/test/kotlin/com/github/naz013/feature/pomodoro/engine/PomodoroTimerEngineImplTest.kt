@@ -1,6 +1,8 @@
 package com.github.naz013.feature.pomodoro.engine
 
 import com.github.naz013.appwidgets.AppWidgetUpdater
+import com.github.naz013.common.audio.AmbientSoundController
+import com.github.naz013.common.audio.AmbientSoundSource
 import com.github.naz013.feature.pomodoro.PomodoroForegroundNotifier
 import com.github.naz013.feature.pomodoro.PomodoroPreferences
 import com.github.naz013.feature.pomodoro.usecase.RecordPomodoroSessionUseCase
@@ -9,6 +11,8 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
+import io.mockk.verifyOrder
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -25,6 +29,7 @@ class PomodoroTimerEngineImplTest {
   private val pomodoroForegroundNotifier = mockk<PomodoroForegroundNotifier>(relaxed = true)
   private val recordPomodoroSessionUseCase = mockk<RecordPomodoroSessionUseCase>(relaxed = true)
   private val appWidgetUpdater = mockk<AppWidgetUpdater>(relaxed = true)
+  private val ambientSoundController = mockk<AmbientSoundController>(relaxed = true)
 
   private lateinit var engine: PomodoroTimerEngineImpl
 
@@ -43,7 +48,7 @@ class PomodoroTimerEngineImplTest {
       pomodoroForegroundNotifier = pomodoroForegroundNotifier,
       recordPomodoroSessionUseCase = recordPomodoroSessionUseCase,
       appWidgetUpdater = appWidgetUpdater,
-      ambientSoundController = mockk(relaxed = true),
+      ambientSoundController = ambientSoundController,
     )
   }
 
@@ -71,6 +76,59 @@ class PomodoroTimerEngineImplTest {
     engine.start(linkedReminderId = null)
 
     coVerify { appWidgetUpdater.updatePomodoroWidget(any()) }
+  }
+
+  @Test
+  fun `starting a work session makes the pomodoro ambient sound audible`() {
+    engine.start(linkedReminderId = null)
+
+    verify { ambientSoundController.setRunning(AmbientSoundSource.Pomodoro, isRunning = true) }
+  }
+
+  @Test
+  fun `pausing silences the pomodoro ambient sound`() {
+    engine.start(linkedReminderId = null)
+
+    engine.pause()
+
+    verifyOrder {
+      ambientSoundController.setRunning(AmbientSoundSource.Pomodoro, isRunning = true)
+      ambientSoundController.setRunning(AmbientSoundSource.Pomodoro, isRunning = false)
+    }
+  }
+
+  @Test
+  fun `resuming a paused work session makes the ambient sound audible again`() {
+    engine.start(linkedReminderId = null)
+    engine.pause()
+
+    engine.resume()
+
+    verifyOrder {
+      ambientSoundController.setRunning(AmbientSoundSource.Pomodoro, isRunning = false)
+      ambientSoundController.setRunning(AmbientSoundSource.Pomodoro, isRunning = true)
+    }
+  }
+
+  @Test
+  fun `skipping to break silences the ambient sound because breaks are quiet`() {
+    engine.start(linkedReminderId = null)
+
+    engine.skipToBreak()
+
+    verifyOrder {
+      ambientSoundController.setRunning(AmbientSoundSource.Pomodoro, isRunning = true)
+      ambientSoundController.setRunning(AmbientSoundSource.Pomodoro, isRunning = false)
+    }
+  }
+
+  @Test
+  fun `stopping a session ends the pomodoro ambient sound session`() {
+    engine.start(linkedReminderId = null)
+
+    engine.stop(discard = true)
+
+    verify { ambientSoundController.endSession(AmbientSoundSource.Pomodoro) }
   }
 
   @Test

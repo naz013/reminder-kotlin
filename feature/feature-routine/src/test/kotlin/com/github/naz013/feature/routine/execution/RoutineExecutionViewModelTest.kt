@@ -1,14 +1,16 @@
 package com.github.naz013.feature.routine.execution
 
+import com.github.naz013.common.audio.AmbientSound
 import com.github.naz013.common.audio.AmbientSoundController
 import com.github.naz013.common.audio.AmbientSoundSelection
-import com.github.naz013.platform.BuildInfo
+import com.github.naz013.common.audio.AmbientSoundSource
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import com.github.naz013.feature.routine.run.RoutineRunEngine
 import com.github.naz013.feature.routine.run.RoutineRunState
 import com.github.naz013.logic.routine.RoutineDurationCalculator
+import com.github.naz013.platform.BuildInfo
 import com.github.naz013.testing.BaseTest
 import io.mockk.every
 import io.mockk.mockk
@@ -20,6 +22,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -36,8 +39,9 @@ class RoutineExecutionViewModelTest : BaseTest() {
     every { formatDuration(any()) } answers { "${firstArg<Int>()}s" }
   }
 
+  private val ambientSelection = MutableStateFlow(AmbientSoundSelection())
   private val ambientSoundController = mockk<AmbientSoundController>(relaxed = true) {
-    every { selection(any()) } returns MutableStateFlow(AmbientSoundSelection())
+    every { selection(any()) } returns ambientSelection
   }
   private val buildInfo = mockk<BuildInfo>(relaxed = true)
 
@@ -120,6 +124,42 @@ class RoutineExecutionViewModelTest : BaseTest() {
     engineState.value = running(isPaused = true)
     viewModel.onPlayPauseClick()
     verify(exactly = 1) { engine.resume() }
+  }
+
+  @Test
+  fun `hides the ambient sound controls for free users`() = runTest {
+    every { buildInfo.isPro } returns false
+    ambientSelection.value = AmbientSoundSelection(sound = AmbientSound.White)
+    val viewModel = createViewModel()
+    backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.state.collect {} }
+
+    engineState.value = running()
+
+    assertNull((viewModel.state.value as RoutineExecutionState.Running).ambientSound)
+  }
+
+  @Test
+  fun `shows the chosen ambient sound to PRO users`() = runTest {
+    every { buildInfo.isPro } returns true
+    ambientSelection.value = AmbientSoundSelection(sound = AmbientSound.Pink, isMuted = true)
+    val viewModel = createViewModel()
+    backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.state.collect {} }
+
+    engineState.value = running()
+
+    val ui = viewModel.state.value as RoutineExecutionState.Running
+    assertEquals(AmbientSoundSelection(sound = AmbientSound.Pink, isMuted = true), ui.ambientSound)
+  }
+
+  @Test
+  fun `forwards ambient sound choices to the controller for the routine source`() {
+    val viewModel = createViewModel()
+
+    viewModel.onAmbientSoundSelected(AmbientSound.Brown)
+    viewModel.onAmbientSoundMuteToggle()
+
+    verify { ambientSoundController.select(AmbientSoundSource.Routine, AmbientSound.Brown) }
+    verify { ambientSoundController.toggleMute(AmbientSoundSource.Routine) }
   }
 
   @Test
