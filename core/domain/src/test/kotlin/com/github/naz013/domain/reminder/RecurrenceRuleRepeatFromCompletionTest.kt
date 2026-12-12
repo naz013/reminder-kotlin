@@ -33,6 +33,20 @@ class RecurrenceRuleRepeatFromCompletionTest {
   }
 
   @Test
+  fun `a daily interval of 999 is read as 999 days`() {
+    val repaired = RecurrenceRule.Daily(repeatInterval = 999).withRepairedDailyInterval()
+
+    assertEquals(RecurrenceRule.Daily(repeatInterval = 999 * 86_400_000L), repaired)
+  }
+
+  @Test
+  fun `a daily interval of zero is left as it is`() {
+    val rule = RecurrenceRule.Daily(repeatInterval = 0)
+
+    assertEquals(rule, rule.withRepairedDailyInterval())
+  }
+
+  @Test
   fun `a daily interval of a second or more is left as it is`() {
     val rule = RecurrenceRule.Daily(repeatInterval = 1000)
 

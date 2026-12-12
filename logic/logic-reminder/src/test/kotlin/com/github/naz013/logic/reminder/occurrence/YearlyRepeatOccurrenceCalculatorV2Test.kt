@@ -254,4 +254,15 @@ class YearlyRepeatOccurrenceCalculatorV2Test {
 
       assertEquals(5, result.size)
     }
+
+  @Test
+  fun `a completion-based yearly rule is projected by years from the completion date`() =
+    runTest {
+      val rule = RecurrenceRule.Yearly(dayOfMonth = 20, monthOfYear = 1, repeatFromCompletion = true)
+      val reminder = ReminderV2(recurrence = rule, schedule = ReminderSchedule(startDateTime = LocalDateTime.now()))
+
+      val result = calculator.calculateOccurrences(reminder, LocalDateTime.of(2025, 1, 20, 10, 0), 2)
+
+      assertEquals(listOf(LocalDateTime.of(2026, 1, 20, 10, 0), LocalDateTime.of(2027, 1, 20, 10, 0)), result)
+    }
 }
