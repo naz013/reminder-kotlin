@@ -1,9 +1,11 @@
 package com.github.naz013.logic.reminder.usecase
 
 import com.github.naz013.datecalc.DateTimeManager
+import com.github.naz013.domain.reminder.v2.RecurrenceRule
 import com.github.naz013.domain.reminder.v2.ReminderSchedule
 import com.github.naz013.domain.reminder.v2.ReminderV2
 import com.github.naz013.logic.reminder.behavior.BehaviorStrategyResolverV2
+import com.github.naz013.logic.reminder.behavior.IntervalRepeatStrategyV2
 import com.github.naz013.logic.reminder.scheduling.CompletionBasedScheduleCalculator
 import com.github.naz013.logic.reminder.behavior.ReminderBehaviorStrategyV2
 import com.github.naz013.scheduler.JobSchedulerApi
@@ -90,4 +92,23 @@ class CompleteReminderUseCaseTest {
 
       coVerify(exactly = 1) { activateChainedRemindersUseCase(reminder.uuId) }
     }
+
+  @Test
+  fun `invoke deactivates a completion-based reminder once its repeat limit is reached`() =
+    runTest {
+      every { strategyResolver.resolve(any()) } returns IntervalRepeatStrategyV2(dateTimeManager, mockk(relaxed = true))
+      val limited = reminder.copy(
+        recurrence = RecurrenceRule.Daily(repeatInterval = DAY_MILLIS, repeatLimit = 2, repeatFromCompletion = true),
+        eventCount = 2,
+      )
+
+      useCase(limited)
+
+      coVerify(exactly = 1) { deactivateReminderUseCase(match { it.uuId == limited.uuId }) }
+      coVerify(exactly = 0) { activateReminderUseCase(any(), any(), any()) }
+    }
+
+  private companion object {
+    const val DAY_MILLIS = 24 * 60 * 60 * 1000L
+  }
 }

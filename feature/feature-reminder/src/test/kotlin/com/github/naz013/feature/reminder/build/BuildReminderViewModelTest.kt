@@ -1473,4 +1473,94 @@ class BuildReminderViewModelTest : BaseTest() {
 
     assertTrue(viewModel.state.value.liveUpdateChecked)
   }
+
+  @Test
+  fun `init with an id deep link keeps repeat-from-completion on the edited reminder`() {
+    val reminder = ReminderV2(
+      uuId = "42",
+      recurrence = RecurrenceRule.Daily(repeatInterval = DAY_MILLIS, repeatFromCompletion = true),
+      schedule = ReminderSchedule(startDateTime = LocalDateTime.now()),
+    )
+    coEvery { reminderV2Repository.getById("42") } returns reminder
+    coEvery { reminderToBiDecomposer(any()) } returns listOf(summaryItem())
+
+    val viewModel = createViewModel(initialId = "42")
+
+    assertTrue(viewModel.state.value.repeatFromCompletion)
+  }
+
+  @Test
+  fun `init with an id deep link leaves repeat-from-completion off for a scheduled-date reminder`() {
+    val reminder = ReminderV2(
+      uuId = "42",
+      recurrence = RecurrenceRule.Daily(repeatInterval = DAY_MILLIS),
+      schedule = ReminderSchedule(startDateTime = LocalDateTime.now()),
+    )
+    coEvery { reminderV2Repository.getById("42") } returns reminder
+    coEvery { reminderToBiDecomposer(any()) } returns listOf(summaryItem())
+
+    val viewModel = createViewModel(initialId = "42")
+
+    assertFalse(viewModel.state.value.repeatFromCompletion)
+  }
+
+  @Test
+  fun `init with a quick-add deep link carries repeat-from-completion into the builder state`() {
+    val quickAdd =
+      BuildReminderNavKey.Main.QuickAddDeepLink(
+        startDateTimeMillis = 1000L,
+        recurrenceType = BuildReminderNavKey.Main.QuickAddDeepLink.RecurrenceType.DAILY,
+        interval = 3 * DAY_MILLIS,
+        repeatFromCompletion = true,
+      )
+    val localDateTime = LocalDateTime.of(2025, 1, 1, 9, 0)
+    every { dateTimeManager.fromMillis(1000L) } returns localDateTime
+    every { dateTimeManager.localToUtc(localDateTime) } returns localDateTime
+    coEvery { reminderToBiDecomposer(any()) } returns listOf(summaryItem())
+
+    val viewModel = createViewModel(deepLinkQuickAdd = quickAdd)
+
+    assertTrue(viewModel.state.value.repeatFromCompletion)
+  }
+
+  @Test
+  fun `saveReminder marks the saved daily reminder as repeating from completion when the builder selects it`() =
+    runTest {
+      val built = ReminderV2(
+        uuId = "new",
+        recurrence = RecurrenceRule.Daily(repeatInterval = DAY_MILLIS),
+        schedule = ReminderSchedule(startDateTime = LocalDateTime.now()),
+      )
+      every { biToReminderAdapter(any(), any(), any()) } returns BiToReminderAdapter.BuildResult.Success(built)
+      val viewModel = createViewModel()
+
+      viewModel.onRepeatFromCompletionChange(true)
+      viewModel.saveReminder(newId = false)
+
+      coVerify(exactly = 1) {
+        activateReminderUseCase(
+          match { (it.recurrence as? RecurrenceRule.Daily)?.repeatFromCompletion == true },
+          startAnyway = true,
+        )
+      }
+    }
+
+  @Test
+  fun `saveReminder does not mark a one-time reminder as repeating from completion`() =
+    runTest {
+      val built = reminderV2Fixture(uuId = "new")
+      every { biToReminderAdapter(any(), any(), any()) } returns BiToReminderAdapter.BuildResult.Success(built)
+      val viewModel = createViewModel()
+
+      viewModel.onRepeatFromCompletionChange(true)
+      viewModel.saveReminder(newId = false)
+
+      coVerify(exactly = 1) {
+        activateReminderUseCase(match { it.recurrence == RecurrenceRule.Once }, startAnyway = true)
+      }
+    }
+
+  private companion object {
+    const val DAY_MILLIS = 24 * 60 * 60 * 1000L
+  }
 }

@@ -842,4 +842,33 @@ class PreviewReminderViewModelTest : BaseTest() {
       assertEquals(LocalTime.of(0, 0), event.times.first())
       assertEquals(LocalTime.of(23, 0), event.times.last())
     }
+
+  @Test
+  fun `state shows the repeats-from-completion text for a repeat-from-completion reminder`() =
+    runTest {
+      every { textProvider.getText(R.string.repeat_from_completion_badge) } returns "Repeats from completion date"
+      coEvery { reminderV2Repository.getById("42") } returns
+        reminderV2(recurrence = RecurrenceRule.Daily(repeatInterval = DAY_MILLIS, repeatFromCompletion = true))
+      val viewModel = createViewModel()
+
+      val state = viewModel.state.first()
+
+      assertEquals("Repeats from completion date", state.repeatFromText)
+    }
+
+  @Test
+  fun `state has no repeats-from-completion text for a scheduled-date reminder`() =
+    runTest {
+      coEvery { reminderV2Repository.getById("42") } returns
+        reminderV2(recurrence = RecurrenceRule.Daily(repeatInterval = DAY_MILLIS))
+      val viewModel = createViewModel()
+
+      val state = viewModel.state.first()
+
+      assertNull(state.repeatFromText)
+    }
+
+  private companion object {
+    const val DAY_MILLIS = 24 * 60 * 60 * 1000L
+  }
 }

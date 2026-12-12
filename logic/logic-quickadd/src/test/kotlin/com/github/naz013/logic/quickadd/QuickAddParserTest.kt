@@ -51,6 +51,36 @@ class QuickAddParserTest {
   }
 
   @Test
+  fun `plain every N days stores the interval in milliseconds and does not repeat from completion`() {
+    val result = parser.parse("water plants every 3 days", "en", now) as QuickAddResult.Parsed
+
+    assertEquals("water plants", result.title)
+    assertEquals(RecurrenceRule.Daily(repeatInterval = 3 * 86_400_000L), result.recurrence)
+  }
+
+  @Test
+  fun `every with an exclamation mark and a weekday repeats weekly from completion`() {
+    val result = parser.parse("gym every! monday at 6pm", "en", now) as QuickAddResult.Parsed
+
+    assertEquals("gym", result.title)
+    val expected = RecurrenceRule.Weekly(
+      weekdays = listOf(0, 1, 0, 0, 0, 0, 0),
+      repeatInterval = 1,
+      repeatFromCompletion = true,
+    )
+    assertEquals(expected, result.recurrence)
+  }
+
+  @Test
+  fun `every with an exclamation mark and N weeks repeats in 7-day steps from completion`() {
+    val result = parser.parse("water plants every! 2 weeks", "en", now) as QuickAddResult.Parsed
+
+    assertEquals("water plants", result.title)
+    val expected = RecurrenceRule.Daily(repeatInterval = 14 * 86_400_000L, repeatFromCompletion = true)
+    assertEquals(expected, result.recurrence)
+  }
+
+  @Test
   fun `parses weekly recurrence anchored to a specific weekday`() {
     val result = parser.parse("gym every monday at 6pm", "en", now) as QuickAddResult.Parsed
 
