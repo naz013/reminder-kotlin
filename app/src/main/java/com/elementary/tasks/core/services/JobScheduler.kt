@@ -246,13 +246,14 @@ class JobScheduler internal constructor(
     uuId: String,
     requestCode: Int,
   ) {
-    scheduleReminderDelay(INTERVAL_MINUTE * minutes, uuId, requestCode)
+    scheduleReminderDelay(INTERVAL_MINUTE * minutes, uuId, requestCode, continueAlerts = false)
   }
 
   override fun scheduleReminderDelay(
     millis: Long,
     uuId: String,
     requestCode: Int,
+    continueAlerts: Boolean,
   ) {
     if (millis <= 0) {
       return
@@ -265,6 +266,7 @@ class JobScheduler internal constructor(
         Bundle().apply {
           putString(IntentKeys.INTENT_ID, uuId)
           putInt(AlarmReceiver.EXTRA_UNIQUE_ID, requestCode)
+          putBoolean(AlarmReceiver.EXTRA_CONTINUE_ALERTS, continueAlerts)
         },
       millis = System.currentTimeMillis() + millis,
       requestCode = requestCode,
@@ -301,6 +303,20 @@ class JobScheduler internal constructor(
         return
       }
 
+    scheduleReminderAt(reminderV2, millis)
+  }
+
+  override fun scheduleNextReminderAlert(reminderV2: ReminderV2) {
+    if (!reminderV2.isActive || reminderV2.isRemoved || reminderV2.places.isNotEmpty()) return
+    val millis = eventDateTimeCalculatorV2.calculateNextAlertDateTime(reminderV2) ?: return
+    Logger.i(TAG, "Scheduling next alert for reminder: ${reminderV2.uuId}")
+    scheduleReminderAt(reminderV2, millis)
+  }
+
+  private fun scheduleReminderAt(
+    reminderV2: ReminderV2,
+    millis: Long,
+  ) {
     cancelCountdownLiveUpdate(reminderV2.uniqueId)
 
     scheduleWithAlarm(
@@ -423,7 +439,16 @@ class JobScheduler internal constructor(
 
   override fun cancelReminder(requestCode: Int) {
     Logger.i(TAG, "cancelReminder: requestCode=$requestCode")
-    val intent = Intent(context, AlarmReceiver::class.java)
+    REMINDER_ALARM_ACTIONS.forEach { cancelAlarm(it, requestCode) }
+    cancelCountdownLiveUpdate(requestCode)
+  }
+
+  /** The action must match the scheduled one, otherwise AlarmManager does not find the alarm. */
+  private fun cancelAlarm(
+    action: String,
+    requestCode: Int,
+  ) {
+    val intent = Intent(context, AlarmReceiver::class.java).apply { this.action = action }
     val pendingIntent =
       PendingIntentWrapper.getBroadcast(
         context = context,
@@ -433,7 +458,6 @@ class JobScheduler internal constructor(
         ignoreIn13 = false,
       )
     systemServiceProvider.provideAlarmManager()?.cancel(pendingIntent)
-    cancelCountdownLiveUpdate(requestCode)
   }
 
   override fun scheduleGoogleCalendarEvent(event: GoogleCalendarEvent) {
@@ -451,7 +475,7 @@ class JobScheduler internal constructor(
 
   override fun cancelGoogleCalendarEvent(requestCode: Int) {
     Logger.i(TAG, "cancelGoogleCalendarEvent: requestCode=$requestCode")
-    cancelReminder(requestCode)
+    cancelAlarm(AlarmReceiver.ACTION_CALENDAR_EVENT, requestCode)
   }
 
   override fun scheduleSaveNewTask(
@@ -504,5 +528,12 @@ class JobScheduler internal constructor(
      * [Prefs.notificationRepeatTime], since an alarm-clock-style repeat needs to stay frequent
      * regardless of what the user set for ordinary reminder repeats. */
     private const val CRITICAL_REPEAT_INTERVAL_MINUTES = 2
+
+    private val REMINDER_ALARM_ACTIONS =
+      listOf(
+        AlarmReceiver.ACTION_REMINDER,
+        AlarmReceiver.ACTION_REMINDER_REPEAT,
+        AlarmReceiver.ACTION_REMINDER_GPS,
+      )
   }
 }

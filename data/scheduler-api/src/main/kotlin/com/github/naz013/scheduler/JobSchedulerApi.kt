@@ -39,6 +39,7 @@ interface JobSchedulerApi {
     repeatCount: Int,
   ): Boolean
 
+  /** Snooze: replaces all remaining pre-event alerts. */
   fun scheduleReminderDelay(
     minutes: Int,
     uuId: String,
@@ -49,11 +50,15 @@ interface JobSchedulerApi {
     millis: Long,
     uuId: String,
     requestCode: Int,
+    continueAlerts: Boolean = true,
   )
 
   fun scheduleGpsDelay(reminderV2: ReminderV2): Boolean
 
   fun scheduleReminder(reminderV2: ReminderV2?)
+
+  /** Schedules the pre-event or main alert that follows the one which has just fired, if any. */
+  fun scheduleNextReminderAlert(reminderV2: ReminderV2)
 
   fun cancelReminder(requestCode: Int)
 

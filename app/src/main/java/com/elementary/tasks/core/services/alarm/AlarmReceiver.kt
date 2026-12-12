@@ -48,7 +48,7 @@ class AlarmReceiver : BaseBroadcast() {
 
     Logger.d(TAG, "processReminder: id = $id")
 
-    reminderActionProcessor.process(id)
+    reminderActionProcessor.process(id, continueAlerts = extras.getBoolean(EXTRA_CONTINUE_ALERTS, true))
   }
 
   private fun processCountdownLiveUpdate(extras: Bundle?) {
@@ -95,6 +95,7 @@ class AlarmReceiver : BaseBroadcast() {
     const val ACTION_COUNTDOWN_LIVE_UPDATE =
       "com.elementary.tasks.core.services.alarm.COUNTDOWN_LIVE_UPDATE"
     const val EXTRA_UNIQUE_ID = "extra_unique_id"
+    const val EXTRA_CONTINUE_ALERTS = "extra_continue_alerts"
     const val EXTRA_WINDOW_START_MILLIS = "extra_window_start_millis"
     const val EXTRA_FIRE_TIME_MILLIS = "extra_fire_time_millis"
   }

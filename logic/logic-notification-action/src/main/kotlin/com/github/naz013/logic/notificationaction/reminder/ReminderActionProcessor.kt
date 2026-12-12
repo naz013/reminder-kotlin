@@ -90,14 +90,19 @@ class ReminderActionProcessor(
    * [ReminderV2.isCritical] reminders skip that grace period entirely: every fire is escalated
    * from the start, and they always repeat up to at least [CRITICAL_MIN_REPEAT_COUNT] times
    * regardless of [ReminderPreferences.maxRepeatCount] or the resolved notification hierarchy.
+   *
+   * @param continueAlerts false when a snooze is firing, because snoozing drops the remaining
+   * pre-event alerts. Repeats never advance the alert sequence, the original fire already did.
    */
   fun process(
     id: String,
     repeatCount: Int = 0,
+    continueAlerts: Boolean = true,
   ) {
     Logger.i(TAG, "Going to process reminder: $id, repeatCount=$repeatCount")
     scope.launch {
       val reminder = reminderV2Repository.getById(id) ?: return@launch
+      val scheduleNextAlert = continueAlerts && repeatCount == 0
       val resolved = resolveReminderV2NotificationSettingsUseCase(reminder)
       val isEscalated = repeatCount > 0 && repeatCount >= reminderPreferences.escalateAfterRepeats
       val effective =
@@ -117,16 +122,21 @@ class ReminderActionProcessor(
             )
           if (delayTime > 0) {
             Logger.i(TAG, "Delaying reminder id=${reminder.uuId} for $delayTime ms due to DND")
-            jobScheduler.scheduleReminderDelay(delayTime, id, reminder.uniqueId)
+            jobScheduler.scheduleReminderDelay(delayTime, id, reminder.uniqueId, continueAlerts)
+          } else if (scheduleNextAlert) {
+            jobScheduler.scheduleNextReminderAlert(reminder)
           }
         } else {
           Logger.w(TAG, "Skipping reminder id=${reminder.uuId} due to DND settings")
+          if (scheduleNextAlert) jobScheduler.scheduleNextReminderAlert(reminder)
         }
       } else {
         val canShowWindow = !phoneCallStateProvider.isPhoneCallActive()
         analyticsEventSender.send(FeatureUsedEvent(Feature.REMINDER))
         val handler = alertHandlerFactory.create(canShowWindow, effective)
         Logger.d(TAG, "Processing reminder id=${reminder.uuId} with handler $handler")
+        // Before showing the notification, so that any user action on it cancels this alarm too.
+        if (scheduleNextAlert) jobScheduler.scheduleNextReminderAlert(reminder)
         withContext(dispatcherProvider.main()) {
           handler.handle(reminder)
           if (foregroundStateTracker.isForeground.value && inAppAlertPreferences.isInAppAlertBannerEnabled) {

@@ -57,7 +57,7 @@ internal fun normalizeAlertOffsets(offsets: List<Long>): List<Long> =
  * The alerts set on this level, or `null` to inherit. Data stored before the list existed only has
  * [NotificationSettingsOverride.remindBefore], which reads as a single alert.
  */
-internal fun NotificationSettingsOverride.alertOffsets(): List<Long>? =
+fun NotificationSettingsOverride.alertOffsets(): List<Long>? =
   (remindBeforeList ?: remindBefore?.let { listOf(it) })?.let(::normalizeAlertOffsets)
 
 /**
