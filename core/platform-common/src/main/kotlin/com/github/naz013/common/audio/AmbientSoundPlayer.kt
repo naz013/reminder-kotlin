@@ -84,10 +84,11 @@ internal class AudioTrackAmbientSoundPlayer(
 
   private fun releaseTrack() {
     track?.let { audioTrack ->
-      runCatching {
-        audioTrack.pause()
-        audioTrack.release()
-      }.onFailure { Logger.w(TAG, "Failed to release ambient sound: ${it.message}") }
+      // pause() throws on a track that never initialized, which must not skip release().
+      runCatching { audioTrack.pause() }
+        .onFailure { Logger.w(TAG, "Failed to pause ambient sound: ${it.message}") }
+      runCatching { audioTrack.release() }
+        .onFailure { Logger.w(TAG, "Failed to release ambient sound: ${it.message}") }
     }
     track = null
   }
