@@ -147,7 +147,7 @@ class ReminderV2MapperTest {
       uuId = "id-4",
       summary = "Take vitamins",
       recurrence = RecurrenceRule.Daily(
-        repeatInterval = 2L,
+        repeatInterval = 2 * 86_400_000L,
         until = LocalDateTime.of(2026, 12, 31, 0, 0)
       ),
       schedule = ReminderSchedule(startDateTime = LocalDateTime.of(2026, 7, 22, 8, 0)),
@@ -157,6 +157,19 @@ class ReminderV2MapperTest {
     val roundTripped = reminder.toEntity().toDomain()
 
     assertEquals(reminder, roundTripped)
+  }
+
+  @Test
+  fun `toDomain reads a stored daily interval of a few milliseconds as that many days`() {
+    val reminder = ReminderV2(
+      uuId = "id-legacy",
+      recurrence = RecurrenceRule.Daily(repeatInterval = 3L),
+      schedule = ReminderSchedule(startDateTime = LocalDateTime.of(2026, 7, 22, 8, 0))
+    )
+
+    val roundTripped = reminder.toEntity().toDomain()
+
+    assertEquals(RecurrenceRule.Daily(repeatInterval = 3 * 86_400_000L), roundTripped.recurrence)
   }
 
   @Test
@@ -179,7 +192,7 @@ class ReminderV2MapperTest {
     val reminder = ReminderV2(
       uuId = "id-6",
       summary = "Take medication",
-      recurrence = RecurrenceRule.Daily(),
+      recurrence = RecurrenceRule.Daily(repeatInterval = 86_400_000L),
       schedule = ReminderSchedule(startDateTime = LocalDateTime.of(2026, 7, 22, 8, 0)),
       notification = NotificationSettingsOverride(
         vibrate = true,

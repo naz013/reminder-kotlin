@@ -1,63 +1,63 @@
 package com.github.naz013.logic.reminder.scheduling
 
 import com.github.naz013.datecalc.DateTimeManager
-import com.github.naz013.datecalc.WeekDaysProtocol
 import com.github.naz013.datecalc.plusMillis
 import com.github.naz013.domain.reminder.v2.RecurrenceRule
 import com.github.naz013.domain.reminder.v2.ReminderV2
 import com.github.naz013.logic.reminder.reminderLocalToUtc
 import com.github.naz013.logic.reminder.reminderNow
 import com.github.naz013.logic.reminder.reminderUtcToLocal
-import org.threeten.bp.LocalDate
+import org.threeten.bp.Duration
 import org.threeten.bp.LocalDateTime
-import org.threeten.bp.LocalTime
 
 /**
- * Next occurrence for rules with `repeatFromCompletion`: the interval is counted from now. Calendar-unit
- * intervals keep the scheduled time of day, sub-day intervals are plain elapsed time.
- * Repeat limits are the caller's concern.
+ * Scheduling for rules with `repeatFromCompletion`. Calendar-unit intervals keep the scheduled time of
+ * day, sub-day intervals are plain elapsed time. Repeat limits are the caller's concern.
+ * All results are UTC, null when the rule has no usable interval.
  */
 class CompletionBasedScheduleCalculator(
   private val dateTimeManager: DateTimeManager,
 ) {
-  /** Returns the UTC event time, or null if the rule has no usable interval. */
+  /** Next occurrence when the reminder is completed: one interval from now. */
   operator fun invoke(reminder: ReminderV2): LocalDateTime? {
+    if (reminder.elapsedInterval() != null) {
+      return step(reminder, dateTimeManager.getCurrentUtcDateTime())
+    }
     val now = dateTimeManager.reminderNow(reminder)
-    val today = now.toLocalDate()
-    val time = scheduledTime(reminder) ?: now.toLocalTime()
-    val nextDate = when (val rule = reminder.recurrence) {
-      is RecurrenceRule.Daily -> {
-        if (rule.repeatInterval <= 0L) return null
-        if (rule.repeatInterval % DAY_MILLIS != 0L) {
-          return dateTimeManager.getCurrentUtcDateTime().plusMillis(rule.repeatInterval)
-        }
-        today.plusDays(rule.repeatInterval / DAY_MILLIS)
-      }
+    val time = reminder.schedule.eventDateTime
+      ?.let { dateTimeManager.reminderUtcToLocal(reminder, it).toLocalTime() }
+      ?: now.toLocalTime()
+    return reminder.recurrence.oneIntervalAfter(now.toLocalDate().atTime(time))
+      ?.let { dateTimeManager.reminderLocalToUtc(reminder, it) }
+  }
 
-      is RecurrenceRule.Weekly -> nextWeekly(today, rule)
-      is RecurrenceRule.Monthly -> today.plusMonths(rule.repeatInterval.coerceAtLeast(1L))
-      is RecurrenceRule.Yearly -> today.plusYears(rule.repeatInterval.coerceAtLeast(1L))
-      else -> return null
+  /** Next occurrence when skipping: one interval from the current event, more if that is still past. */
+  fun afterCurrentEvent(reminder: ReminderV2): LocalDateTime? {
+    val event = reminder.schedule.eventDateTime ?: return invoke(reminder)
+    val now = dateTimeManager.getCurrentUtcDateTime()
+    reminder.elapsedInterval()?.let { interval ->
+      val overdue = Duration.between(event, now).toMillis().coerceAtLeast(0L)
+      return event.plusMillis((overdue / interval + 1) * interval)
     }
-    return dateTimeManager.reminderLocalToUtc(reminder, LocalDateTime.of(nextDate, time))
-  }
-
-  /** With several weekdays selected, lands on the first of them after the skipped weeks. */
-  private fun nextWeekly(today: LocalDate, rule: RecurrenceRule.Weekly): LocalDate {
-    val interval = rule.repeatInterval.coerceAtLeast(1L)
-    val selected = WeekDaysProtocol.getSelectedDaysOfWeek(rule.weekdays)
-    if (selected.size < 2) return today.plusWeeks(interval)
-    var date = today.plusWeeks(interval - 1).plusDays(1)
-    while (date.dayOfWeek !in selected) {
-      date = date.plusDays(1)
+    var next = step(reminder, event) ?: return null
+    while (!next.isAfter(now)) {
+      next = step(reminder, next) ?: return null
     }
-    return date
+    return next
   }
 
-  private fun scheduledTime(reminder: ReminderV2): LocalTime? =
-    reminder.schedule.eventDateTime?.let { dateTimeManager.reminderUtcToLocal(reminder, it).toLocalTime() }
-
-  private companion object {
-    const val DAY_MILLIS = 24 * 60 * 60 * 1000L
+  private fun step(
+    reminder: ReminderV2,
+    fromUtc: LocalDateTime,
+  ): LocalDateTime? {
+    reminder.elapsedInterval()?.let { return fromUtc.plusMillis(it) }
+    return reminder.recurrence.oneIntervalAfter(dateTimeManager.reminderUtcToLocal(reminder, fromUtc))
+      ?.let { dateTimeManager.reminderLocalToUtc(reminder, it) }
   }
+
+  /** The interval of a rule that runs on elapsed time instead of the calendar. */
+  private fun ReminderV2.elapsedInterval(): Long? =
+    (recurrence as? RecurrenceRule.Daily)
+      ?.repeatInterval
+      ?.takeIf { it >= DateTimeManager.SECOND && it % DateTimeManager.DAY != 0L }
 }

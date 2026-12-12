@@ -3,8 +3,10 @@ package com.github.naz013.logic.reminder.occurrence
 import com.github.naz013.datecalc.RecurrenceCalculator
 import com.github.naz013.domain.reminder.v2.RecurrenceRule
 import com.github.naz013.domain.reminder.v2.ReminderV2
+import com.github.naz013.domain.reminder.v2.repeatsFromCompletion
 import com.github.naz013.domain.reminder.v2.repeatLimitOrDefault
 import com.github.naz013.logging.Logger
+import com.github.naz013.logic.reminder.scheduling.oneIntervalAfter
 import org.threeten.bp.LocalDateTime
 
 class YearlyRepeatOccurrenceCalculatorV2(
@@ -43,14 +45,19 @@ class YearlyRepeatOccurrenceCalculatorV2(
     val occurrences = mutableListOf<LocalDateTime>()
     var startDateTime = fromDateTime
 
+    val fromCompletion = reminder.recurrence.repeatsFromCompletion()
     repeat(maxOccurrences) {
       val nextOccurrence =
-        recurrenceCalculator.getNextYearDayDateTime(
-          eventDateTime = startDateTime,
-          monthOfYear = yearly.monthOfYear,
-          dayOfMonth = yearly.dayOfMonth,
-          interval = yearly.repeatInterval,
-        )
+        if (fromCompletion) {
+          reminder.recurrence.oneIntervalAfter(startDateTime) ?: return occurrences
+        } else {
+          recurrenceCalculator.getNextYearDayDateTime(
+            eventDateTime = startDateTime,
+            monthOfYear = yearly.monthOfYear,
+            dayOfMonth = yearly.dayOfMonth,
+            interval = yearly.repeatInterval,
+          )
+        }
 
       occurrences.add(nextOccurrence)
       startDateTime = nextOccurrence

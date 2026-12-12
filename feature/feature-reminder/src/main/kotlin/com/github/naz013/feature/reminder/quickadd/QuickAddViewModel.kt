@@ -15,6 +15,7 @@ import com.github.naz013.feature.common.livedata.Event
 import com.github.naz013.feature.common.livedata.emit
 import com.github.naz013.feature.common.viewmodel.mutableLiveEventOf
 import com.github.naz013.feature.reminder.build.BuildReminderNavKey
+import com.github.naz013.feature.reminder.util.IntervalUtil
 import com.github.naz013.logging.Logger
 import com.github.naz013.logic.quickadd.QuickAddParser
 import com.github.naz013.logic.quickadd.QuickAddResult
@@ -178,11 +179,30 @@ class QuickAddViewModel(
   private fun repeatTextFor(recurrence: RecurrenceRule): String =
     when (recurrence) {
       RecurrenceRule.Once -> textProvider.getString(R.string.quick_add_does_not_repeat)
-      is RecurrenceRule.Daily -> textProvider.getString(R.string.recur_daily)
+      is RecurrenceRule.Daily -> dailyRepeatText(recurrence.repeatInterval)
       is RecurrenceRule.Weekly -> textProvider.getString(R.string.recur_weekly)
       is RecurrenceRule.Monthly -> textProvider.getString(R.string.recur_monthly)
       is RecurrenceRule.Yearly -> textProvider.getString(R.string.recur_yearly)
       else -> textProvider.getString(R.string.repeat)
+    }
+
+  private fun dailyRepeatText(interval: Long): String {
+    val formatted =
+      if (interval == DAY_MILLIS) {
+        null
+      } else {
+        IntervalUtil.getInterval(interval) { intervalPattern(it) }
+      }
+    return formatted ?: textProvider.getString(R.string.recur_daily)
+  }
+
+  private fun intervalPattern(type: IntervalUtil.PatternType): String =
+    when (type) {
+      IntervalUtil.PatternType.SECONDS -> ""
+      IntervalUtil.PatternType.MINUTES -> textProvider.getText(R.string.x_min)
+      IntervalUtil.PatternType.HOURS -> textProvider.getText(R.string.x_hours)
+      IntervalUtil.PatternType.DAYS -> textProvider.getText(R.string.xD)
+      IntervalUtil.PatternType.WEEKS -> textProvider.getText(R.string.xW)
     }
 
   private fun titleOf(result: QuickAddResult): String =

@@ -267,7 +267,7 @@ class ReminderTimeZoneTest {
       val savedSlot = slot<ReminderV2>()
       coEvery { activate(capture(savedSlot), any(), any()) } answers { firstArg() }
 
-      SkipReminderUseCase(resolver, activate, manager)(reminder("Europe/Berlin"))
+      SkipReminderUseCase(resolver, activate, manager, CompletionBasedScheduleCalculator(manager))(reminder("Europe/Berlin"))
 
       assertEquals(LocalDateTime.of(2025, 7, 7, 7, 0), savedSlot.captured.schedule.eventDateTime)
     }

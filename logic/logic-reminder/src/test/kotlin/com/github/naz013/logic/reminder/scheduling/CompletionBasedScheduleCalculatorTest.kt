@@ -101,6 +101,45 @@ class CompletionBasedScheduleCalculatorTest {
   }
 
   @Test
+  fun `weekly reminder completed off its weekday moves to that weekday after the interval`() {
+    setNow(LocalDateTime.of(2025, 1, 8, 5, 0), Instant.parse("2025-01-08T10:00:00Z"))
+    val monday = listOf(0, 1, 0, 0, 0, 0, 0)
+    val rule = RecurrenceRule.Weekly(weekdays = monday, repeatInterval = 1, repeatFromCompletion = true)
+
+    val result = calculator(reminder(rule))
+
+    // Wednesday Jan 8 + 1 week is Jan 15; the Monday on or after it is Jan 20.
+    assertEquals(LocalDateTime.of(2025, 1, 20, 14, 0), result)
+  }
+
+  @Test
+  fun `skipping a future event moves one interval from that event`() {
+    val rule = RecurrenceRule.Daily(repeatInterval = 3 * DAY, repeatFromCompletion = true)
+
+    val result = calculator.afterCurrentEvent(reminder(rule))
+
+    assertEquals(LocalDateTime.of(2025, 1, 9, 14, 0), result)
+  }
+
+  @Test
+  fun `skipping an overdue event keeps stepping from it until it is in the future`() {
+    val rule = RecurrenceRule.Daily(repeatInterval = 3 * DAY, repeatFromCompletion = true)
+
+    val result = calculator.afterCurrentEvent(reminder(rule, eventUtc = LocalDateTime.of(2025, 1, 1, 14, 0)))
+
+    assertEquals(LocalDateTime.of(2025, 1, 7, 14, 0), result)
+  }
+
+  @Test
+  fun `skipping an overdue sub-day interval stays on the event's grid`() {
+    val rule = RecurrenceRule.Daily(repeatInterval = 3 * HOUR, repeatFromCompletion = true)
+
+    val result = calculator.afterCurrentEvent(reminder(rule, eventUtc = LocalDateTime.of(2025, 1, 6, 2, 0)))
+
+    assertEquals(LocalDateTime.of(2025, 1, 6, 11, 0), result)
+  }
+
+  @Test
   fun `weekly reminder with several weekdays lands on the next selected day after the skipped week`() {
     val monAndThu = listOf(0, 1, 0, 0, 1, 0, 0)
     val rule = RecurrenceRule.Weekly(weekdays = monAndThu, repeatInterval = 2, repeatFromCompletion = true)

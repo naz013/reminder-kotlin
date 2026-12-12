@@ -3,6 +3,7 @@ package com.github.naz013.logic.reminder.usecase
 import com.github.naz013.datecalc.DateTimeManager
 import com.github.naz013.domain.reminder.v2.RecurrenceRule
 import com.github.naz013.domain.reminder.v2.ReminderV2
+import com.github.naz013.domain.reminder.v2.repeatsFromCompletion
 import com.github.naz013.logging.Logger
 import com.github.naz013.logic.reminder.behavior.BehaviorStrategyResolverV2
 import com.github.naz013.logic.reminder.behavior.LocationBasedStrategyV2
@@ -11,6 +12,7 @@ import com.github.naz013.logic.reminder.behavior.ReminderBehaviorStrategyV2
 import com.github.naz013.logic.reminder.reminderLocalToUtc
 import com.github.naz013.logic.reminder.reminderNow
 import com.github.naz013.logic.reminder.reminderUtcToLocal
+import com.github.naz013.logic.reminder.scheduling.CompletionBasedScheduleCalculator
 import com.github.naz013.repository.ReminderV2Repository
 import org.threeten.bp.LocalDateTime
 
@@ -23,6 +25,7 @@ class RescheduleRemindersUseCase(
   private val strategyResolver: BehaviorStrategyResolverV2,
   private val activateReminderUseCase: ActivateReminderUseCase,
   private val dateTimeManager: DateTimeManager,
+  private val completionBasedScheduleCalculator: CompletionBasedScheduleCalculator,
 ) {
   suspend operator fun invoke(
     ids: List<String>,
@@ -103,6 +106,10 @@ class RescheduleRemindersUseCase(
     strategy: ReminderBehaviorStrategyV2,
   ): SkipReason? {
     if (isInFuture(reminder)) return SkipReason.NOTHING_TO_MOVE
+    if (reminder.recurrence.repeatsFromCompletion()) {
+      val next = completionBasedScheduleCalculator.afterCurrentEvent(reminder) ?: return SkipReason.NOTHING_TO_MOVE
+      return activateAt(reminder, next)
+    }
     val now = dateTimeManager.reminderNow(reminder)
     var from = reminder.schedule.eventDateTime
       ?.let { dateTimeManager.reminderUtcToLocal(reminder, it) }

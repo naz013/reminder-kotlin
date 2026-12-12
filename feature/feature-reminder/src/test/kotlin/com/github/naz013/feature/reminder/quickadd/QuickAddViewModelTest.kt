@@ -10,6 +10,7 @@ import com.github.naz013.logic.quickadd.QuickAddResult
 import com.github.naz013.logic.reminder.usecase.SaveReminderUseCase
 import com.github.naz013.testing.BaseTest
 import com.github.naz013.testing.mockDispatcherProvider
+import com.github.naz013.ui.common.R
 import com.github.naz013.ui.common.locale.LocalePreferences
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -72,6 +73,22 @@ class QuickAddViewModelTest : BaseTest() {
     assertEquals("pay rent", state.preview?.title)
     assertEquals(LocalDateTime.of(2025, 1, 1, 9, 0), state.preview?.startDateTime)
     assertEquals(RecurrenceRule.Monthly(dayOfMonth = 1), state.preview?.recurrence)
+  }
+
+  @Test
+  fun `a daily rule with a longer interval previews the interval instead of Daily`() {
+    every { textProvider.getText(R.string.xD) } returns "%sD"
+    every { quickAddParser.parse("water every 3 days", "en", any()) } returns
+      QuickAddResult.Parsed(
+        title = "water",
+        startDateTime = LocalDateTime.of(2025, 1, 1, 9, 0),
+        recurrence = RecurrenceRule.Daily(repeatInterval = 3 * 86_400_000L),
+        matchedRanges = listOf(6..17),
+      )
+
+    viewModel.onInputChanged("water every 3 days")
+
+    assertEquals("3D", viewModel.state.value.preview?.repeatText)
   }
 
   @Test

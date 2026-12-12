@@ -231,4 +231,15 @@ class MonthlyRepeatOccurrenceCalculatorV2Test {
 
       assertEquals(5, result.size)
     }
+
+  @Test
+  fun `a completion-based rule is projected by months from the event date, not its old day`() =
+    runTest {
+      val rule = RecurrenceRule.Monthly(dayOfMonth = 15, repeatFromCompletion = true)
+      val reminder = ReminderV2(recurrence = rule, schedule = ReminderSchedule(startDateTime = LocalDateTime.now()))
+
+      val result = calculator.calculateOccurrences(reminder, LocalDateTime.of(2025, 1, 20, 10, 0), 2)
+
+      assertEquals(listOf(LocalDateTime.of(2025, 2, 20, 10, 0), LocalDateTime.of(2025, 3, 20, 10, 0)), result)
+    }
 }

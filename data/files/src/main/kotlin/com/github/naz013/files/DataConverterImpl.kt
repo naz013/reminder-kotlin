@@ -21,6 +21,7 @@ import com.github.naz013.domain.reminder.v2.LocationSettings
 import com.github.naz013.domain.reminder.v2.LockScreenVisibility
 import com.github.naz013.domain.reminder.v2.NotificationSettingsOverride
 import com.github.naz013.domain.reminder.v2.RecurrenceRule
+import com.github.naz013.domain.reminder.v2.withRepairedDailyInterval
 import com.github.naz013.domain.reminder.v2.ReminderAction
 import com.github.naz013.domain.reminder.v2.ReminderNotificationCategory
 import com.github.naz013.domain.reminder.v2.ReminderPriority
@@ -622,7 +623,7 @@ private fun toRecurrenceRule(type: String, payload: String): RecurrenceRule = ru
       requireNotNull(it.rrule) { "rrule is null" }
     }
     else -> RecurrenceRule.Once
-  }
+  }.withRepairedDailyInterval()
 }.getOrElse { e ->
   Logger.e(FILES_TAG, "Failed to parse recurrence rule, type=$type, payload=$payload", e)
   RecurrenceRule.Once

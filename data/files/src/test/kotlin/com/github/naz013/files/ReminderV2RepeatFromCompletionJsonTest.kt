@@ -78,6 +78,13 @@ class ReminderV2RepeatFromCompletionJsonTest {
     assertFalse(result.recurrence.let { it is RecurrenceRule.Daily && it.repeatFromCompletion })
   }
 
+  @Test
+  fun `reads a backed up daily interval stored as a day count as that many days`() {
+    val result = roundTrip(reminder(RecurrenceRule.Daily(repeatInterval = 3)))
+
+    assertEquals(RecurrenceRule.Daily(repeatInterval = 3 * DAY), result.recurrence)
+  }
+
   private fun roundTrip(reminder: ReminderV2): ReminderV2 {
     val json = gson.toJson(reminder.toJsonViaConverter())
     return gson.fromJson(json, ReminderV2Json::class.java).toDomainViaConverter()

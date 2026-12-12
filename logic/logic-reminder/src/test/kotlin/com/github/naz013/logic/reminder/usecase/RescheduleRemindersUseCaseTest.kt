@@ -5,6 +5,7 @@ import com.github.naz013.datecalc.NowDateTimeProvider
 import com.github.naz013.domain.reminder.v2.RecurrenceRule
 import com.github.naz013.domain.reminder.v2.ReminderSchedule
 import com.github.naz013.domain.reminder.v2.ReminderV2
+import com.github.naz013.logic.reminder.scheduling.CompletionBasedScheduleCalculator
 import com.github.naz013.logic.reminder.behavior.BehaviorStrategyResolverV2
 import com.github.naz013.logic.reminder.behavior.LocationBasedStrategyV2
 import com.github.naz013.logic.reminder.behavior.ReminderBehaviorStrategyV2
@@ -52,6 +53,8 @@ class RescheduleRemindersUseCaseTest {
       strategyResolver = strategyResolver,
       activateReminderUseCase = activateReminderUseCase,
       dateTimeManager = DateTimeManager(nowProvider, mockk(relaxed = true)),
+      completionBasedScheduleCalculator =
+        CompletionBasedScheduleCalculator(DateTimeManager(nowProvider, mockk(relaxed = true))),
     )
   }
 
@@ -144,6 +147,20 @@ class RescheduleRemindersUseCaseTest {
       coVerify(exactly = 1) { activateReminderUseCase(any(), any(), any()) }
       assertEquals(LocalDateTime.of(2025, 3, 11, 9, 0), activated.captured.schedule.eventDateTime)
       assertEquals(0L, activated.captured.eventCount)
+    }
+
+  @Test
+  fun `skips an overdue completion-based reminder by its own interval`() =
+    runTest {
+      every { strategy.canSkip(any()) } returns true
+      reminder(
+        event = LocalDateTime.of(2025, 3, 8, 15, 30),
+        recurrence = RecurrenceRule.Daily(repeatInterval = 3 * 86_400_000L, repeatFromCompletion = true),
+      )
+
+      useCase(listOf("1"), Target.Today)
+
+      assertEquals(LocalDateTime.of(2025, 3, 11, 15, 30), activated.captured.schedule.eventDateTime)
     }
 
   @Test

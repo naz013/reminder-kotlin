@@ -10,6 +10,7 @@ import com.github.naz013.domain.reminder.v2.ReminderPriority
 import com.github.naz013.domain.reminder.v2.ReminderSchedule
 import com.github.naz013.domain.reminder.v2.ReminderV2
 import com.github.naz013.domain.reminder.v2.RecurrenceRule
+import com.github.naz013.domain.reminder.v2.withRepairedDailyInterval
 import com.github.naz013.domain.reminder.v2.SyncMetadata
 import com.github.naz013.domain.reminder.v2.TaskExportSettings
 import com.github.naz013.domain.sync.SyncState
@@ -222,7 +223,7 @@ private fun toRecurrenceRule(type: String, payload: String): RecurrenceRule = ru
       requireNotNull(it.rrule) { "rrule is null" }
     }
     else -> RecurrenceRule.Once
-  }
+  }.withRepairedDailyInterval()
 }.getOrElse { e ->
   Logger.e(TAG, "Failed to parse recurrence rule, type=$type, payload=$payload", e)
   RecurrenceRule.Once

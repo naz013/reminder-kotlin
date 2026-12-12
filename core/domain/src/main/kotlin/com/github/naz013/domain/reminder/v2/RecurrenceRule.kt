@@ -105,6 +105,17 @@ sealed class RecurrenceRule {
   ) : RecurrenceRule()
 }
 
+/** Released quick-add versions stored "every N days" as N milliseconds in [RecurrenceRule.Daily].
+ * Apply wherever a reminder's rule is read back from storage or a backup. */
+fun RecurrenceRule.withRepairedDailyInterval(): RecurrenceRule =
+  if (this is RecurrenceRule.Daily && repeatInterval in 1L..999L) {
+    copy(repeatInterval = repeatInterval * DAY_MILLIS)
+  } else {
+    this
+  }
+
+private const val DAY_MILLIS = 24 * 60 * 60 * 1000L
+
 /** The repeat-limit count for whichever variant is active, or -1 (V1's "unlimited" convention) for
  * variants that don't carry one ([Once]/[LocationEnter]/[LocationExit]/[ICalendar]). */
 fun RecurrenceRule.repeatLimitOrDefault(): Int = when (this) {
@@ -136,22 +147,6 @@ fun RecurrenceRule.untilOrNull(): LocalDateTime? = when (this) {
   RecurrenceRule.LocationExit,
   is RecurrenceRule.ICalendar,
   -> null
-}
-
-fun RecurrenceRule.supportsRepeatFromCompletion(): Boolean = when (this) {
-  is RecurrenceRule.Daily,
-  is RecurrenceRule.Weekly,
-  is RecurrenceRule.Monthly,
-  is RecurrenceRule.Yearly,
-  -> true
-
-  RecurrenceRule.Once,
-  is RecurrenceRule.Countdown,
-  is RecurrenceRule.RelativeMonthly,
-  RecurrenceRule.LocationEnter,
-  RecurrenceRule.LocationExit,
-  is RecurrenceRule.ICalendar,
-  -> false
 }
 
 fun RecurrenceRule.repeatsFromCompletion(): Boolean = when (this) {
