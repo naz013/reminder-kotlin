@@ -42,9 +42,18 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import androidx.compose.ui.graphics.Color
 import com.github.naz013.domain.Birthday
+import com.github.naz013.domain.Tag
+import com.github.naz013.domain.TaggedItemType
+import com.github.naz013.domain.reminder.v2.GroupV2
+import com.github.naz013.domain.reminder.v2.ReminderSchedule
 import com.github.naz013.domain.reminder.v2.ReminderV2
+import com.github.naz013.domain.reminder.v2.SyncMetadata
 import com.github.naz013.domain.sync.SyncState
+import com.github.naz013.feature.home.GroupOption
+import com.github.naz013.feature.home.SelectionSheet
+import com.github.naz013.ui.tag.TagChipState
 import com.github.naz013.logic.reminder.today.TodayBucket
 import com.github.naz013.logic.reminder.today.TodayItem
 import com.github.naz013.logic.reminder.usecase.CompleteReminderUseCase
@@ -1184,6 +1193,188 @@ class ScheduleHomeViewModelTest : BaseTest() {
       rescheduleRemindersUseCase(listOf("late"), RescheduleRemindersUseCase.Target.Today)
     }
   }
+
+  @Test
+  fun `move to group sheet lists every group`() = runTest {
+    stubSchedule(listOf(overdueReminder("r1")))
+    stubGroupsAndTags()
+    val current = observeLatestState()
+    viewModel.onEventLongClicked(homeEvent("r1"))
+
+    viewModel.onMoveSelectedToGroupClicked()
+
+    assertEquals(
+      SelectionSheet.MoveToGroup(
+        listOf(
+          GroupOption(id = "home", title = "Home", color = Color.Black),
+          GroupOption(id = "work", title = "Work", color = Color.Black),
+        ),
+      ),
+      current().selectionSheet,
+    )
+  }
+
+  @Test
+  fun `picking a group saves each reminder into it with a bumped version and clears the selection`() = runTest {
+    stubSchedule(listOf(overdueReminder("r1"), overdueReminder("r2"), overdueReminder("r3")))
+    stubGroupsAndTags()
+    coEvery { reminderV2Repository.getById("r1") } returns reminderV2("r1", groupId = null, version = 3L)
+    coEvery { reminderV2Repository.getById("r2") } returns null
+    coEvery { reminderV2Repository.getById("r3") } returns reminderV2("r3", groupId = "work", version = 5L)
+    coEvery { saveReminderUseCase(any()) } just Runs
+    val current = observeLatestState()
+    listOf("r1", "r2", "r3").forEach { viewModel.onEventLongClicked(homeEvent(it)) }
+    viewModel.onMoveSelectedToGroupClicked()
+
+    viewModel.onSelectionGroupPicked("work")
+
+    coVerify(exactly = 1) {
+      saveReminderUseCase(
+        match {
+          it.uuId == "r1" && it.groupId == "work" && it.sync.version == 4L &&
+            it.sync.syncState == SyncState.WaitingForUpload
+        },
+      )
+    }
+    coVerify(exactly = 1) { saveReminderUseCase(any()) }
+    assertEquals(0, current().selectedCount)
+    assertNull(current().selectionSheet)
+  }
+
+  @Test
+  fun `no move sheet opens when the selection is cleared while groups are loading`() = runTest {
+    stubSchedule(listOf(overdueReminder("r1")))
+    stubGroupsAndTags()
+    coEvery { groupV2Repository.getAll() } coAnswers {
+      viewModel.onSelectionCancel()
+      listOf(group("work", "Work"))
+    }
+    val current = observeLatestState()
+    viewModel.onEventLongClicked(homeEvent("r1"))
+
+    viewModel.onMoveSelectedToGroupClicked()
+
+    assertNull(current().selectionSheet)
+  }
+
+  @Test
+  fun `confirming tags attaches every chosen tag to every selected reminder and clears the selection`() = runTest {
+    stubSchedule(listOf(overdueReminder("r1"), overdueReminder("r2")))
+    stubGroupsAndTags()
+    coEvery { toggleTagAssignmentUseCase(any(), any(), any(), any()) } just Runs
+    val current = observeLatestState()
+    listOf("r1", "r2").forEach { viewModel.onEventLongClicked(homeEvent(it)) }
+    viewModel.onApplyTagsSelectedClicked()
+    viewModel.onSelectionTagToggled("t1")
+    viewModel.onSelectionTagToggled("t2")
+
+    viewModel.onApplyTagsConfirmed()
+
+    listOf("r1", "r2").forEach { id ->
+      listOf("t1", "t2").forEach { tagId ->
+        coVerify(exactly = 1) {
+          toggleTagAssignmentUseCase(id, TaggedItemType.REMINDER, tagId, isSelected = false)
+        }
+      }
+    }
+    assertEquals(0, current().selectedCount)
+    assertNull(current().selectionSheet)
+  }
+
+  @Test
+  fun `confirming with no tags chosen keeps the selection and attaches nothing`() = runTest {
+    stubSchedule(listOf(overdueReminder("r1")))
+    stubGroupsAndTags()
+    coEvery { toggleTagAssignmentUseCase(any(), any(), any(), any()) } just Runs
+    val current = observeLatestState()
+    viewModel.onEventLongClicked(homeEvent("r1"))
+    viewModel.onApplyTagsSelectedClicked()
+
+    viewModel.onApplyTagsConfirmed()
+
+    coVerify(exactly = 0) { toggleTagAssignmentUseCase(any(), any(), any(), any()) }
+    assertEquals(1, current().selectedCount)
+  }
+
+  @Test
+  fun `dismissing the sheet closes it and keeps the selection`() = runTest {
+    stubSchedule(listOf(overdueReminder("r1")))
+    stubGroupsAndTags()
+    val current = observeLatestState()
+    viewModel.onEventLongClicked(homeEvent("r1"))
+    viewModel.onMoveSelectedToGroupClicked()
+
+    viewModel.onSelectionSheetDismissed()
+
+    assertNull(current().selectionSheet)
+    assertEquals(1, current().selectedCount)
+  }
+
+  @Test
+  fun `manage tags closes the tag sheet and opens the tags screen`() = runTest {
+    stubSchedule(listOf(overdueReminder("r1")))
+    stubGroupsAndTags()
+    val current = observeLatestState()
+    viewModel.onEventLongClicked(homeEvent("r1"))
+    viewModel.onApplyTagsSelectedClicked()
+
+    viewModel.onManageTagsClicked()
+
+    assertNull(current().selectionSheet)
+    assertEquals(ScheduleHomeViewModel.ViewModelEvent.OpenTags, viewModel.event.value?.peekContent())
+  }
+
+  @Test
+  fun `cancelling the selection closes the open sheet and clears the selection`() = runTest {
+    stubSchedule(listOf(overdueReminder("r1")))
+    stubGroupsAndTags()
+    val current = observeLatestState()
+    viewModel.onEventLongClicked(homeEvent("r1"))
+    viewModel.onMoveSelectedToGroupClicked()
+
+    viewModel.onSelectionCancel()
+
+    assertNull(current().selectionSheet)
+    assertEquals(0, current().selectedCount)
+  }
+
+  @Test
+  fun `sheet closes when every selected reminder leaves the live list`() = runTest {
+    val snapshots = MutableStateFlow(TodaySnapshot(listOf(overdueReminder("r1")), NOW))
+    stubSchedule(emptyList())
+    every { observeTodayScheduleUseCase() } returns snapshots
+    stubGroupsAndTags()
+    val current = observeLatestState()
+    viewModel.onEventLongClicked(homeEvent("r1"))
+    viewModel.onMoveSelectedToGroupClicked()
+    assertTrue(current().selectionSheet is SelectionSheet.MoveToGroup)
+
+    snapshots.value = TodaySnapshot(emptyList(), NOW)
+
+    assertNull(current().selectionSheet)
+    assertEquals(0, current().selectedCount)
+  }
+
+  private fun stubGroupsAndTags() {
+    coEvery { groupV2Repository.getAll() } returns listOf(group("home", "Home"), group("work", "Work"))
+    every { themeProvider.themedColor(any()) } returns Color.Black
+    coEvery { tagRepository.getAll() } returns listOf(tag("t1", "Urgent"), tag("t2", "Errand"))
+    every { tagChipStateAdapter(any()) } answers {
+      firstArg<Tag>().let { TagChipState(id = it.id, name = it.name, color = Color.Black) }
+    }
+  }
+
+  private fun group(id: String, title: String) = GroupV2(uuId = id, title = title)
+
+  private fun tag(id: String, name: String) = Tag(id = id, name = name, color = 0)
+
+  private fun reminderV2(id: String, groupId: String?, version: Long) =
+    ReminderV2(
+      uuId = id,
+      groupId = groupId,
+      schedule = ReminderSchedule(startDateTime = NOW),
+      sync = SyncMetadata(version = version, syncState = SyncState.Synced),
+    )
 
   private fun TestScope.observeLatestState(): () -> HomeScreenState {
     var latest = HomeScreenState()
