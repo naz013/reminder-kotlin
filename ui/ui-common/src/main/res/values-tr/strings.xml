@@ -1409,4 +1409,5 @@
     <string name="countdown_live_update_description">Son 15 dakikada durum çubuğunda ve kilit ekranında canlı geri sayım göster.</string>
     <string name="countdown_live_update_channel_name">Geri sayım canlı güncellemeleri</string>
     <string name="countdown_live_update_channel_description">Zamanlayıcı hatırlatıcısı çalmadan önce canlı geri sayım ilerlemesi</string>
+    <string name="apply_tags">Etiket uygula</string>
 </resources>

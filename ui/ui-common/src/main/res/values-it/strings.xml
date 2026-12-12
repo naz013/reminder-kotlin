@@ -1415,4 +1415,5 @@
     <string name="countdown_live_update_description">Mostra un conto alla rovescia in tempo reale nella barra di stato e nella schermata di blocco negli ultimi 15 minuti.</string>
     <string name="countdown_live_update_channel_name">Aggiornamenti in tempo reale del conto alla rovescia</string>
     <string name="countdown_live_update_channel_description">Avanzamento del conto alla rovescia in tempo reale prima che scatti un promemoria con timer</string>
+    <string name="apply_tags">Applica tag</string>
 </resources>

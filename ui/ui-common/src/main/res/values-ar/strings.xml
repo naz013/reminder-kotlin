@@ -1431,4 +1431,5 @@
     <string name="countdown_live_update_description">إظهار عداد تنازلي مباشر في شريط الحالة وشاشة القفل خلال آخر 15 دقيقة.</string>
     <string name="countdown_live_update_channel_name">التحديثات المباشرة للعد التنازلي</string>
     <string name="countdown_live_update_channel_description">تقدم العد التنازلي المباشر قبل انطلاق تذكير المؤقت</string>
+    <string name="apply_tags">تطبيق الوسوم</string>
 </resources>

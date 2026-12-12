@@ -109,6 +109,13 @@ fun ChronologicalHomeScreen(
   onRescheduleSelectedClick: () -> Unit,
   onArchiveSelectedClick: () -> Unit,
   onDeleteSelectedClick: () -> Unit,
+  onMoveSelectedToGroupClick: () -> Unit,
+  onApplyTagsSelectedClick: () -> Unit,
+  onSelectionGroupClick: (String) -> Unit,
+  onSelectionTagClick: (String) -> Unit,
+  onApplyTagsConfirmClick: () -> Unit,
+  onManageTagsClick: () -> Unit,
+  onSelectionSheetDismiss: () -> Unit,
   onEventActionClick: (HomeEvent.EventAction) -> Unit,
   onEarlierTodayClick: () -> Unit,
   onOverdueClick: () -> Unit,
@@ -150,6 +157,8 @@ fun ChronologicalHomeScreen(
         onRescheduleClick = onRescheduleSelectedClick,
         onArchiveClick = onArchiveSelectedClick,
         onDeleteClick = onDeleteSelectedClick,
+        onMoveToGroupClick = onMoveSelectedToGroupClick,
+        onApplyTagsClick = onApplyTagsSelectedClick,
       )
     } else {
       Column(
@@ -222,9 +231,27 @@ fun ChronologicalHomeScreen(
       onPicked = onReschedulePicked,
     )
   }
+  when (val sheet = state.selectionSheet) {
+    is SelectionSheet.MoveToGroup -> MoveToGroupSheet(
+      groups = sheet.groups,
+      onDismissRequest = onSelectionSheetDismiss,
+      onGroupClick = onSelectionGroupClick,
+    )
+
+    is SelectionSheet.ApplyTags -> ApplyTagsSheet(
+      tags = sheet.tags,
+      selectedTagIds = sheet.selectedTagIds,
+      onDismissRequest = onSelectionSheetDismiss,
+      onTagClick = onSelectionTagClick,
+      onManageTagsClick = onManageTagsClick,
+      onApplyClick = onApplyTagsConfirmClick,
+    )
+
+    null -> {}
+  }
 }
 
-private enum class HomeSelectionAction { COMPLETE, RESCHEDULE, ARCHIVE, DELETE }
+private enum class HomeSelectionAction { COMPLETE, RESCHEDULE, MOVE_TO_GROUP, APPLY_TAGS, ARCHIVE, DELETE }
 
 @Composable
 private fun HomeSelectionTopBar(
@@ -235,6 +262,8 @@ private fun HomeSelectionTopBar(
   onRescheduleClick: () -> Unit,
   onArchiveClick: () -> Unit,
   onDeleteClick: () -> Unit,
+  onMoveToGroupClick: () -> Unit,
+  onApplyTagsClick: () -> Unit,
 ) {
   SelectionTopBar(
     modifier = modifier,
@@ -252,6 +281,16 @@ private fun HomeSelectionTopBar(
         iconRes = DrawableCatalog.Fluent.ClockAlarm,
       ),
       PopupMenuItem(
+        id = HomeSelectionAction.MOVE_TO_GROUP.ordinal,
+        title = stringResource(R.string.change_group),
+        iconRes = DrawableCatalog.Fluent.FolderMove,
+      ),
+      PopupMenuItem(
+        id = HomeSelectionAction.APPLY_TAGS.ordinal,
+        title = stringResource(R.string.apply_tags),
+        iconRes = DrawableCatalog.Builder.Tag,
+      ),
+      PopupMenuItem(
         id = HomeSelectionAction.ARCHIVE.ordinal,
         title = stringResource(R.string.move_to_archive),
         iconRes = DrawableCatalog.Fluent.Archive,
@@ -266,6 +305,8 @@ private fun HomeSelectionTopBar(
       when (HomeSelectionAction.entries[id]) {
         HomeSelectionAction.COMPLETE -> onCompleteClick()
         HomeSelectionAction.RESCHEDULE -> onRescheduleClick()
+        HomeSelectionAction.MOVE_TO_GROUP -> onMoveToGroupClick()
+        HomeSelectionAction.APPLY_TAGS -> onApplyTagsClick()
         HomeSelectionAction.ARCHIVE -> onArchiveClick()
         HomeSelectionAction.DELETE -> onDeleteClick()
       }

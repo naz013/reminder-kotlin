@@ -1401,4 +1401,5 @@
     <string name="countdown_live_update_description">Tampilkan hitung mundur langsung di bilah status dan layar kunci selama 15 menit terakhir.</string>
     <string name="countdown_live_update_channel_name">Pembaruan langsung hitung mundur</string>
     <string name="countdown_live_update_channel_description">Progres hitung mundur langsung sebelum pengingat timer berbunyi</string>
+    <string name="apply_tags">Terapkan tag</string>
 </resources>

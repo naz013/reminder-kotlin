@@ -1407,4 +1407,5 @@
     <string name="countdown_live_update_description">Vis en direkte nedtelling i statuslinjen og på låseskjermen i løpet av de siste 15 minuttene.</string>
     <string name="countdown_live_update_channel_name">Direkteoppdateringer for nedtelling</string>
     <string name="countdown_live_update_channel_description">Direkte nedtellingsfremdrift før en tidtakerpåminnelse utløses</string>
+    <string name="apply_tags">Legg til tagger</string>
 </resources>

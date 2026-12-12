@@ -1407,4 +1407,5 @@
     <string name="countdown_live_update_description">Vis en live-nedtælling i statuslinjen og på låseskærmen i de sidste 15 minutter.</string>
     <string name="countdown_live_update_channel_name">Live-opdateringer for nedtælling</string>
     <string name="countdown_live_update_channel_description">Live-nedtællingsstatus før en timerpåmindelse udløses</string>
+    <string name="apply_tags">Tilføj tags</string>
 </resources>

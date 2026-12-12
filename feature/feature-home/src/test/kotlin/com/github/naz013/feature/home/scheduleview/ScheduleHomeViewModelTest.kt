@@ -52,6 +52,12 @@ import com.github.naz013.logic.reminder.usecase.DeleteReminderUseCase
 import com.github.naz013.logic.reminder.usecase.MoveReminderToArchiveUseCase
 import com.github.naz013.logic.reminder.usecase.RescheduleRemindersUseCase
 import com.github.naz013.repository.ReminderV2Repository
+import com.github.naz013.repository.GroupV2Repository
+import com.github.naz013.repository.TagRepository
+import com.github.naz013.logic.reminder.usecase.SaveReminderUseCase
+import com.github.naz013.logic.tag.ToggleTagAssignmentUseCase
+import com.github.naz013.ui.common.theme.ThemeProvider
+import com.github.naz013.ui.tag.TagChipStateAdapter
 import com.github.naz013.logic.reminder.usecase.RestoreReminderStatesUseCase
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
@@ -85,6 +91,12 @@ class ScheduleHomeViewModelTest : BaseTest() {
   private val completeReminderUseCase = mockk<CompleteReminderUseCase>()
   private val moveReminderToArchiveUseCase = mockk<MoveReminderToArchiveUseCase>()
   private val deleteReminderUseCase = mockk<DeleteReminderUseCase>()
+  private val groupV2Repository = mockk<GroupV2Repository>()
+  private val tagRepository = mockk<TagRepository>()
+  private val themeProvider = mockk<ThemeProvider>()
+  private val tagChipStateAdapter = mockk<TagChipStateAdapter>()
+  private val saveReminderUseCase = mockk<SaveReminderUseCase>()
+  private val toggleTagAssignmentUseCase = mockk<ToggleTagAssignmentUseCase>()
   private val remainingMillis = MutableStateFlow(0L)
 
   private lateinit var viewModel: ScheduleHomeViewModel
@@ -143,6 +155,12 @@ class ScheduleHomeViewModelTest : BaseTest() {
         completeReminderUseCase = completeReminderUseCase,
         moveReminderToArchiveUseCase = moveReminderToArchiveUseCase,
         deleteReminderUseCase = deleteReminderUseCase,
+        groupV2Repository = groupV2Repository,
+        tagRepository = tagRepository,
+        themeProvider = themeProvider,
+        tagChipStateAdapter = tagChipStateAdapter,
+        saveReminderUseCase = saveReminderUseCase,
+        toggleTagAssignmentUseCase = toggleTagAssignmentUseCase,
       )
   }
 

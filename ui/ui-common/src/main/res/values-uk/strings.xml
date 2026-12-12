@@ -1421,4 +1421,5 @@
     <string name="countdown_live_update_description">Показувати живий зворотний відлік у рядку стану та на екрані блокування протягом останніх 15 хвилин.</string>
     <string name="countdown_live_update_channel_name">Живі оновлення зворотного відліку</string>
     <string name="countdown_live_update_channel_description">Перебіг зворотного відліку в реальному часі перед спрацюванням таймера</string>
+    <string name="apply_tags">Додати теги</string>
 </resources>

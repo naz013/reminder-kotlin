@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.Color
 import com.github.naz013.ui.common.R
 import com.github.naz013.feature.home.scheduleview.ScheduleHomeViewModel
 import com.github.naz013.ui.common.icon.DrawableCatalog
+import com.github.naz013.ui.tag.TagChipState
 import org.threeten.bp.LocalDate
 import org.threeten.bp.LocalTime
 
@@ -17,6 +18,24 @@ data class HomeScreenState(
   val bannerState: BannerState? = null,
   val isRescheduleSheetVisible: Boolean = false,
   val selectedCount: Int = 0,
+  val selectionSheet: SelectionSheet? = null,
+)
+
+sealed interface SelectionSheet {
+  data class MoveToGroup(
+    val groups: List<GroupOption>,
+  ) : SelectionSheet
+
+  data class ApplyTags(
+    val tags: List<TagChipState>,
+    val selectedTagIds: Set<String> = emptySet(),
+  ) : SelectionSheet
+}
+
+data class GroupOption(
+  val id: String,
+  val title: String,
+  val color: Color,
 )
 
 fun HomeScreenState.withSelectedEvent(selectedEventId: String?): HomeScreenState =

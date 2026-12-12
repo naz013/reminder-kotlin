@@ -1401,4 +1401,5 @@
     <string name="countdown_live_update_description">Hiển thị đếm ngược trực tiếp trên thanh trạng thái và màn hình khóa trong 15 phút cuối.</string>
     <string name="countdown_live_update_channel_name">Cập nhật trực tiếp đếm ngược</string>
     <string name="countdown_live_update_channel_description">Tiến trình đếm ngược trực tiếp trước khi lời nhắc hẹn giờ kích hoạt</string>
+    <string name="apply_tags">Gắn thẻ</string>
 </resources>

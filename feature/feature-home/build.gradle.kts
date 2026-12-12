@@ -22,8 +22,10 @@ dependencies {
   implementation(project(":logic:logic-reminder"))
   implementation(project(":logic:logic-workflow"))
   implementation(project(":logic:logic-routine"))
+  implementation(project(":logic:logic-tag"))
   implementation(project(":ui:ui-common"))
   implementation(project(":ui:ui-reminder"))
+  implementation(project(":ui:ui-tag"))
   implementation(project(":ui:ui-notification-settings"))
 
   implementation(libs.koin.android)

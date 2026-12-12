@@ -1409,4 +1409,5 @@
     <string name="countdown_live_update_description">Показване на обратно броене на живо в лентата на състоянието и заключения екран през последните 15 минути.</string>
     <string name="countdown_live_update_channel_name">Обновявания на живо за обратно броене</string>
     <string name="countdown_live_update_channel_description">Напредък на обратното броене на живо преди задействане на таймера</string>
+    <string name="apply_tags">Добавяне на етикети</string>
 </resources>

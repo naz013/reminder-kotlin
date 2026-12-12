@@ -1399,4 +1399,5 @@
     <string name="countdown_live_update_description">残り15分間、ステータスバーとロック画面にライブカウントダウンを表示します。</string>
     <string name="countdown_live_update_channel_name">カウントダウンのライブアップデート</string>
     <string name="countdown_live_update_channel_description">タイマーリマインダーが作動する前のライブカウントダウン進行状況</string>
+    <string name="apply_tags">タグを追加</string>
 </resources>

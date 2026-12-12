@@ -8,10 +8,12 @@ import com.github.naz013.feature.home.HomePreferences
 import com.github.naz013.feature.home.ResolvedEventAction
 import com.github.naz013.feature.home.BannerState
 import com.github.naz013.feature.home.EmptyKind
+import com.github.naz013.feature.home.GroupOption
 import com.github.naz013.feature.home.HeaderNavigationItem
 import com.github.naz013.feature.home.HomeEvent
 import com.github.naz013.feature.home.HomeScreenState
 import com.github.naz013.feature.home.ListState
+import com.github.naz013.feature.home.SelectionSheet
 import com.github.naz013.feature.home.TimeSection
 import com.github.naz013.feature.home.TodaySchedule
 import com.github.naz013.feature.home.events
@@ -22,6 +24,8 @@ import com.github.naz013.logic.reminder.usecase.DeleteReminderUseCase
 import com.github.naz013.logic.reminder.usecase.MoveReminderToArchiveUseCase
 import com.github.naz013.logic.reminder.usecase.RescheduleRemindersUseCase
 import com.github.naz013.logic.reminder.usecase.RestoreReminderStatesUseCase
+import com.github.naz013.logic.reminder.usecase.SaveReminderUseCase
+import com.github.naz013.logic.tag.ToggleTagAssignmentUseCase
 import com.github.naz013.logic.reminder.today.TodayItem
 import com.github.naz013.feature.home.withSelectedEvent
 import com.github.naz013.analytics.AnalyticsEventSender
@@ -45,8 +49,14 @@ import com.github.naz013.featureflags.FeatureFlags
 import com.github.naz013.legal.LegalDocumentRepository
 import com.github.naz013.legal.LegalDocumentType
 import com.github.naz013.logging.Logger
+import com.github.naz013.domain.TaggedItemType
+import com.github.naz013.domain.sync.SyncState
+import com.github.naz013.repository.GroupV2Repository
 import com.github.naz013.repository.ReminderV2Repository
+import com.github.naz013.repository.TagRepository
 import com.github.naz013.ui.common.R
+import com.github.naz013.ui.common.theme.ThemeProvider
+import com.github.naz013.ui.tag.TagChipStateAdapter
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectIndexed
@@ -82,6 +92,12 @@ class ScheduleHomeViewModel internal constructor(
   private val completeReminderUseCase: CompleteReminderUseCase,
   private val moveReminderToArchiveUseCase: MoveReminderToArchiveUseCase,
   private val deleteReminderUseCase: DeleteReminderUseCase,
+  private val groupV2Repository: GroupV2Repository,
+  private val tagRepository: TagRepository,
+  private val themeProvider: ThemeProvider,
+  private val tagChipStateAdapter: TagChipStateAdapter,
+  private val saveReminderUseCase: SaveReminderUseCase,
+  private val toggleTagAssignmentUseCase: ToggleTagAssignmentUseCase,
 ) : ViewModel() {
   private var proTrialJob: Job? = null
   private var lastRescheduledStates: List<RestoreReminderStatesUseCase.State> = emptyList()
@@ -240,6 +256,87 @@ class ScheduleHomeViewModel internal constructor(
 
   fun onSelectionCancel() {
     _selectedIds.value = emptySet()
+    onSelectionSheetDismissed()
+  }
+
+  fun onMoveSelectedToGroupClicked() {
+    if (_selectedIds.value.isEmpty()) return
+    Logger.i(TAG, "On move selected to group clicked")
+    viewModelScope.launch(dispatcherProvider.default()) {
+      val groups = groupV2Repository.getAll().map {
+        GroupOption(id = it.uuId, title = it.title, color = themeProvider.themedColor(it.color))
+      }
+      showSelectionSheet(SelectionSheet.MoveToGroup(groups))
+    }
+  }
+
+  fun onSelectionGroupPicked(groupId: String) {
+    val ids = takeSelectedIds()
+    if (ids.isEmpty()) return
+    Logger.i(TAG, "Move selected to group: groupId=$groupId, count=${ids.size}")
+    viewModelScope.launch(dispatcherProvider.default()) {
+      ids.forEach { id -> moveToGroup(id, groupId) }
+    }
+  }
+
+  fun onApplyTagsSelectedClicked() {
+    if (_selectedIds.value.isEmpty()) return
+    Logger.i(TAG, "On apply tags to selected clicked")
+    viewModelScope.launch(dispatcherProvider.default()) {
+      val tags = tagRepository.getAll().map { tagChipStateAdapter(it) }
+      showSelectionSheet(SelectionSheet.ApplyTags(tags))
+    }
+  }
+
+  fun onSelectionTagToggled(tagId: String) {
+    _state.update { state ->
+      val sheet = state.selectionSheet as? SelectionSheet.ApplyTags ?: return@update state
+      val selected = sheet.selectedTagIds
+      val toggled = if (tagId in selected) selected - tagId else selected + tagId
+      state.copy(selectionSheet = sheet.copy(selectedTagIds = toggled))
+    }
+  }
+
+  /** Add-only: tags already attached to a reminder stay as they are. */
+  fun onApplyTagsConfirmed() {
+    val tagIds = (_state.value.selectionSheet as? SelectionSheet.ApplyTags)?.selectedTagIds.orEmpty()
+    if (tagIds.isEmpty()) return
+    val ids = takeSelectedIds()
+    if (ids.isEmpty()) return
+    Logger.i(TAG, "Apply tags to selected: tags=${tagIds.size}, count=${ids.size}")
+    viewModelScope.launch(dispatcherProvider.default()) {
+      ids.forEach { id ->
+        tagIds.forEach { tagId ->
+          toggleTagAssignmentUseCase(id, TaggedItemType.REMINDER, tagId, isSelected = false)
+        }
+      }
+    }
+  }
+
+  fun onManageTagsClicked() {
+    Logger.i(TAG, "On manage tags clicked")
+    onSelectionSheetDismissed()
+    event.emit(ViewModelEvent.OpenTags)
+  }
+
+  fun onSelectionSheetDismissed() {
+    _state.update { it.copy(selectionSheet = null) }
+  }
+
+  private fun showSelectionSheet(sheet: SelectionSheet) {
+    if (_selectedIds.value.isEmpty()) return
+    _state.update { it.copy(selectionSheet = sheet) }
+  }
+
+  private suspend fun moveToGroup(id: String, groupId: String) {
+    val reminder = reminderV2Repository.getById(id) ?: return
+    if (reminder.groupId == groupId) return
+    saveReminderUseCase(
+      reminder.copy(
+        groupId = groupId,
+        sync = reminder.sync.copy(version = reminder.sync.version + 1, syncState = SyncState.WaitingForUpload),
+      ),
+    )
   }
 
   fun onCompleteSelectedClicked() {
@@ -535,6 +632,7 @@ class ScheduleHomeViewModel internal constructor(
   private fun pruneSelection(listState: ListState) {
     val visibleIds = (listState as? ListState.Ready)?.schedule?.events().orEmpty().mapTo(mutableSetOf()) { it.id }
     _selectedIds.update { ids -> ids.filterTo(mutableSetOf()) { it in visibleIds } }
+    if (_selectedIds.value.isEmpty()) onSelectionSheetDismissed()
   }
 
   private fun LoadedToday.without(ids: Set<String>): LoadedToday {

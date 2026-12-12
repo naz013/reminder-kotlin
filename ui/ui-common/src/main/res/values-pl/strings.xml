@@ -1421,4 +1421,5 @@
     <string name="countdown_live_update_description">Pokazuj odliczanie na żywo na pasku stanu i ekranie blokady przez ostatnie 15 minut.</string>
     <string name="countdown_live_update_channel_name">Aktualizacje na żywo odliczania</string>
     <string name="countdown_live_update_channel_description">Postęp odliczania na żywo przed uruchomieniem przypomnienia z minutnikiem</string>
+    <string name="apply_tags">Dodaj tagi</string>
 </resources>

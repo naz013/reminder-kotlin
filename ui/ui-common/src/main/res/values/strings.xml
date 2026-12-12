@@ -1425,4 +1425,5 @@
     <string name="countdown_live_update_description">Show a live countdown in the status bar and lock screen during the last 15 minutes.</string>
     <string name="countdown_live_update_channel_name">Countdown live updates</string>
     <string name="countdown_live_update_channel_description">Live countdown progress before a timer reminder fires</string>
+    <string name="apply_tags">Apply tags</string>
 </resources>
