@@ -1329,11 +1329,6 @@ class ReminderRecurrenceE2ETest : KoinTest {
     assertEquals(RecurrenceRule.Weekly(weekdays = listOf(0, 1, 0, 0, 0, 0, 0), repeatLimit = 5), created.recurrence)
   }
 
-  /** Sets `ValueAndTypePicker`'s `NumberStepperField` value the same way [setRepeatTimeSeconds]
-   *  does for `RepeatTimeValueEditor` (same composable, same single-editable-field precondition).
-   *  `decomposeDuration(null)` (`DurationValueEditors.kt`) defaults a fresh item's unit wheel to
-   *  SECOND (index 0), left untouched here, so the persisted duration is exactly [seconds] *
-   *  1000ms - same convention as [setRepeatTimeSeconds]. */
   /** Sets the custom pre-event alert value in `AlertOffsetsValueEditor`'s `ValueAndTypePicker`. The unit
    *  wheel defaults to minutes, so [minutes] is persisted as `minutes * 60_000` ms. */
   private fun setCustomAlertMinutes(minutes: Int) {
