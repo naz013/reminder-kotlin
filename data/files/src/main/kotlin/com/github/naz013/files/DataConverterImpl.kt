@@ -575,7 +575,8 @@ private fun NotificationSettingsOverrideJson.toDomain(): NotificationSettingsOve
     lockScreenVisibility = lockScreenVisibility?.let {
       runCatching { LockScreenVisibility.valueOf(it) }.getOrNull()
     },
-    remindBefore = remindBefore
+    remindBefore = remindBefore,
+    remindBeforeList = remindBeforeList
   )
 
 private fun CalendarExportSettingsJson.toDomain(): CalendarExportSettings = CalendarExportSettings(
@@ -806,7 +807,8 @@ private fun NotificationSettingsOverride.toJson(): NotificationSettingsOverrideJ
     bypassDoNotDisturb = bypassDoNotDisturb,
     wakeScreen = wakeScreen,
     lockScreenVisibility = lockScreenVisibility?.name,
-    remindBefore = remindBefore
+    remindBefore = remindBefore,
+    remindBeforeList = remindBeforeList
   )
 
 private fun CalendarExportSettings.toJson(): CalendarExportSettingsJson = CalendarExportSettingsJson(

@@ -131,7 +131,8 @@ internal fun NotificationSettingsOverride.toColumns(): NotificationSettingsOverr
     bypassDoNotDisturb = bypassDoNotDisturb,
     wakeScreen = wakeScreen,
     lockScreenVisibility = lockScreenVisibility?.name,
-    remindBefore = remindBefore
+    remindBefore = remindBefore,
+    remindBeforeList = remindBeforeList
   )
 
 internal fun NotificationSettingsOverrideColumns.toDomain(): NotificationSettingsOverride =
@@ -153,7 +154,8 @@ internal fun NotificationSettingsOverrideColumns.toDomain(): NotificationSetting
     lockScreenVisibility = lockScreenVisibility?.let {
       runCatching { LockScreenVisibility.valueOf(it) }.getOrNull()
     },
-    remindBefore = remindBefore
+    remindBefore = remindBefore,
+    remindBeforeList = remindBeforeList
   )
 
 private fun CalendarExportSettings.toColumns(): CalendarExportSettingsColumns =

@@ -110,7 +110,9 @@ data class NotificationSettingsOverrideJson(
   @SerializedName("lockScreenVisibility")
   val lockScreenVisibility: String? = null,
   @SerializedName("remindBefore")
-  val remindBefore: Long? = null
+  val remindBefore: Long? = null,
+  @SerializedName("remindBeforeList")
+  val remindBeforeList: List<Long>? = null
 )
 
 data class CalendarExportSettingsJson(

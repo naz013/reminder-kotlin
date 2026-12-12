@@ -104,6 +104,7 @@ import com.github.naz013.repository.migrations.MIGRATION_46_47
 import com.github.naz013.repository.migrations.MIGRATION_47_48
 import com.github.naz013.repository.migrations.MIGRATION_48_49
 import com.github.naz013.repository.migrations.MIGRATION_49_50
+import com.github.naz013.repository.migrations.MIGRATION_50_51
 import com.github.naz013.repository.migrations.MIGRATION_4_5
 import com.github.naz013.repository.migrations.MIGRATION_5_6
 import com.github.naz013.repository.migrations.MIGRATION_6_7
@@ -143,7 +144,7 @@ import com.github.naz013.repository.migrations.MIGRATION_9_10
     HabitCheckInEntity::class,
     NoteVersionEntity::class
   ],
-  version = 50,
+  version = 51,
   exportSchema = false
 )
 @Suppress("TooManyFunctions") // one DAO accessor per entity - inherent to this class, not a smell
@@ -235,7 +236,8 @@ internal abstract class AppDb : RoomDatabase() {
             MIGRATION_46_47,
             MIGRATION_47_48,
             MIGRATION_48_49,
-            MIGRATION_49_50
+            MIGRATION_49_50,
+            MIGRATION_50_51
           )
           .allowMainThreadQueries()
           .build()

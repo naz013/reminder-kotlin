@@ -115,7 +115,8 @@ data class NotificationSettingsOverrideColumns(
   val bypassDoNotDisturb: Boolean? = null,
   val wakeScreen: Boolean? = null,
   val lockScreenVisibility: String? = null,
-  val remindBefore: Long? = null
+  val remindBefore: Long? = null,
+  val remindBeforeList: List<Long>? = null
 )
 
 data class CalendarExportSettingsColumns(

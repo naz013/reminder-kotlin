@@ -84,7 +84,8 @@ data class NotificationSettings(
   val bypassDoNotDisturb: Boolean = false,
   val wakeScreen: Boolean = false,
   val lockScreenVisibility: LockScreenVisibility = LockScreenVisibility.PRIVATE,
-  val remindBefore: Long = 0
+  val remindBefore: Long = 0,
+  val remindBeforeList: List<Long> = normalizeAlertOffsets(listOf(remindBefore))
 )
 
 enum class ReminderPriority {
