@@ -43,6 +43,7 @@ class PomodoroTimerEngineImplTest {
       pomodoroForegroundNotifier = pomodoroForegroundNotifier,
       recordPomodoroSessionUseCase = recordPomodoroSessionUseCase,
       appWidgetUpdater = appWidgetUpdater,
+      ambientSoundController = mockk(relaxed = true),
     )
   }
 

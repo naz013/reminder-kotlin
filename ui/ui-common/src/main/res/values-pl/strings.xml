@@ -1439,4 +1439,10 @@
     <string name="pomodoro_complete_not_now">Nie teraz</string>
     <string name="insights_focus_by_reminder">Czas skupienia według przypomnień</string>
     <string name="insights_focus_by_group">Czas skupienia według grup</string>
+    <string name="ambient_sound">Dźwięk tła</string>
+    <string name="ambient_sound_white_noise">Biały szum</string>
+    <string name="ambient_sound_pink_noise">Różowy szum</string>
+    <string name="ambient_sound_brown_noise">Brązowy szum</string>
+    <string name="ambient_sound_mute">Wycisz dźwięk tła</string>
+    <string name="ambient_sound_unmute">Włącz dźwięk tła</string>
 </resources>

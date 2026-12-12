@@ -203,6 +203,8 @@ object DrawableCatalog {
     val CheckmarkCircle = R.drawable.ic_fluent_checkmark_circle
     val Play = R.drawable.ic_fluent_play
     val Pause = R.drawable.ic_fluent_pause
+    val Speaker = R.drawable.ic_fluent_speaker
+    val SpeakerMute = R.drawable.ic_fluent_speaker_mute
     val Next = R.drawable.ic_fluent_next
     val Previous = R.drawable.ic_fluent_previous
     val ArrowUp = R.drawable.ic_fluent_arrow_up

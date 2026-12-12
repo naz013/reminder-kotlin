@@ -71,6 +71,7 @@ class RoutineRunEngineImplTest : BaseTest() {
       appPreferences = appPreferences,
       foregroundNotifier = foregroundNotifier,
       appWidgetUpdater = appWidgetUpdater,
+      ambientSoundController = mockk(relaxed = true),
       tonePlayer = tonePlayer,
       currentTimeMillis = { testScheduler.currentTime },
     )

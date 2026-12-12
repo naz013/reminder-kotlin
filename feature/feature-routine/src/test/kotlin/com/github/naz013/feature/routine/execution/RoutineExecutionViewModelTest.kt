@@ -1,5 +1,8 @@
 package com.github.naz013.feature.routine.execution
 
+import com.github.naz013.common.audio.AmbientSoundController
+import com.github.naz013.common.audio.AmbientSoundSelection
+import com.github.naz013.platform.BuildInfo
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
@@ -33,7 +36,13 @@ class RoutineExecutionViewModelTest : BaseTest() {
     every { formatDuration(any()) } answers { "${firstArg<Int>()}s" }
   }
 
-  private fun createViewModel() = RoutineExecutionViewModel(ROUTINE_ID, engine, durationCalculator)
+  private val ambientSoundController = mockk<AmbientSoundController>(relaxed = true) {
+    every { selection(any()) } returns MutableStateFlow(AmbientSoundSelection())
+  }
+  private val buildInfo = mockk<BuildInfo>(relaxed = true)
+
+  private fun createViewModel() =
+    RoutineExecutionViewModel(ROUTINE_ID, engine, durationCalculator, ambientSoundController, buildInfo)
 
   private fun running(
     stepIndex: Int = 0,

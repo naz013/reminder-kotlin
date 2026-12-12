@@ -1453,4 +1453,10 @@
     <string name="pomodoro_complete_not_now">ليس الآن</string>
     <string name="insights_focus_by_reminder">وقت التركيز حسب التذكير</string>
     <string name="insights_focus_by_group">وقت التركيز حسب المجموعة</string>
+    <string name="ambient_sound">صوت محيطي</string>
+    <string name="ambient_sound_white_noise">ضوضاء بيضاء</string>
+    <string name="ambient_sound_pink_noise">ضوضاء وردية</string>
+    <string name="ambient_sound_brown_noise">ضوضاء بنية</string>
+    <string name="ambient_sound_mute">كتم الصوت المحيطي</string>
+    <string name="ambient_sound_unmute">إلغاء كتم الصوت المحيطي</string>
 </resources>

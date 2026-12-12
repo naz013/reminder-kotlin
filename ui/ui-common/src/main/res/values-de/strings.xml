@@ -1419,4 +1419,10 @@
     <string name="pomodoro_complete_not_now">Nicht jetzt</string>
     <string name="insights_focus_by_reminder">Fokuszeit nach Erinnerung</string>
     <string name="insights_focus_by_group">Fokuszeit nach Gruppe</string>
+    <string name="ambient_sound">Hintergrundgeräusch</string>
+    <string name="ambient_sound_white_noise">Weißes Rauschen</string>
+    <string name="ambient_sound_pink_noise">Rosa Rauschen</string>
+    <string name="ambient_sound_brown_noise">Braunes Rauschen</string>
+    <string name="ambient_sound_mute">Hintergrundgeräusch stummschalten</string>
+    <string name="ambient_sound_unmute">Stummschaltung des Hintergrundgeräuschs aufheben</string>
 </resources>

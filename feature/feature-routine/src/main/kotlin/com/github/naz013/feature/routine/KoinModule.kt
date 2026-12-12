@@ -17,7 +17,7 @@ val routineModule = module {
     RoutineRecurrenceResetTask(get(), get())
   }
 
-  single<RoutineRunEngine> { RoutineRunEngineImpl(get(), get(), get(), get(), get(), get()) }
+  single<RoutineRunEngine> { RoutineRunEngineImpl(get(), get(), get(), get(), get(), get(), get()) }
 
   viewModelOf(::RoutinesListViewModel)
 
@@ -30,6 +30,6 @@ val routineModule = module {
   }
 
   viewModel { (id: String) ->
-    RoutineExecutionViewModel(id, get(), get())
+    RoutineExecutionViewModel(id, get(), get(), get(), get())
   }
 }

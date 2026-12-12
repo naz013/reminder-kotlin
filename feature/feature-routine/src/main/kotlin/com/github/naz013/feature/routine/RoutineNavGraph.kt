@@ -242,6 +242,8 @@ private fun RoutineExecutionEntry(
     onSkipClick = viewModel::onSkipClick,
     onPreviousStepClick = viewModel::onPreviousStepClick,
     onCompleteStepClick = viewModel::onCompleteStepClick,
+    onAmbientSoundSelected = viewModel::onAmbientSoundSelected,
+    onAmbientSoundMuteToggle = viewModel::onAmbientSoundMuteToggle,
     adsContent = adsContent,
   )
 }

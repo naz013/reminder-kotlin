@@ -1438,4 +1438,10 @@
     <string name="pomodoro_complete_not_now">Не сейчас</string>
     <string name="insights_focus_by_reminder">Время фокусировки по напоминаниям</string>
     <string name="insights_focus_by_group">Время фокусировки по группам</string>
+    <string name="ambient_sound">Фоновый звук</string>
+    <string name="ambient_sound_white_noise">Белый шум</string>
+    <string name="ambient_sound_pink_noise">Розовый шум</string>
+    <string name="ambient_sound_brown_noise">Коричневый шум</string>
+    <string name="ambient_sound_mute">Выключить фоновый звук</string>
+    <string name="ambient_sound_unmute">Включить фоновый звук</string>
 </resources>

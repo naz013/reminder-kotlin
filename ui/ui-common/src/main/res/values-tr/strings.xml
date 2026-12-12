@@ -1423,4 +1423,10 @@
     <string name="pomodoro_complete_not_now">Şimdi değil</string>
     <string name="insights_focus_by_reminder">Hatırlatıcıya göre odak süresi</string>
     <string name="insights_focus_by_group">Gruba göre odak süresi</string>
+    <string name="ambient_sound">Ortam sesi</string>
+    <string name="ambient_sound_white_noise">Beyaz gürültü</string>
+    <string name="ambient_sound_pink_noise">Pembe gürültü</string>
+    <string name="ambient_sound_brown_noise">Kahverengi gürültü</string>
+    <string name="ambient_sound_mute">Ortam sesini kapat</string>
+    <string name="ambient_sound_unmute">Ortam sesini aç</string>
 </resources>

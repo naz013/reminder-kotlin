@@ -1413,4 +1413,10 @@
     <string name="pomodoro_complete_not_now">Jangan sekarang</string>
     <string name="insights_focus_by_reminder">Waktu fokus per pengingat</string>
     <string name="insights_focus_by_group">Waktu fokus per grup</string>
+    <string name="ambient_sound">Suara latar</string>
+    <string name="ambient_sound_white_noise">Derau putih</string>
+    <string name="ambient_sound_pink_noise">Derau merah muda</string>
+    <string name="ambient_sound_brown_noise">Derau cokelat</string>
+    <string name="ambient_sound_mute">Bisukan suara latar</string>
+    <string name="ambient_sound_unmute">Bunyikan suara latar</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.github.naz013.feature.pomodoro.compose
 
+import com.github.naz013.common.audio.AmbientSoundSelection
 import com.github.naz013.feature.pomodoro.engine.PomodoroMode
 
 internal data class PomodoroScreenState(
@@ -16,6 +17,7 @@ internal data class PomodoroScreenState(
   val isReminderPickerVisible: Boolean = false,
   val availableReminders: List<UiPickableReminder> = emptyList(),
   val completionPrompt: UiCompletionPrompt? = null,
+  val ambientSound: AmbientSoundSelection = AmbientSoundSelection(),
 )
 
 internal data class UiCompletionPrompt(

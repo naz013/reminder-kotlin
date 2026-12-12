@@ -1421,4 +1421,10 @@
     <string name="pomodoro_complete_not_now">Niet nu</string>
     <string name="insights_focus_by_reminder">Focustijd per herinnering</string>
     <string name="insights_focus_by_group">Focustijd per groep</string>
+    <string name="ambient_sound">Omgevingsgeluid</string>
+    <string name="ambient_sound_white_noise">Witte ruis</string>
+    <string name="ambient_sound_pink_noise">Roze ruis</string>
+    <string name="ambient_sound_brown_noise">Bruine ruis</string>
+    <string name="ambient_sound_mute">Omgevingsgeluid dempen</string>
+    <string name="ambient_sound_unmute">Dempen van omgevingsgeluid opheffen</string>
 </resources>

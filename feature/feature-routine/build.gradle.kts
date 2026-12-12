@@ -11,6 +11,7 @@ dependencies {
   implementation(project(":core:domain"))
   implementation(project(":core:logging-api"))
   implementation(project(":core:feature-common"))
+  implementation(project(":core:platform-api"))
   implementation(project(":core:platform-common"))
   implementation(project(":core:date-calculations"))
   implementation(project(":data:repository-api"))

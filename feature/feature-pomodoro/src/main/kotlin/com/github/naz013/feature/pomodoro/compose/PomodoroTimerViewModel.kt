@@ -2,6 +2,9 @@ package com.github.naz013.feature.pomodoro.compose
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.github.naz013.common.audio.AmbientSound
+import com.github.naz013.common.audio.AmbientSoundController
+import com.github.naz013.common.audio.AmbientSoundSource
 import com.github.naz013.domain.reminder.v2.ReminderV2
 import com.github.naz013.feature.common.coroutine.DispatcherProvider
 import com.github.naz013.feature.pomodoro.engine.PomodoroEngineState
@@ -25,6 +28,7 @@ internal class PomodoroTimerViewModel(
   private val reminderV2Repository: ReminderV2Repository,
   private val completeReminderUseCase: CompleteReminderUseCase,
   private val dispatcherProvider: DispatcherProvider,
+  private val ambientSoundController: AmbientSoundController,
 ) : ViewModel() {
 
   private val linkedReminderSummary = pomodoroTimerEngine.state
@@ -46,6 +50,8 @@ internal class PomodoroTimerViewModel(
     completionPrompt,
   ) { engineState, summary, pickerVisible, reminders, prompt ->
     engineState.toScreenState(summary, pickerVisible, reminders, prompt)
+  }.combine(ambientSoundController.selection(AmbientSoundSource.Pomodoro)) { screenState, ambientSound ->
+    screenState.copy(ambientSound = ambientSound)
   }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), PomodoroScreenState())
 
   init {
@@ -75,6 +81,14 @@ internal class PomodoroTimerViewModel(
 
   fun onStopClick() {
     pomodoroTimerEngine.stop(discard = false)
+  }
+
+  fun onAmbientSoundSelected(sound: AmbientSound) {
+    ambientSoundController.select(AmbientSoundSource.Pomodoro, sound)
+  }
+
+  fun onAmbientSoundMuteToggle() {
+    ambientSoundController.toggleMute(AmbientSoundSource.Pomodoro)
   }
 
   fun onLinkReminderClick() {

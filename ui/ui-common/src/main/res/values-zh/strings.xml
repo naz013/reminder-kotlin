@@ -1411,4 +1411,10 @@
     <string name="pomodoro_complete_not_now">暂不</string>
     <string name="insights_focus_by_reminder">按提醒统计的专注时间</string>
     <string name="insights_focus_by_group">按分组统计的专注时间</string>
+    <string name="ambient_sound">环境音</string>
+    <string name="ambient_sound_white_noise">白噪音</string>
+    <string name="ambient_sound_pink_noise">粉红噪音</string>
+    <string name="ambient_sound_brown_noise">棕色噪音</string>
+    <string name="ambient_sound_mute">静音环境音</string>
+    <string name="ambient_sound_unmute">取消环境音静音</string>
 </resources>

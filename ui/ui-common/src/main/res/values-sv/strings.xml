@@ -1421,4 +1421,10 @@
     <string name="pomodoro_complete_not_now">Inte nu</string>
     <string name="insights_focus_by_reminder">Fokustid per påminnelse</string>
     <string name="insights_focus_by_group">Fokustid per grupp</string>
+    <string name="ambient_sound">Bakgrundsljud</string>
+    <string name="ambient_sound_white_noise">Vitt brus</string>
+    <string name="ambient_sound_pink_noise">Rosa brus</string>
+    <string name="ambient_sound_brown_noise">Brunt brus</string>
+    <string name="ambient_sound_mute">Stäng av bakgrundsljudet</string>
+    <string name="ambient_sound_unmute">Slå på bakgrundsljudet</string>
 </resources>

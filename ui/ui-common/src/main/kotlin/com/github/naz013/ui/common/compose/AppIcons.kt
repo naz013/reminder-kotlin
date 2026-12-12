@@ -140,6 +140,8 @@ object AppIcons {
     val CheckmarkCircle: Painter @Composable get() = painterResource(DrawableCatalog.Fluent.CheckmarkCircle)
     val Play: Painter @Composable get() = painterResource(DrawableCatalog.Fluent.Play)
     val Pause: Painter @Composable get() = painterResource(DrawableCatalog.Fluent.Pause)
+    val Speaker: Painter @Composable get() = painterResource(DrawableCatalog.Fluent.Speaker)
+    val SpeakerMute: Painter @Composable get() = painterResource(DrawableCatalog.Fluent.SpeakerMute)
     val Next: Painter @Composable get() = painterResource(DrawableCatalog.Fluent.Next)
     val Previous: Painter @Composable get() = painterResource(DrawableCatalog.Fluent.Previous)
     val ArrowUp: Painter @Composable get() = painterResource(DrawableCatalog.Fluent.ArrowUp)

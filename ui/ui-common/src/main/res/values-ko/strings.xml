@@ -1411,4 +1411,10 @@
     <string name="pomodoro_complete_not_now">나중에</string>
     <string name="insights_focus_by_reminder">리마인더별 집중 시간</string>
     <string name="insights_focus_by_group">그룹별 집중 시간</string>
+    <string name="ambient_sound">환경음</string>
+    <string name="ambient_sound_white_noise">백색 소음</string>
+    <string name="ambient_sound_pink_noise">분홍 소음</string>
+    <string name="ambient_sound_brown_noise">갈색 소음</string>
+    <string name="ambient_sound_mute">환경음 음소거</string>
+    <string name="ambient_sound_unmute">환경음 음소거 해제</string>
 </resources>

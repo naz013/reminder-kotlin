@@ -1409,4 +1409,10 @@
     <string name="pomodoro_complete_not_now">ไว้ก่อน</string>
     <string name="insights_focus_by_reminder">เวลาโฟกัสตามการเตือน</string>
     <string name="insights_focus_by_group">เวลาโฟกัสตามกลุ่ม</string>
+    <string name="ambient_sound">เสียงบรรยากาศ</string>
+    <string name="ambient_sound_white_noise">ไวท์นอยส์</string>
+    <string name="ambient_sound_pink_noise">พิงก์นอยส์</string>
+    <string name="ambient_sound_brown_noise">บราวน์นอยส์</string>
+    <string name="ambient_sound_mute">ปิดเสียงบรรยากาศ</string>
+    <string name="ambient_sound_unmute">เปิดเสียงบรรยากาศ</string>
 </resources>

@@ -43,10 +43,12 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.github.naz013.common.audio.AmbientSound
 import com.github.naz013.feature.pomodoro.R
 import com.github.naz013.feature.pomodoro.engine.PomodoroMode
 import com.github.naz013.ui.common.compose.AppIcons
 import com.github.naz013.ui.common.compose.foundation.TooltipIconButton
+import com.github.naz013.ui.common.compose.foundation.component.AmbientSoundControls
 import com.github.naz013.ui.common.compose.foundation.component.AnimatedGradientBackground
 import com.github.naz013.ui.common.compose.foundation.component.GradientHeroCard
 import com.github.naz013.ui.common.compose.foundation.component.GradientScreenHeader
@@ -71,6 +73,8 @@ internal fun PomodoroScreen(
   onReminderPicked: (UiPickableReminder) -> Unit,
   onCompleteReminderClick: () -> Unit,
   onCompletionPromptDismiss: () -> Unit,
+  onAmbientSoundSelected: (AmbientSound) -> Unit,
+  onAmbientSoundMuteToggle: () -> Unit,
 ) {
   AnimatedGradientBackground(
     modifier = modifier,
@@ -108,6 +112,13 @@ internal fun PomodoroScreen(
           LinkedReminderRow(
             summary = state.linkedReminderSummary,
             onClick = onLinkReminderClick,
+            modifier = Modifier.align(Alignment.CenterHorizontally),
+          )
+
+          AmbientSoundControls(
+            selection = state.ambientSound,
+            onSoundSelected = onAmbientSoundSelected,
+            onMuteToggle = onAmbientSoundMuteToggle,
             modifier = Modifier.align(Alignment.CenterHorizontally),
           )
 

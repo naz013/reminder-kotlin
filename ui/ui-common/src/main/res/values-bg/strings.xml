@@ -1423,4 +1423,10 @@
     <string name="pomodoro_complete_not_now">Не сега</string>
     <string name="insights_focus_by_reminder">Време за фокус по напомняния</string>
     <string name="insights_focus_by_group">Време за фокус по групи</string>
+    <string name="ambient_sound">Фонов звук</string>
+    <string name="ambient_sound_white_noise">Бял шум</string>
+    <string name="ambient_sound_pink_noise">Розов шум</string>
+    <string name="ambient_sound_brown_noise">Кафяв шум</string>
+    <string name="ambient_sound_mute">Заглушаване на фоновия звук</string>
+    <string name="ambient_sound_unmute">Включване на фоновия звук</string>
 </resources>

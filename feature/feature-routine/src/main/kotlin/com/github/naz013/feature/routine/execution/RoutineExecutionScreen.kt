@@ -29,10 +29,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.github.naz013.common.audio.AmbientSound
 import com.github.naz013.ui.common.R
 import com.github.naz013.ui.common.compose.AppIcons
 import com.github.naz013.ui.common.compose.TopAppbarColor
 import com.github.naz013.ui.common.compose.foundation.MenuIconButton
+import com.github.naz013.ui.common.compose.foundation.component.AmbientSoundControls
 import com.github.naz013.ui.routine.CircularStepTimer
 
 private val COMPLETE_BUTTON_HEIGHT = 56.dp
@@ -48,6 +50,8 @@ internal fun RoutineExecutionScreen(
   onSkipClick: () -> Unit,
   onPreviousStepClick: () -> Unit,
   onCompleteStepClick: () -> Unit,
+  onAmbientSoundSelected: (AmbientSound) -> Unit,
+  onAmbientSoundMuteToggle: () -> Unit,
   adsContent: @Composable () -> Unit,
 ) {
   Scaffold(
@@ -98,6 +102,8 @@ internal fun RoutineExecutionScreen(
           onAddMinuteClick = onAddMinuteClick,
           onSkipClick = onSkipClick,
           onPreviousStepClick = onPreviousStepClick,
+          onAmbientSoundSelected = onAmbientSoundSelected,
+          onAmbientSoundMuteToggle = onAmbientSoundMuteToggle,
           adsContent = adsContent,
           modifier = Modifier.fillMaxSize().padding(padding),
         )
@@ -122,6 +128,8 @@ private fun RunningContent(
   onAddMinuteClick: () -> Unit,
   onSkipClick: () -> Unit,
   onPreviousStepClick: () -> Unit,
+  onAmbientSoundSelected: (AmbientSound) -> Unit,
+  onAmbientSoundMuteToggle: () -> Unit,
   adsContent: @Composable () -> Unit,
 ) {
   Column(
@@ -158,6 +166,14 @@ private fun RunningContent(
         if (state.isTimed) {
           Spacer(modifier = Modifier.height(24.dp))
           CircularStepTimer(progress = state.progress, timeLabel = state.timeLabel)
+        }
+        state.ambientSound?.let { ambientSound ->
+          AmbientSoundControls(
+            selection = ambientSound,
+            onSoundSelected = onAmbientSoundSelected,
+            onMuteToggle = onAmbientSoundMuteToggle,
+            modifier = Modifier.padding(top = 16.dp),
+          )
         }
       }
     }

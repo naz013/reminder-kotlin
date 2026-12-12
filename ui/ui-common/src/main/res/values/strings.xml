@@ -1439,4 +1439,10 @@
     <string name="pomodoro_complete_not_now">Not now</string>
     <string name="insights_focus_by_reminder">Focus time by reminder</string>
     <string name="insights_focus_by_group">Focus time by group</string>
+    <string name="ambient_sound">Ambient sound</string>
+    <string name="ambient_sound_white_noise">White noise</string>
+    <string name="ambient_sound_pink_noise">Pink noise</string>
+    <string name="ambient_sound_brown_noise">Brown noise</string>
+    <string name="ambient_sound_mute">Mute ambient sound</string>
+    <string name="ambient_sound_unmute">Unmute ambient sound</string>
 </resources>

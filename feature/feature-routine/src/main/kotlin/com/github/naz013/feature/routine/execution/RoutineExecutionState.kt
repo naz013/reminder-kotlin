@@ -1,5 +1,7 @@
 package com.github.naz013.feature.routine.execution
 
+import com.github.naz013.common.audio.AmbientSoundSelection
+
 internal sealed interface RoutineExecutionState {
   data object Loading : RoutineExecutionState
 
@@ -15,6 +17,8 @@ internal sealed interface RoutineExecutionState {
     val progress: Float,
     val isPaused: Boolean,
     val isFirstStep: Boolean,
+    /** Null when ambient sound is not available (PRO only). */
+    val ambientSound: AmbientSoundSelection? = null,
   ) : RoutineExecutionState
 
   data class Finished(

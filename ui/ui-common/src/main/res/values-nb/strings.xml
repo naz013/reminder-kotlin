@@ -1421,4 +1421,10 @@
     <string name="pomodoro_complete_not_now">Ikke nå</string>
     <string name="insights_focus_by_reminder">Fokustid per påminnelse</string>
     <string name="insights_focus_by_group">Fokustid per gruppe</string>
+    <string name="ambient_sound">Bakgrunnslyd</string>
+    <string name="ambient_sound_white_noise">Hvit støy</string>
+    <string name="ambient_sound_pink_noise">Rosa støy</string>
+    <string name="ambient_sound_brown_noise">Brun støy</string>
+    <string name="ambient_sound_mute">Demp bakgrunnslyd</string>
+    <string name="ambient_sound_unmute">Slå på bakgrunnslyd</string>
 </resources>

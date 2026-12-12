@@ -1431,4 +1431,10 @@
     <string name="pomodoro_complete_not_now">Pas maintenant</string>
     <string name="insights_focus_by_reminder">Temps de concentration par rappel</string>
     <string name="insights_focus_by_group">Temps de concentration par groupe</string>
+    <string name="ambient_sound">Son d\’ambiance</string>
+    <string name="ambient_sound_white_noise">Bruit blanc</string>
+    <string name="ambient_sound_pink_noise">Bruit rose</string>
+    <string name="ambient_sound_brown_noise">Bruit brun</string>
+    <string name="ambient_sound_mute">Couper le son d\’ambiance</string>
+    <string name="ambient_sound_unmute">Réactiver le son d\’ambiance</string>
 </resources>

@@ -1439,4 +1439,10 @@
     <string name="pomodoro_complete_not_now">Teď ne</string>
     <string name="insights_focus_by_reminder">Čas soustředění podle připomínek</string>
     <string name="insights_focus_by_group">Čas soustředění podle skupin</string>
+    <string name="ambient_sound">Zvuk na pozadí</string>
+    <string name="ambient_sound_white_noise">Bílý šum</string>
+    <string name="ambient_sound_pink_noise">Růžový šum</string>
+    <string name="ambient_sound_brown_noise">Hnědý šum</string>
+    <string name="ambient_sound_mute">Ztlumit zvuk na pozadí</string>
+    <string name="ambient_sound_unmute">Zapnout zvuk na pozadí</string>
 </resources>

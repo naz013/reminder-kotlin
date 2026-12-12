@@ -1,5 +1,7 @@
 package com.github.naz013.feature.pomodoro.compose
 
+import com.github.naz013.common.audio.AmbientSoundController
+import com.github.naz013.common.audio.AmbientSoundSelection
 import com.github.naz013.domain.reminder.v2.ReminderSchedule
 import com.github.naz013.domain.reminder.v2.ReminderV2
 import com.github.naz013.feature.common.coroutine.DispatcherProvider
@@ -39,6 +41,9 @@ class PomodoroTimerViewModelTest {
   private val reminderV2Repository = mockk<ReminderV2Repository>()
   private val completeReminderUseCase = mockk<CompleteReminderUseCase>()
   private val dispatcherProvider = mockk<DispatcherProvider>()
+  private val ambientSoundController = mockk<AmbientSoundController>(relaxed = true) {
+    every { selection(any()) } returns MutableStateFlow(AmbientSoundSelection())
+  }
 
   @Before
   fun setUp() {
@@ -209,6 +214,7 @@ class PomodoroTimerViewModelTest {
       reminderV2Repository = reminderV2Repository,
       completeReminderUseCase = completeReminderUseCase,
       dispatcherProvider = dispatcherProvider,
+      ambientSoundController = ambientSoundController,
     )
     backgroundScope.launch(Dispatchers.Unconfined) { viewModel.state.collect {} }
     return viewModel

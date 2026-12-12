@@ -3,6 +3,10 @@ package com.github.naz013.feature.routine.execution
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.github.naz013.common.audio.AmbientSound
+import com.github.naz013.common.audio.AmbientSoundController
+import com.github.naz013.common.audio.AmbientSoundSelection
+import com.github.naz013.common.audio.AmbientSoundSource
 import com.github.naz013.feature.common.livedata.Event
 import com.github.naz013.feature.common.livedata.emit
 import com.github.naz013.feature.common.viewmodel.mutableLiveEventOf
@@ -10,8 +14,9 @@ import com.github.naz013.feature.common.viewmodel.stateInWhileSubscribed
 import com.github.naz013.feature.routine.run.RoutineRunEngine
 import com.github.naz013.feature.routine.run.RoutineRunState
 import com.github.naz013.logic.routine.RoutineDurationCalculator
+import com.github.naz013.platform.BuildInfo
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /**
@@ -22,12 +27,15 @@ internal class RoutineExecutionViewModel(
   private val id: String,
   private val engine: RoutineRunEngine,
   private val routineDurationCalculator: RoutineDurationCalculator,
+  private val ambientSoundController: AmbientSoundController,
+  private val buildInfo: BuildInfo,
 ) : ViewModel() {
 
-  val state = engine.state
-    .filter { it !is RoutineRunState.Idle }
-    .map(::toUiState)
-    .stateInWhileSubscribed(RoutineExecutionState.Loading)
+  val state = combine(
+    engine.state.filter { it !is RoutineRunState.Idle },
+    ambientSoundController.selection(AmbientSoundSource.Routine),
+    ::toUiState,
+  ).stateInWhileSubscribed(RoutineExecutionState.Loading)
   val navigationEvent: LiveData<Event<NavigationEvent>> field = mutableLiveEventOf()
   val stepTransitionEvent: LiveData<Event<Unit>> field = mutableLiveEventOf()
 
@@ -64,7 +72,10 @@ internal class RoutineExecutionViewModel(
     navigationEvent.emit(NavigationEvent.Back)
   }
 
-  private fun toUiState(runState: RoutineRunState): RoutineExecutionState {
+  private fun toUiState(
+    runState: RoutineRunState,
+    ambientSound: AmbientSoundSelection,
+  ): RoutineExecutionState {
     return when (runState) {
       is RoutineRunState.Running -> RoutineExecutionState.Running(
         routineTitle = runState.routineTitle,
@@ -78,6 +89,7 @@ internal class RoutineExecutionViewModel(
         progress = if (runState.isTimed) runState.remainingSeconds / runState.stepTotalSeconds.toFloat() else 0f,
         isPaused = runState.isPaused,
         isFirstStep = runState.stepIndex == 0,
+        ambientSound = ambientSound.takeIf { buildInfo.isPro },
       )
 
       is RoutineRunState.Finished -> RoutineExecutionState.Finished(
@@ -109,6 +121,14 @@ internal class RoutineExecutionViewModel(
 
   fun onPreviousStepClick() {
     engine.previous()
+  }
+
+  fun onAmbientSoundSelected(sound: AmbientSound) {
+    ambientSoundController.select(AmbientSoundSource.Routine, sound)
+  }
+
+  fun onAmbientSoundMuteToggle() {
+    ambientSoundController.toggleMute(AmbientSoundSource.Routine)
   }
 
   fun onBackClick() {

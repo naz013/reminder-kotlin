@@ -1431,4 +1431,10 @@
     <string name="pomodoro_complete_not_now">Nu acum</string>
     <string name="insights_focus_by_reminder">Timp de concentrare pe memento</string>
     <string name="insights_focus_by_group">Timp de concentrare pe grup</string>
+    <string name="ambient_sound">Sunet ambiental</string>
+    <string name="ambient_sound_white_noise">Zgomot alb</string>
+    <string name="ambient_sound_pink_noise">Zgomot roz</string>
+    <string name="ambient_sound_brown_noise">Zgomot brun</string>
+    <string name="ambient_sound_mute">Dezactivează sunetul ambiental</string>
+    <string name="ambient_sound_unmute">Activează sunetul ambiental</string>
 </resources>

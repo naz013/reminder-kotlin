@@ -1,6 +1,8 @@
 package com.github.naz013.feature.routine.run
 
 import com.github.naz013.appwidgets.AppWidgetUpdater
+import com.github.naz013.common.audio.AmbientSoundController
+import com.github.naz013.common.audio.AmbientSoundSource
 import com.github.naz013.domain.routine.Routine
 import com.github.naz013.domain.routine.RoutineStep
 import com.github.naz013.feature.common.coroutine.DispatcherProvider
@@ -34,6 +36,7 @@ internal class RoutineRunEngineImpl(
   private val appPreferences: AppPreferences,
   private val foregroundNotifier: RoutineRunForegroundNotifier,
   private val appWidgetUpdater: AppWidgetUpdater,
+  private val ambientSoundController: AmbientSoundController,
   private val tonePlayer: StepTonePlayer = ToneGeneratorStepTonePlayer(),
   private val currentTimeMillis: () -> Long = System::currentTimeMillis,
 ) : RoutineRunEngine {
@@ -211,6 +214,7 @@ internal class RoutineRunEngineImpl(
       stepEndsAtMillis = stepEndsAtMillis(step),
       completedCount = completedStepIds.size,
     )
+    ambientSoundController.setRunning(AmbientSoundSource.Routine, isRunning = pausedRemainingMillis == null)
   }
 
   private fun stepEndsAtMillis(step: RoutineStep): Long? {
@@ -271,6 +275,7 @@ internal class RoutineRunEngineImpl(
       totalCount = totalCount,
     )
     tonePlayer.release()
+    ambientSoundController.endSession(AmbientSoundSource.Routine)
     stopForegroundNotifier()
     refreshWidget()
   }
@@ -304,6 +309,7 @@ internal class RoutineRunEngineImpl(
     hasAutoAdvancedForStep = false
     hasRecorded = false
     tonePlayer.release()
+    ambientSoundController.endSession(AmbientSoundSource.Routine)
   }
 
   private companion object {

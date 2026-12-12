@@ -1419,4 +1419,10 @@
     <string name="pomodoro_complete_not_now">अभी नहीं</string>
     <string name="insights_focus_by_reminder">रिमाइंडर के अनुसार फ़ोकस समय</string>
     <string name="insights_focus_by_group">समूह के अनुसार फ़ोकस समय</string>
+    <string name="ambient_sound">परिवेश ध्वनि</string>
+    <string name="ambient_sound_white_noise">व्हाइट नॉइज़</string>
+    <string name="ambient_sound_pink_noise">पिंक नॉइज़</string>
+    <string name="ambient_sound_brown_noise">ब्राउन नॉइज़</string>
+    <string name="ambient_sound_mute">परिवेश ध्वनि म्यूट करें</string>
+    <string name="ambient_sound_unmute">परिवेश ध्वनि अनम्यूट करें</string>
 </resources>

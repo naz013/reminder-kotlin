@@ -32,5 +32,7 @@ private fun TimerEntry(key: PomodoroNavKey.Timer, backStack: MutableList<NavKey>
     onReminderPicked = viewModel::onReminderPicked,
     onCompleteReminderClick = viewModel::onCompleteReminderClick,
     onCompletionPromptDismiss = viewModel::onCompletionPromptDismiss,
+    onAmbientSoundSelected = viewModel::onAmbientSoundSelected,
+    onAmbientSoundMuteToggle = viewModel::onAmbientSoundMuteToggle,
   )
 }

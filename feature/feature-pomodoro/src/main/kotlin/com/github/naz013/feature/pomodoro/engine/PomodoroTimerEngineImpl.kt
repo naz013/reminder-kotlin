@@ -1,6 +1,8 @@
 package com.github.naz013.feature.pomodoro.engine
 
 import com.github.naz013.appwidgets.AppWidgetUpdater
+import com.github.naz013.common.audio.AmbientSoundController
+import com.github.naz013.common.audio.AmbientSoundSource
 import com.github.naz013.feature.common.coroutine.DispatcherProvider
 import com.github.naz013.feature.pomodoro.PomodoroForegroundNotifier
 import com.github.naz013.feature.pomodoro.PomodoroPreferences
@@ -23,6 +25,7 @@ internal class PomodoroTimerEngineImpl(
   private val pomodoroForegroundNotifier: PomodoroForegroundNotifier,
   private val recordPomodoroSessionUseCase: RecordPomodoroSessionUseCase,
   private val appWidgetUpdater: AppWidgetUpdater,
+  private val ambientSoundController: AmbientSoundController,
 ) : PomodoroTimerEngine {
 
   private val engineScope = CoroutineScope(SupervisorJob() + dispatcherProvider.default())
@@ -61,6 +64,7 @@ internal class PomodoroTimerEngineImpl(
     if (!current.isRunning || current.isPaused) return
     pausedRemainingMillis = remainingMillis()
     publish(isPaused = true)
+    syncAmbientSound()
     refreshWidget()
   }
 
@@ -71,6 +75,7 @@ internal class PomodoroTimerEngineImpl(
     deadlineAtMillis = System.currentTimeMillis() + remaining
     pausedRemainingMillis = null
     publish(isPaused = false)
+    syncAmbientSound()
     refreshWidget()
   }
 
@@ -98,6 +103,7 @@ internal class PomodoroTimerEngineImpl(
       completedWorkSessionsToday = completedWorkSessionsToday,
     )
     pomodoroForegroundNotifier.stop()
+    ambientSoundController.endSession(AmbientSoundSource.Pomodoro)
     refreshWidget()
   }
 
@@ -116,6 +122,7 @@ internal class PomodoroTimerEngineImpl(
       completedWorkSessionsToday = completedWorkSessionsToday,
     )
     pomodoroForegroundNotifier.start()
+    syncAmbientSound()
     refreshWidget()
   }
 
@@ -145,6 +152,7 @@ internal class PomodoroTimerEngineImpl(
     } else {
       pomodoroForegroundNotifier.stop()
     }
+    syncAmbientSound()
     refreshWidget()
   }
 
@@ -166,6 +174,15 @@ internal class PomodoroTimerEngineImpl(
       refreshWidget()
     }
     workStartedAt = null
+  }
+
+  /** Ambient noise is a focus aid: it stays silent during breaks and pauses. */
+  private fun syncAmbientSound() {
+    val current = _state.value
+    ambientSoundController.setRunning(
+      source = AmbientSoundSource.Pomodoro,
+      isRunning = current.mode == PomodoroMode.Work && current.isRunning && !current.isPaused,
+    )
   }
 
   private fun refreshWidget() {

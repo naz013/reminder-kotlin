@@ -1411,4 +1411,10 @@
     <string name="pomodoro_complete_not_now">後で</string>
     <string name="insights_focus_by_reminder">リマインダー別の集中時間</string>
     <string name="insights_focus_by_group">グループ別の集中時間</string>
+    <string name="ambient_sound">環境音</string>
+    <string name="ambient_sound_white_noise">ホワイトノイズ</string>
+    <string name="ambient_sound_pink_noise">ピンクノイズ</string>
+    <string name="ambient_sound_brown_noise">ブラウンノイズ</string>
+    <string name="ambient_sound_mute">環境音をミュート</string>
+    <string name="ambient_sound_unmute">環境音のミュートを解除</string>
 </resources>
