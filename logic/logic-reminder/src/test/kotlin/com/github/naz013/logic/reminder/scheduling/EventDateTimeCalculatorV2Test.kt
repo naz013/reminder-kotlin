@@ -87,4 +87,146 @@ class EventDateTimeCalculatorV2Test {
 
     assertEquals(dateTimeManager.toMillis(now), result)
   }
+
+  private fun reminderWithAlerts(eventDateTime: LocalDateTime?, offsets: List<Long>?) =
+    ReminderV2(
+      recurrence = RecurrenceRule.Once,
+      schedule = ReminderSchedule(startDateTime = now, eventDateTime = eventDateTime),
+      notification = NotificationSettingsOverride(remindBeforeList = offsets),
+    )
+
+  private fun minutes(count: Long) = count * 60_000L
+
+  @Test
+  fun `calculateEventDateTime returns the event time when no pre-event alerts are set`() {
+    val eventTime = now.plusMinutes(20)
+
+    val result = calculator.calculateEventDateTime(reminderWithAlerts(eventTime, offsets = emptyList()))
+
+    assertEquals(dateTimeManager.toMillis(eventTime), result)
+  }
+
+  @Test
+  fun `calculateEventDateTime returns the event time when the alert list is missing`() {
+    val eventTime = now.plusMinutes(20)
+
+    val result = calculator.calculateEventDateTime(reminderWithAlerts(eventTime, offsets = null))
+
+    assertEquals(dateTimeManager.toMillis(eventTime), result)
+  }
+
+  @Test
+  fun `calculateEventDateTime returns the single pre-event alert when one offset is set`() {
+    val eventTime = now.plusMinutes(20)
+
+    val result = calculator.calculateEventDateTime(reminderWithAlerts(eventTime, offsets = listOf(minutes(10))))
+
+    assertEquals(dateTimeManager.toMillis(now.plusMinutes(10)), result)
+  }
+
+  @Test
+  fun `calculateEventDateTime returns the earliest alert when several offsets are set`() {
+    val eventTime = now.plusMinutes(60)
+
+    val result = calculator.calculateEventDateTime(
+      reminderWithAlerts(eventTime, offsets = listOf(minutes(5), minutes(30), minutes(15))),
+    )
+
+    assertEquals(dateTimeManager.toMillis(now.plusMinutes(30)), result)
+  }
+
+  @Test
+  fun `calculateEventDateTime skips past pre-event alerts and returns the first upcoming one`() {
+    val eventTime = now.plusMinutes(20)
+
+    val result = calculator.calculateEventDateTime(
+      reminderWithAlerts(eventTime, offsets = listOf(minutes(30), minutes(10), minutes(5))),
+    )
+
+    assertEquals(dateTimeManager.toMillis(now.plusMinutes(10)), result)
+  }
+
+  @Test
+  fun `calculateEventDateTime returns null when every alert of the sequence is in the past`() {
+    val eventTime = now.minusMinutes(5)
+
+    val result = calculator.calculateEventDateTime(reminderWithAlerts(eventTime, offsets = listOf(minutes(10))))
+
+    assertNull(result)
+  }
+
+  @Test
+  fun `calculateNextAlertDateTime returns the following alert after the current one has fired`() {
+    every { dateTimeManager.getCurrentDateTime() } returns now.plusMinutes(10)
+    val eventTime = now.plusMinutes(20)
+
+    val result = calculator.calculateNextAlertDateTime(
+      reminderWithAlerts(eventTime, offsets = listOf(minutes(5), minutes(15))),
+    )
+
+    assertEquals(dateTimeManager.toMillis(now.plusMinutes(15)), result)
+  }
+
+  @Test
+  fun `calculateNextAlertDateTime is strictly after now and never returns the alert that just fired`() {
+    every { dateTimeManager.getCurrentDateTime() } returns now.plusMinutes(5)
+    val eventTime = now.plusMinutes(20)
+
+    val result = calculator.calculateNextAlertDateTime(
+      reminderWithAlerts(eventTime, offsets = listOf(minutes(15), minutes(5))),
+    )
+
+    assertEquals(dateTimeManager.toMillis(now.plusMinutes(15)), result)
+  }
+
+  @Test
+  fun `calculateNextAlertDateTime returns the event time as the last alert of the sequence`() {
+    every { dateTimeManager.getCurrentDateTime() } returns now.plusMinutes(15)
+    val eventTime = now.plusMinutes(20)
+
+    val result = calculator.calculateNextAlertDateTime(
+      reminderWithAlerts(eventTime, offsets = listOf(minutes(5), minutes(15))),
+    )
+
+    assertEquals(dateTimeManager.toMillis(eventTime), result)
+  }
+
+  @Test
+  fun `calculateNextAlertDateTime returns null once the event time has passed`() {
+    every { dateTimeManager.getCurrentDateTime() } returns now.plusMinutes(25)
+    val eventTime = now.plusMinutes(20)
+
+    val result = calculator.calculateNextAlertDateTime(
+      reminderWithAlerts(eventTime, offsets = listOf(minutes(5), minutes(15))),
+    )
+
+    assertNull(result)
+  }
+
+  @Test
+  fun `calculateNextAlertDateTime returns null when the reminder has no pre-event alerts`() {
+    val result = calculator.calculateNextAlertDateTime(
+      reminderWithAlerts(now.plusMinutes(20), offsets = emptyList()),
+    )
+
+    assertNull(result)
+  }
+
+  @Test
+  fun `calculateNextAlertDateTime returns null when the reminder has only one pre-event alert`() {
+    val result = calculator.calculateNextAlertDateTime(
+      reminderWithAlerts(now.plusMinutes(20), offsets = listOf(minutes(10))),
+    )
+
+    assertNull(result)
+  }
+
+  @Test
+  fun `calculateNextAlertDateTime returns null when the reminder has no event time`() {
+    val result = calculator.calculateNextAlertDateTime(
+      reminderWithAlerts(eventDateTime = null, offsets = listOf(minutes(5), minutes(15))),
+    )
+
+    assertNull(result)
+  }
 }

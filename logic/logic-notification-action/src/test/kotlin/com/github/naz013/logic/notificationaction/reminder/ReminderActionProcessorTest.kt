@@ -26,6 +26,7 @@ import com.github.naz013.scheduler.JobSchedulerApi
 import com.github.naz013.testing.mockDispatcherProvider
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.coVerifyOrder
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
@@ -384,5 +385,119 @@ class ReminderActionProcessorTest {
       processor.process("1", repeatCount = 10)
 
       coVerify(exactly = 0) { jobScheduler.scheduleReminderRepeat(any(), any()) }
+    }
+
+  @Test
+  fun `process schedules the next pre-event alert when the notification is shown`() =
+    runTest {
+      coEvery { resolveReminderV2NotificationSettingsUseCase(reminder) } returns notificationSettings()
+      every { doNotDisturbManager.applyDoNotDisturb(any(), any()) } returns false
+
+      processor.process("1")
+
+      verify(exactly = 1) { jobScheduler.scheduleNextReminderAlert(reminder) }
+    }
+
+  @Test
+  fun `process schedules the next pre-event alert before handing the notification over`() =
+    runTest {
+      coEvery { resolveReminderV2NotificationSettingsUseCase(reminder) } returns notificationSettings()
+      every { doNotDisturbManager.applyDoNotDisturb(any(), any()) } returns false
+
+      processor.process("1")
+
+      coVerifyOrder {
+        jobScheduler.scheduleNextReminderAlert(reminder)
+        handler.handle(reminder)
+      }
+    }
+
+  @Test
+  fun `process schedules the next pre-event alert when do not disturb skips the notification`() =
+    runTest {
+      coEvery { resolveReminderV2NotificationSettingsUseCase(reminder) } returns notificationSettings()
+      every { doNotDisturbManager.applyDoNotDisturb(any(), any()) } returns true
+      every { doNotDisturbPreferences.doNotDisturbAction } returns 1
+
+      processor.process("1")
+
+      verify(exactly = 1) { jobScheduler.scheduleNextReminderAlert(reminder) }
+    }
+
+  @Test
+  fun `process delays a do not disturb reminder with continueAlerts and does not schedule the next alert yet`() =
+    runTest {
+      coEvery { resolveReminderV2NotificationSettingsUseCase(reminder) } returns notificationSettings()
+      every { doNotDisturbManager.applyDoNotDisturb(any(), any()) } returns true
+      every { doNotDisturbPreferences.doNotDisturbAction } returns 0
+      every { dateTimeManager.millisToEndDnd(any(), any(), any()) } returns 60_000L
+
+      processor.process("1")
+
+      verify(exactly = 1) { jobScheduler.scheduleReminderDelay(60_000L, "1", reminder.uniqueId, true) }
+      verify(exactly = 0) { jobScheduler.scheduleNextReminderAlert(any()) }
+    }
+
+  @Test
+  fun `process schedules the next pre-event alert when the do not disturb delay has already ended`() =
+    runTest {
+      coEvery { resolveReminderV2NotificationSettingsUseCase(reminder) } returns notificationSettings()
+      every { doNotDisturbManager.applyDoNotDisturb(any(), any()) } returns true
+      every { doNotDisturbPreferences.doNotDisturbAction } returns 0
+      every { dateTimeManager.millisToEndDnd(any(), any(), any()) } returns 0L
+
+      processor.process("1")
+
+      verify(exactly = 0) { jobScheduler.scheduleReminderDelay(any<Long>(), any(), any(), any()) }
+      verify(exactly = 1) { jobScheduler.scheduleNextReminderAlert(reminder) }
+    }
+
+  @Test
+  fun `process passes continueAlerts false through a do not disturb delay during a snooze`() =
+    runTest {
+      coEvery { resolveReminderV2NotificationSettingsUseCase(reminder) } returns notificationSettings()
+      every { doNotDisturbManager.applyDoNotDisturb(any(), any()) } returns true
+      every { doNotDisturbPreferences.doNotDisturbAction } returns 0
+      every { dateTimeManager.millisToEndDnd(any(), any(), any()) } returns 60_000L
+
+      processor.process("1", continueAlerts = false)
+
+      verify(exactly = 1) { jobScheduler.scheduleReminderDelay(60_000L, "1", reminder.uniqueId, false) }
+      verify(exactly = 0) { jobScheduler.scheduleNextReminderAlert(any()) }
+    }
+
+  @Test
+  fun `process does not schedule the next pre-event alert for a repeat firing`() =
+    runTest {
+      coEvery { resolveReminderV2NotificationSettingsUseCase(reminder) } returns notificationSettings()
+      every { doNotDisturbManager.applyDoNotDisturb(any(), any()) } returns false
+
+      processor.process("1", repeatCount = 2)
+
+      verify(exactly = 0) { jobScheduler.scheduleNextReminderAlert(any()) }
+    }
+
+  @Test
+  fun `process does not schedule the next pre-event alert for a snooze firing`() =
+    runTest {
+      coEvery { resolveReminderV2NotificationSettingsUseCase(reminder) } returns notificationSettings()
+      every { doNotDisturbManager.applyDoNotDisturb(any(), any()) } returns false
+
+      processor.process("1", continueAlerts = false)
+
+      coVerify(exactly = 1) { handler.handle(reminder) }
+      verify(exactly = 0) { jobScheduler.scheduleNextReminderAlert(any()) }
+    }
+
+  @Test
+  fun `process does not schedule the next pre-event alert for a snooze firing skipped by do not disturb`() =
+    runTest {
+      coEvery { resolveReminderV2NotificationSettingsUseCase(reminder) } returns notificationSettings()
+      every { doNotDisturbManager.applyDoNotDisturb(any(), any()) } returns true
+      every { doNotDisturbPreferences.doNotDisturbAction } returns 1
+
+      processor.process("1", continueAlerts = false)
+
+      verify(exactly = 0) { jobScheduler.scheduleNextReminderAlert(any()) }
     }
 }
