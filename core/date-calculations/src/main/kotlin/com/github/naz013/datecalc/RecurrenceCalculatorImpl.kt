@@ -43,23 +43,26 @@ internal class RecurrenceCalculatorImpl : RecurrenceCalculator {
   override fun getNextDayOfWeekDateTime(
     eventDateTime: LocalDateTime,
     weekdays: List<Int>,
+    interval: Long,
   ): LocalDateTime {
     val selectedDaysOfWeek = WeekDaysProtocol.getSelectedDaysOfWeek(weekdays)
     var nextDateTime = eventDateTime.plusDays(1)
     while (!selectedDaysOfWeek.contains(nextDateTime.dayOfWeek)) {
       nextDateTime = nextDateTime.plusDays(1)
     }
-    return nextDateTime
+    val startsNewWeek = nextDateTime.dayOfWeek <= eventDateTime.dayOfWeek
+    return if (startsNewWeek) nextDateTime.plusWeeks(interval.coerceAtLeast(1L) - 1) else nextDateTime
   }
 
   override fun findNextDayOfWeekDateTime(
     eventDateTime: LocalDateTime,
     weekdays: List<Int>,
     afterOrEqualDateTime: LocalDateTime,
+    interval: Long,
   ): LocalDateTime {
-    var nextDateTime = getNextDayOfWeekDateTime(eventDateTime, weekdays)
+    var nextDateTime = getNextDayOfWeekDateTime(eventDateTime, weekdays, interval)
     while (nextDateTime.isBefore(afterOrEqualDateTime)) {
-      nextDateTime = getNextDayOfWeekDateTime(nextDateTime, weekdays)
+      nextDateTime = getNextDayOfWeekDateTime(nextDateTime, weekdays, interval)
     }
     return nextDateTime
   }

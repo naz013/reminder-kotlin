@@ -141,6 +141,7 @@ internal class RecurrenceRuleCalculator(
     if (!IntervalUtil.isWeekday(weekdays)) return null
     val weekdaysNonNull = weekdays ?: return null
 
+    val repeatInterval = (itemsMap[BiType.REPEAT_INTERVAL] as? RepeatIntervalBuilderItem)?.modifier?.getValue() ?: 1L
     val repeatLimit = readRepeatLimit(itemsMap)
 
     val now = now(zone)
@@ -154,7 +155,12 @@ internal class RecurrenceRuleCalculator(
     val utcDateTime = localToUtc(nextLocal, zone)
 
     return ComposedRecurrence(
-      rule = RecurrenceRule.Weekly(weekdays = weekdaysNonNull, repeatLimit = repeatLimit),
+      rule =
+        RecurrenceRule.Weekly(
+          weekdays = weekdaysNonNull,
+          repeatInterval = repeatInterval.coerceAtLeast(1L),
+          repeatLimit = repeatLimit,
+        ),
       schedule = ReminderSchedule(startDateTime = utcDateTime, eventDateTime = utcDateTime),
     )
   }

@@ -597,4 +597,77 @@ class RecurrenceCalculatorImplTest {
     assertTrue(result.isAfter(afterOrEqualDateTime) || result.isEqual(afterOrEqualDateTime))
     assertTrue(result.hour !in excludedHours)
   }
+
+  // ========== Weekly interval Tests ==========
+  // 2024-01-15 is a Monday; bitmask index 0 is Sunday.
+
+  @Test
+  fun `weekly interval 1 fires every week on the selected days`() {
+    val result = weeklyOccurrences(start = 15, weekdays = listOf(0, 1, 0, 1, 0, 0, 0), interval = 1, count = 4)
+
+    assertEquals(listOf(day(17), day(22), day(24), day(29)), result)
+  }
+
+  @Test
+  fun `weekly interval 2 skips every other week for a single weekday`() {
+    val result = weeklyOccurrences(start = 15, weekdays = listOf(0, 1, 0, 0, 0, 0, 0), interval = 2, count = 3)
+
+    assertEquals(listOf(day(29), day(43), day(57)), result)
+  }
+
+  @Test
+  fun `weekly interval 2 keeps all selected days of one week before skipping`() {
+    val result = weeklyOccurrences(start = 15, weekdays = listOf(0, 1, 0, 1, 0, 1, 0), interval = 2, count = 5)
+
+    assertEquals(listOf(day(17), day(19), day(29), day(31), day(33)), result)
+  }
+
+  @Test
+  fun `weekly interval 3 skips two weeks`() {
+    val result = weeklyOccurrences(start = 19, weekdays = listOf(0, 0, 0, 0, 0, 1, 0), interval = 3, count = 2)
+
+    assertEquals(listOf(day(40), day(61)), result)
+  }
+
+  @Test
+  fun `weekly interval counts Sunday as the end of a Monday-based week`() {
+    val result = weeklyOccurrences(start = 15, weekdays = listOf(1, 1, 0, 0, 0, 0, 0), interval = 2, count = 3)
+
+    assertEquals(listOf(day(21), day(29), day(35)), result)
+  }
+
+  @Test
+  fun `weekly interval below 1 is treated as every week`() {
+    val result = weeklyOccurrences(start = 15, weekdays = listOf(0, 1, 0, 0, 0, 0, 0), interval = 0, count = 2)
+
+    assertEquals(listOf(day(22), day(29)), result)
+  }
+
+  @Test
+  fun `findNextDayOfWeekDateTime keeps the week phase when catching up`() {
+    val result =
+      calculator.findNextDayOfWeekDateTime(
+        eventDateTime = day(15),
+        weekdays = listOf(0, 1, 0, 0, 0, 0, 0),
+        afterOrEqualDateTime = day(30),
+        interval = 2,
+      )
+
+    assertEquals(day(43), result)
+  }
+
+  private fun weeklyOccurrences(
+    start: Int,
+    weekdays: List<Int>,
+    interval: Long,
+    count: Int,
+  ): List<LocalDateTime> =
+    generateSequence(day(start)) { calculator.getNextDayOfWeekDateTime(it, weekdays, interval) }
+      .drop(1)
+      .take(count)
+      .toList()
+
+  /** Day of January 2024, running on into February and March. */
+  private fun day(dayOfJanuary: Int): LocalDateTime =
+    LocalDateTime.of(2024, 1, 1, 10, 0).plusDays(dayOfJanuary - 1L)
 }

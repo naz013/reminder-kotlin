@@ -256,6 +256,16 @@ class WeekdayRepeatStrategyV2Test {
 
     assertEquals(false, strategy.canSkip(reminder))
   }
+
+  @Test
+  fun `calculateNextOccurrence passes the weekly interval to the calculator`() {
+    val weekdays = listOf(0, 1, 0, 0, 0, 0, 0)
+    val expected = NOW.plusWeeks(2)
+    every { recurrenceCalculator.findNextDayOfWeekDateTime(NOW, weekdays, NOW, 2L) } returns expected
+    val rule = RecurrenceRule.Weekly(weekdays = weekdays, repeatInterval = 2)
+
+    assertEquals(expected, strategy.calculateNextOccurrence(reminderV2(rule), NOW))
+  }
 }
 
 class YearlyRepeatStrategyV2Test {

@@ -45,14 +45,18 @@ interface RecurrenceCalculator {
 
   /**
    * Calculates the next occurrence of a weekly event based on the specified weekdays.
+   * Weeks start on Monday (the RFC 5545 default): once no selected day is left in the week of
+   * [eventDateTime], the next occurrence is in the week [interval] weeks later.
    *
    * @param eventDateTime The original event date and time
    * @param weekdays The list of selected weekdays (1 = Sunday, 7 = Saturday)
+   * @param interval The number of weeks between weeks that have occurrences
    * @return The calculated next occurrence date and time
    */
   fun getNextDayOfWeekDateTime(
     eventDateTime: LocalDateTime,
     weekdays: List<Int>,
+    interval: Long = 1,
   ): LocalDateTime
 
   /**
@@ -62,12 +66,14 @@ interface RecurrenceCalculator {
    * @param eventDateTime The original event date and time
    * @param weekdays The list of selected weekdays (1 = Sunday, 7 = Saturday)
    * @param afterOrEqualDateTime The date/time that the next occurrence must be after or equal to
+   * @param interval The number of weeks between weeks that have occurrences
    * @return The calculated next occurrence date and time
    */
   fun findNextDayOfWeekDateTime(
     eventDateTime: LocalDateTime,
     weekdays: List<Int>,
     afterOrEqualDateTime: LocalDateTime,
+    interval: Long = 1,
   ): LocalDateTime
 
   /**

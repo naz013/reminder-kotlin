@@ -240,4 +240,21 @@ class WeekdayRepeatOccurrenceCalculatorV2Test {
 
       assertEquals(listOf(LocalDateTime.of(2025, 1, 20, 10, 0), LocalDateTime.of(2025, 2, 3, 10, 0)), result)
     }
+
+  @Test
+  fun `a scheduled rule is projected with its interval in weeks`() =
+    runTest {
+      val weekdays = listOf(0, 1, 0, 0, 0, 0, 0)
+      val rule = RecurrenceRule.Weekly(weekdays = weekdays, repeatInterval = 2)
+      val reminder = ReminderV2(recurrence = rule, schedule = ReminderSchedule(startDateTime = LocalDateTime.now()))
+      val from = LocalDateTime.of(2025, 1, 6, 10, 0)
+      val first = LocalDateTime.of(2025, 1, 20, 10, 0)
+      val second = LocalDateTime.of(2025, 2, 3, 10, 0)
+      every { recurrenceCalculator.getNextDayOfWeekDateTime(from, weekdays, 2L) } returns first
+      every { recurrenceCalculator.getNextDayOfWeekDateTime(first, weekdays, 2L) } returns second
+
+      val result = calculator.calculateOccurrences(reminder, from, 2)
+
+      assertEquals(listOf(first, second), result)
+    }
 }

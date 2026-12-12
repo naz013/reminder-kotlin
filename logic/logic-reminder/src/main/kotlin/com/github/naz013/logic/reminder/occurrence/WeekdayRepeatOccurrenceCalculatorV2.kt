@@ -22,7 +22,8 @@ class WeekdayRepeatOccurrenceCalculatorV2(
       return emptyList()
     }
 
-    val weekdays = (reminder.recurrence as? RecurrenceRule.Weekly)?.weekdays ?: emptyList()
+    val weekly = reminder.recurrence as? RecurrenceRule.Weekly
+    val weekdays = weekly?.weekdays ?: emptyList()
     if (weekdays.isEmpty()) {
       Logger.w(TAG, "calculateOccurrences: weekdays list is empty")
       return emptyList()
@@ -54,6 +55,7 @@ class WeekdayRepeatOccurrenceCalculatorV2(
           recurrenceCalculator.getNextDayOfWeekDateTime(
             eventDateTime = startDateTime,
             weekdays = weekdays,
+            interval = weekly?.repeatInterval ?: 1L,
           )
         }
 

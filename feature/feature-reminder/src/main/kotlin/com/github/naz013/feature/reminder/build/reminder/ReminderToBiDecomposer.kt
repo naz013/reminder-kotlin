@@ -11,6 +11,7 @@ import com.github.naz013.feature.reminder.build.reminder.decompose.NoteDecompose
 import com.github.naz013.feature.reminder.build.reminder.decompose.TimeZoneDecomposer
 import com.github.naz013.feature.reminder.build.reminder.decompose.TypeDecomposer
 import com.github.naz013.domain.reminder.BiType
+import com.github.naz013.domain.reminder.v2.RecurrenceRule
 import com.github.naz013.domain.reminder.v2.ReminderV2
 
 internal class ReminderToBiDecomposer(
@@ -42,7 +43,13 @@ internal class ReminderToBiDecomposer(
     return if (builderScheme.isNullOrEmpty()) {
       items.filter { biFilter(it) }.sortedWith(BiComparator())
     } else {
-      builderScheme
+      // A weekly interval can be set without its item being part of the saved layout (quick add),
+      // and dropping it here would reset the interval on the next save.
+      val unsavedInterval =
+        BiType.REPEAT_INTERVAL.takeIf {
+          reminder.recurrence is RecurrenceRule.Weekly && it in itemsMap && it !in builderScheme
+        }
+      (builderScheme + listOfNotNull(unsavedInterval))
         .map {
           if (itemsMap.containsKey(it)) {
             itemsMap[it] ?: biFactory.create(it)

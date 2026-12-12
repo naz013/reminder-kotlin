@@ -211,9 +211,6 @@ internal class BuildReminderViewModel(
   private var isFromFile: Boolean = false
   private var timeZonePrefilled: Boolean = false
 
-  /** The builder has no weekly interval item, so a seeded rule's interval is tied to the weekdays
-   * item it was decomposed into: removing or replacing that item drops the interval. */
-  private var seededWeeklyInterval: Pair<BuilderItem<*>, Long>? = null
   private val timeZonePrefill = TimeZonePrefill(reminderPreferences)
 
   private var requestedNewId = false
@@ -439,7 +436,6 @@ internal class BuildReminderViewModel(
           val finalV2 = withOfflineOnly.copy(
             recurrence =
               withOfflineOnly.recurrence
-                .withSeededWeeklyInterval(builderItems)
                 .withRepeatFromCompletion(_state.value.repeatFromCompletion),
             isCritical = _state.value.isCriticalChecked,
             liveUpdateEnabled = if (withOfflineOnly.recurrence is RecurrenceRule.Countdown) {
@@ -720,7 +716,6 @@ internal class BuildReminderViewModel(
     }
     _state.update { it.copy(repeatFromCompletion = seed.recurrence.repeatsFromCompletion()) }
     val builderItems = reminderToBiDecomposer(seed)
-    rememberWeeklyInterval(seed.recurrence, builderItems)
     if (builderItems.isNotEmpty()) {
       builderItemsLogic.setAll(builderItems)
       updateSelector()
@@ -745,7 +740,6 @@ internal class BuildReminderViewModel(
         )
       _state.update { it.copy(repeatFromCompletion = seedReminder.recurrence.repeatsFromCompletion()) }
       val builderItems = reminderToBiDecomposer(seedReminder)
-      rememberWeeklyInterval(seedReminder.recurrence, builderItems)
       if (builderItems.isNotEmpty()) {
         builderItemsLogic.setAll(builderItems)
       }
@@ -795,7 +789,6 @@ internal class BuildReminderViewModel(
       )
     _state.update { it.copy(repeatFromCompletion = quickAdd.repeatFromCompletion) }
     val builderItems = reminderToBiDecomposer(seedReminder)
-    rememberWeeklyInterval(seedReminder.recurrence, builderItems)
     if (builderItems.isNotEmpty()) {
       builderItemsLogic.setAll(builderItems)
     }
@@ -994,7 +987,6 @@ internal class BuildReminderViewModel(
     }
 
     val builderItems = reminderToBiDecomposer(reminderV2)
-    rememberWeeklyInterval(reminderV2.recurrence, builderItems)
     val startAfter = loadStartAfter(reminderV2)
 
     Logger.d(TAG, "Edit reminder with builder items: $builderItems")
@@ -1019,21 +1011,6 @@ internal class BuildReminderViewModel(
       builderItemsLogic.setAll(builderItems)
       updateSelector()
     }
-  }
-
-  private fun rememberWeeklyInterval(
-    rule: RecurrenceRule,
-    items: List<BuilderItem<*>>,
-  ) {
-    val weekly = rule as? RecurrenceRule.Weekly ?: return
-    val weekdaysItem = items.firstOrNull { it.biType == BiType.DAYS_OF_WEEK } ?: return
-    seededWeeklyInterval = weekdaysItem to weekly.repeatInterval
-  }
-
-  private fun RecurrenceRule.withSeededWeeklyInterval(items: List<BuilderItem<*>>): RecurrenceRule {
-    val (weekdaysItem, interval) = seededWeeklyInterval ?: return this
-    if (this !is RecurrenceRule.Weekly || items.none { it === weekdaysItem }) return this
-    return copy(repeatInterval = interval)
   }
 
   private suspend fun loadStartAfter(reminder: ReminderV2): UiStartAfterCandidate? {

@@ -437,11 +437,11 @@ internal data class RepeatIntervalBuilderItem(
       requiresAny(
         BiType.DAY_OF_MONTH,
         BiType.DAY_OF_YEAR,
+        BiType.DAYS_OF_WEEK,
       )
       blockedBy(
         BiType.COUNTDOWN_TIMER,
         BiType.DATE,
-        BiType.DAYS_OF_WEEK,
         BiType.LEAVING_COORDINATES,
         BiType.ARRIVING_COORDINATES,
         BiType.LOCATION_DELAY_DATE,

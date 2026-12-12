@@ -1475,57 +1475,6 @@ class BuildReminderViewModelTest : BaseTest() {
   }
 
   @Test
-  fun `saving an edited weekly reminder keeps its repeat interval`() =
-    runTest {
-      val weekdaysItem = weekdaysItem()
-      val viewModel = editWeeklyReminder(repeatInterval = 2, decomposedInto = weekdaysItem)
-      every { builderItemsLogic.getUsed() } returns listOf(weekdaysItem)
-
-      viewModel.saveReminder(newId = false)
-
-      coVerify(exactly = 1) {
-        activateReminderUseCase(
-          match { (it.recurrence as RecurrenceRule.Weekly).repeatInterval == 2L },
-          startAnyway = true,
-        )
-      }
-    }
-
-  @Test
-  fun `replacing the weekdays item drops the edited reminder's repeat interval`() =
-    runTest {
-      val viewModel = editWeeklyReminder(repeatInterval = 2, decomposedInto = weekdaysItem())
-      every { builderItemsLogic.getUsed() } returns listOf(weekdaysItem())
-
-      viewModel.saveReminder(newId = false)
-
-      coVerify(exactly = 1) {
-        activateReminderUseCase(
-          match { (it.recurrence as RecurrenceRule.Weekly).repeatInterval == 1L },
-          startAnyway = true,
-        )
-      }
-    }
-
-  private fun weekdaysItem() =
-    DaysOfWeekBuilderItem(title = "w", description = null, weekdayArrayFormatter = mockk(relaxed = true))
-
-  private fun editWeeklyReminder(
-    repeatInterval: Long,
-    decomposedInto: DaysOfWeekBuilderItem,
-  ): BuildReminderViewModel {
-    val weekdays = listOf(0, 1, 0, 0, 0, 0, 0)
-    val reminder =
-      reminderV2Fixture(uuId = "42")
-        .copy(recurrence = RecurrenceRule.Weekly(weekdays = weekdays, repeatInterval = repeatInterval))
-    coEvery { reminderV2Repository.getById("42") } returns reminder
-    coEvery { reminderToBiDecomposer(any()) } returns listOf(decomposedInto)
-    every { biToReminderAdapter(any(), any(), any()) } returns
-      BiToReminderAdapter.BuildResult.Success(reminder.copy(recurrence = RecurrenceRule.Weekly(weekdays)))
-    return createViewModel(initialId = "42")
-  }
-
-  @Test
   fun `init with an id deep link keeps repeat-from-completion on the edited reminder`() {
     val reminder = ReminderV2(
       uuId = "42",

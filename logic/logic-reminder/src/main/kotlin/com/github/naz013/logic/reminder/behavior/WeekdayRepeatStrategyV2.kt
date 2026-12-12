@@ -28,6 +28,7 @@ class WeekdayRepeatStrategyV2(
       eventDateTime = eventDateTime,
       weekdays = weekly.weekdays,
       afterOrEqualDateTime = dateTimeManager.reminderNow(reminder),
+      interval = weekly.repeatInterval,
     )
   }
 
