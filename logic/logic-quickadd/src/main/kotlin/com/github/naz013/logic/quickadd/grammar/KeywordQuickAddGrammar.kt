@@ -47,6 +47,7 @@ class KeywordQuickAddGrammar(
 
   private val weekdayAlternation = alternation(weekdaysByName.keys)
   private val monthAlternation = alternation(monthsByName.keys)
+  private val everyPattern = "(?:${alternation(vocabulary.everyWords)})!?"
 
   override fun extractRecurrence(input: String): QuickAddMatch<RecurrenceSignal>? {
     val text = input.lowercase(locale)
@@ -61,6 +62,14 @@ class KeywordQuickAddGrammar(
       ?: weeklyAdverbSignal(text)
       ?: monthlyAdverbSignal(text)
       ?: yearlyAdverbSignal(text)
+  }
+
+  override fun extractCompletionMarker(input: String): QuickAddMatch<Unit>? {
+    val text = input.lowercase(locale)
+    val bang = vocabulary.everyWords.takeIf { it.isNotEmpty() }?.let {
+      Regex("(?<![\\p{L}\\p{N}])(?:${alternation(it)})!").find(text)
+    }
+    return bang?.let { QuickAddMatch(Unit, it.range) } ?: matchAdverb(text, vocabulary.completionWords)
   }
 
   override fun extractTime(input: String): QuickAddMatch<LocalTime>? {
@@ -122,7 +131,7 @@ class KeywordQuickAddGrammar(
 
   private fun matchEveryWeekday(text: String): QuickAddMatch<RecurrenceSignal>? {
     if (vocabulary.everyWords.isEmpty() || weekdaysByName.isEmpty()) return null
-    val pattern = withBoundaries("(?:${alternation(vocabulary.everyWords)})\\s+(?<weekday>$weekdayAlternation)")
+    val pattern = withBoundaries("$everyPattern\\s+(?<weekday>$weekdayAlternation)")
     return Regex(pattern).find(text)?.let { match ->
       weekdaysByName[match.groups["weekday"]?.value]?.let { weekday ->
         QuickAddMatch(RecurrenceSignal.Weekly(listOf(weekday)), match.range)
@@ -133,7 +142,7 @@ class KeywordQuickAddGrammar(
   private fun matchEveryWorkday(text: String): QuickAddMatch<RecurrenceSignal>? {
     if (vocabulary.everyWords.isEmpty() || vocabulary.workdayWords.isEmpty()) return null
     val pattern = withBoundaries(
-      "(?:${alternation(vocabulary.everyWords)})\\s+(?:${alternation(vocabulary.workdayWords)})"
+      "$everyPattern\\s+(?:${alternation(vocabulary.workdayWords)})"
     )
     return Regex(pattern).find(text)?.let { QuickAddMatch(RecurrenceSignal.Weekly(listOf(1, 2, 3, 4, 5)), it.range) }
   }
@@ -142,7 +151,7 @@ class KeywordQuickAddGrammar(
     if (unitWords.isEmpty() || vocabulary.everyWords.isEmpty()) return null
     val pattern =
       withBoundaries(
-        "(?:${alternation(vocabulary.everyWords)})\\s+(?:(?<interval>\\d{1,2})\\s+)?(?:${alternation(unitWords)})",
+        "$everyPattern\\s+(?:(?<interval>\\d{1,2})\\s+)?(?:${alternation(unitWords)})",
       )
     return Regex(pattern).find(text)?.let { match ->
       QuickAddMatch(match.groups["interval"]?.value?.toLongOrNull() ?: 1L, match.range)
@@ -152,7 +161,7 @@ class KeywordQuickAddGrammar(
   private fun matchEveryOrdinalDay(text: String): QuickAddMatch<RecurrenceSignal>? {
     if (vocabulary.everyWords.isEmpty()) return null
     val suffix = if (vocabulary.ordinalSuffixRegex.isEmpty()) "" else "(?:${vocabulary.ordinalSuffixRegex})?"
-    val pattern = withBoundaries("(?:${alternation(vocabulary.everyWords)})\\s+(?<day>\\d{1,2})$suffix")
+    val pattern = withBoundaries("$everyPattern\\s+(?<day>\\d{1,2})$suffix")
     return Regex(pattern).find(text)?.let { match ->
       match.groups["day"]?.value?.toIntOrNull()?.takeIf { it in 1..31 }?.let { day ->
         QuickAddMatch(RecurrenceSignal.Monthly(dayOfMonth = day), match.range)

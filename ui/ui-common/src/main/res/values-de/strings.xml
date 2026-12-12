@@ -1425,4 +1425,8 @@
     <string name="ambient_sound_brown_noise">Braunes Rauschen</string>
     <string name="ambient_sound_mute">Hintergrundgeräusch stummschalten</string>
     <string name="ambient_sound_unmute">Stummschaltung des Hintergrundgeräuschs aufheben</string>
+    <string name="repeat_from_title">Wiederholen ab</string>
+    <string name="repeat_from_scheduled_date">Geplantem Datum</string>
+    <string name="repeat_from_completion_date">Erledigungsdatum</string>
+    <string name="repeat_from_completion_badge">Wiederholt sich ab Erledigungsdatum</string>
 </resources>

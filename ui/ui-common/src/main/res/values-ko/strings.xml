@@ -1417,4 +1417,8 @@
     <string name="ambient_sound_brown_noise">갈색 소음</string>
     <string name="ambient_sound_mute">환경음 음소거</string>
     <string name="ambient_sound_unmute">환경음 음소거 해제</string>
+    <string name="repeat_from_title">반복 기준</string>
+    <string name="repeat_from_scheduled_date">예정일</string>
+    <string name="repeat_from_completion_date">완료일</string>
+    <string name="repeat_from_completion_badge">완료일부터 반복</string>
 </resources>

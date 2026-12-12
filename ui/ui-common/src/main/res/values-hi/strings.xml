@@ -1425,4 +1425,8 @@
     <string name="ambient_sound_brown_noise">ब्राउन नॉइज़</string>
     <string name="ambient_sound_mute">परिवेश ध्वनि म्यूट करें</string>
     <string name="ambient_sound_unmute">परिवेश ध्वनि अनम्यूट करें</string>
+    <string name="repeat_from_title">यहाँ से दोहराएँ</string>
+    <string name="repeat_from_scheduled_date">निर्धारित तारीख</string>
+    <string name="repeat_from_completion_date">पूरा होने की तारीख</string>
+    <string name="repeat_from_completion_badge">पूरा होने की तारीख से दोहराता है</string>
 </resources>

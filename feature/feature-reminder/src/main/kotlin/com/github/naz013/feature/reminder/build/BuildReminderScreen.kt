@@ -59,6 +59,7 @@ import com.github.naz013.feature.reminder.compose.AppearanceRow
 import com.github.naz013.feature.reminder.compose.CriticalRow
 import com.github.naz013.feature.reminder.compose.LiveUpdateRow
 import com.github.naz013.feature.reminder.compose.OfflineOnlyRow
+import com.github.naz013.feature.reminder.compose.RepeatFromRow
 import com.github.naz013.feature.reminder.compose.StartAfterRow
 import com.github.naz013.feature.reminder.note.UiNoteList
 import com.github.naz013.ui.common.R
@@ -106,6 +107,8 @@ internal fun BuildReminderScreen(
   isCriticalChecked: Boolean,
   canShowLiveUpdate: Boolean,
   liveUpdateChecked: Boolean,
+  canRepeatFromCompletion: Boolean,
+  repeatFromCompletion: Boolean,
   iconIndex: Int?,
   hasColor: Boolean,
   colorPickerIndex: Int,
@@ -124,6 +127,7 @@ internal fun BuildReminderScreen(
   onOfflineOnlyChange: (Boolean) -> Unit,
   onCriticalChange: (Boolean) -> Unit,
   onLiveUpdateChange: (Boolean) -> Unit,
+  onRepeatFromCompletionChange: (Boolean) -> Unit,
   onIconSelected: (Int?) -> Unit,
   onColorSelected: (Int) -> Unit,
   onColorCleared: () -> Unit,
@@ -274,6 +278,15 @@ internal fun BuildReminderScreen(
             onClick = onStartAfterClick,
             onClearClick = onStartAfterClear,
           )
+        }
+
+        if (canRepeatFromCompletion) {
+          item(key = "repeat_from") {
+            RepeatFromRow(
+              fromCompletion = repeatFromCompletion,
+              onFromCompletionChange = onRepeatFromCompletionChange,
+            )
+          }
         }
 
         item(key = "critical") {
@@ -624,6 +637,8 @@ private fun PreviewBuildReminderScreenEmpty() {
       isCriticalChecked = false,
       canShowLiveUpdate = false,
       liveUpdateChecked = false,
+      canRepeatFromCompletion = true,
+      repeatFromCompletion = false,
       iconIndex = null,
       hasColor = false,
       colorPickerIndex = -1,
@@ -642,6 +657,7 @@ private fun PreviewBuildReminderScreenEmpty() {
       onOfflineOnlyChange = {},
       onCriticalChange = {},
       onLiveUpdateChange = {},
+      onRepeatFromCompletionChange = {},
       onIconSelected = {},
       onColorSelected = {},
       onColorCleared = {},

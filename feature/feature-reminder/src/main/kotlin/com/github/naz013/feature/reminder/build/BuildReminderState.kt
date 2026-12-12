@@ -23,6 +23,9 @@ internal data class BuildReminderState(
   /** Shown only for countdown reminders on API 36+. */
   val canShowLiveUpdate: Boolean = false,
   val liveUpdateChecked: Boolean = false,
+  /** Shown only for date based recurring reminders. */
+  val canRepeatFromCompletion: Boolean = false,
+  val repeatFromCompletion: Boolean = false,
   val iconIndex: Int? = null,
   val colorIndex: Int? = null,
   val startAfterReminderId: String? = null,

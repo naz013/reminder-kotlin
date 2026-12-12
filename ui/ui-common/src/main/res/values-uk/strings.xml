@@ -1445,4 +1445,8 @@
     <string name="ambient_sound_brown_noise">Коричневий шум</string>
     <string name="ambient_sound_mute">Вимкнути фоновий звук</string>
     <string name="ambient_sound_unmute">Увімкнути фоновий звук</string>
+    <string name="repeat_from_title">Повторювати від</string>
+    <string name="repeat_from_scheduled_date">Запланованої дати</string>
+    <string name="repeat_from_completion_date">Дати виконання</string>
+    <string name="repeat_from_completion_badge">Повторюється від дати виконання</string>
 </resources>

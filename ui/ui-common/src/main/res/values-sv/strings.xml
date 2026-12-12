@@ -1427,4 +1427,8 @@
     <string name="ambient_sound_brown_noise">Brunt brus</string>
     <string name="ambient_sound_mute">Stäng av bakgrundsljudet</string>
     <string name="ambient_sound_unmute">Slå på bakgrundsljudet</string>
+    <string name="repeat_from_title">Upprepa från</string>
+    <string name="repeat_from_scheduled_date">Schemalagt datum</string>
+    <string name="repeat_from_completion_date">Slutförandedatum</string>
+    <string name="repeat_from_completion_badge">Upprepas från slutförandedatumet</string>
 </resources>

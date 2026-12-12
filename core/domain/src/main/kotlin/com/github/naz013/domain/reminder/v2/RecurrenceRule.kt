@@ -30,7 +30,10 @@ sealed class RecurrenceRule {
     @SerializedName("repeatLimit")
     val repeatLimit: Int = -1,
     @SerializedName("until")
-    val until: LocalDateTime? = null
+    val until: LocalDateTime? = null,
+    /** Next occurrence counts from the completion moment instead of the scheduled date. */
+    @SerializedName("repeatFromCompletion")
+    val repeatFromCompletion: Boolean = false
   ) : RecurrenceRule()
 
   data class Weekly(
@@ -41,7 +44,10 @@ sealed class RecurrenceRule {
     @SerializedName("repeatLimit")
     val repeatLimit: Int = -1,
     @SerializedName("until")
-    val until: LocalDateTime? = null
+    val until: LocalDateTime? = null,
+    /** Next occurrence counts from the completion moment instead of the scheduled date. */
+    @SerializedName("repeatFromCompletion")
+    val repeatFromCompletion: Boolean = false
   ) : RecurrenceRule()
 
   data class Monthly(
@@ -52,7 +58,10 @@ sealed class RecurrenceRule {
     @SerializedName("repeatLimit")
     val repeatLimit: Int = -1,
     @SerializedName("until")
-    val until: LocalDateTime? = null
+    val until: LocalDateTime? = null,
+    /** Next occurrence counts from the completion moment instead of the scheduled date. */
+    @SerializedName("repeatFromCompletion")
+    val repeatFromCompletion: Boolean = false
   ) : RecurrenceRule()
 
   /** e.g. "every 2nd Tuesday of the month". [weekday] follows the app's 0=Sunday..6=Saturday convention. */
@@ -79,7 +88,10 @@ sealed class RecurrenceRule {
     @SerializedName("repeatLimit")
     val repeatLimit: Int = -1,
     @SerializedName("until")
-    val until: LocalDateTime? = null
+    val until: LocalDateTime? = null,
+    /** Next occurrence counts from the completion moment instead of the scheduled date. */
+    @SerializedName("repeatFromCompletion")
+    val repeatFromCompletion: Boolean = false
   ) : RecurrenceRule()
 
   data object LocationEnter : RecurrenceRule()
@@ -124,4 +136,37 @@ fun RecurrenceRule.untilOrNull(): LocalDateTime? = when (this) {
   RecurrenceRule.LocationExit,
   is RecurrenceRule.ICalendar,
   -> null
+}
+
+fun RecurrenceRule.supportsRepeatFromCompletion(): Boolean = when (this) {
+  is RecurrenceRule.Daily,
+  is RecurrenceRule.Weekly,
+  is RecurrenceRule.Monthly,
+  is RecurrenceRule.Yearly,
+  -> true
+
+  RecurrenceRule.Once,
+  is RecurrenceRule.Countdown,
+  is RecurrenceRule.RelativeMonthly,
+  RecurrenceRule.LocationEnter,
+  RecurrenceRule.LocationExit,
+  is RecurrenceRule.ICalendar,
+  -> false
+}
+
+fun RecurrenceRule.repeatsFromCompletion(): Boolean = when (this) {
+  is RecurrenceRule.Daily -> repeatFromCompletion
+  is RecurrenceRule.Weekly -> repeatFromCompletion
+  is RecurrenceRule.Monthly -> repeatFromCompletion
+  is RecurrenceRule.Yearly -> repeatFromCompletion
+  else -> false
+}
+
+/** Returns the rule unchanged for variants that don't support completion-based repeats. */
+fun RecurrenceRule.withRepeatFromCompletion(enabled: Boolean): RecurrenceRule = when (this) {
+  is RecurrenceRule.Daily -> copy(repeatFromCompletion = enabled)
+  is RecurrenceRule.Weekly -> copy(repeatFromCompletion = enabled)
+  is RecurrenceRule.Monthly -> copy(repeatFromCompletion = enabled)
+  is RecurrenceRule.Yearly -> copy(repeatFromCompletion = enabled)
+  else -> this
 }

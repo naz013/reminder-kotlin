@@ -21,6 +21,7 @@ import com.github.naz013.common.TextProvider
 import com.github.naz013.datecalc.DateTimeManager
 import com.github.naz013.domain.TaggedItemType
 import com.github.naz013.domain.reminder.v2.RecurrenceRule
+import com.github.naz013.domain.reminder.v2.repeatsFromCompletion
 import com.github.naz013.domain.reminder.v2.ReminderAction
 import com.github.naz013.domain.reminder.v2.ReminderPriority
 import com.github.naz013.domain.reminder.v2.ReminderSchedule
@@ -400,6 +401,8 @@ internal class PreviewReminderViewModel(
             dueDateTime = due.formattedDateTime?.let { listOfNotNull(it, due.zoneLabel).joinToString(separator = " · ") },
             before = due.before.takeIf { waitingForText == null },
             repeat = due.repeat,
+            repeatFromText = textProvider.getText(R.string.repeat_from_completion_badge)
+              .takeIf { _ -> reminder.recurrence.repeatsFromCompletion() },
             repeatLimitText = repeatLimitInfo?.text,
             isRepeatLimitReached = repeatLimitInfo?.isLimitReached ?: false,
             repeatUntilText = repeatUntilText,

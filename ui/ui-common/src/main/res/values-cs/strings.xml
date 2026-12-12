@@ -1445,4 +1445,8 @@
     <string name="ambient_sound_brown_noise">Hnědý šum</string>
     <string name="ambient_sound_mute">Ztlumit zvuk na pozadí</string>
     <string name="ambient_sound_unmute">Zapnout zvuk na pozadí</string>
+    <string name="repeat_from_title">Opakovat od</string>
+    <string name="repeat_from_scheduled_date">Plánovaného data</string>
+    <string name="repeat_from_completion_date">Data dokončení</string>
+    <string name="repeat_from_completion_badge">Opakuje se od data dokončení</string>
 </resources>

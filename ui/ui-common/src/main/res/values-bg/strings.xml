@@ -1429,4 +1429,8 @@
     <string name="ambient_sound_brown_noise">Кафяв шум</string>
     <string name="ambient_sound_mute">Заглушаване на фоновия звук</string>
     <string name="ambient_sound_unmute">Включване на фоновия звук</string>
+    <string name="repeat_from_title">Повтаряне от</string>
+    <string name="repeat_from_scheduled_date">Планираната дата</string>
+    <string name="repeat_from_completion_date">Датата на изпълнение</string>
+    <string name="repeat_from_completion_badge">Повтаря се от датата на изпълнение</string>
 </resources>

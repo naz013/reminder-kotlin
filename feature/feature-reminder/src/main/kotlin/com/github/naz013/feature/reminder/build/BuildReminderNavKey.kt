@@ -37,6 +37,7 @@ sealed interface BuildReminderNavKey : NavKey {
       val weekdays: List<Int> = emptyList(),
       val dayOfMonth: Int = 0,
       val monthOfYear: Int = 0,
+      val repeatFromCompletion: Boolean = false,
     ) {
       enum class RecurrenceType {
         ONCE,

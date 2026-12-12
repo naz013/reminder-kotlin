@@ -1444,4 +1444,8 @@
     <string name="ambient_sound_brown_noise">Коричневый шум</string>
     <string name="ambient_sound_mute">Выключить фоновый звук</string>
     <string name="ambient_sound_unmute">Включить фоновый звук</string>
+    <string name="repeat_from_title">Повторять от</string>
+    <string name="repeat_from_scheduled_date">Запланированной даты</string>
+    <string name="repeat_from_completion_date">Даты выполнения</string>
+    <string name="repeat_from_completion_badge">Повторяется от даты выполнения</string>
 </resources>

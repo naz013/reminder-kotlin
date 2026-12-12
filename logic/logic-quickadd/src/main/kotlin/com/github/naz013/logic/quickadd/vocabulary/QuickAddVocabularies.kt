@@ -31,6 +31,7 @@ object QuickAddVocabularies {
     dateOrder = DateOrder.MONTH_DAY,
     dayMonthConnectors = emptyList(),
     connectorWords = listOf("on", "at", "for", "to"),
+    completionWords = listOf("after completion", "after completing", "from completion", "after done"),
   )
 
   /** "mañana" means both "tomorrow" and "morning" in Spanish; treated as "tomorrow" here since

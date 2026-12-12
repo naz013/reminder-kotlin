@@ -6,6 +6,8 @@ import androidx.lifecycle.viewModelScope
 import com.github.naz013.common.TextProvider
 import com.github.naz013.datecalc.DateTimeManager
 import com.github.naz013.domain.reminder.v2.RecurrenceRule
+import com.github.naz013.domain.reminder.v2.repeatsFromCompletion
+import com.github.naz013.domain.reminder.v2.withRepeatFromCompletion
 import com.github.naz013.domain.reminder.v2.ReminderSchedule
 import com.github.naz013.domain.reminder.v2.ReminderV2
 import com.github.naz013.feature.common.coroutine.DispatcherProvider
@@ -81,13 +83,13 @@ class QuickAddViewModel(
     val anchor = effectiveStartDateTime() ?: LocalDateTime.now()
     manualRecurrence = when (option) {
       QuickAddRepeatOption.NONE -> RecurrenceRule.Once
-      QuickAddRepeatOption.DAILY -> RecurrenceRule.Daily()
+      QuickAddRepeatOption.DAILY -> RecurrenceRule.Daily(repeatInterval = DAY_MILLIS)
       QuickAddRepeatOption.WEEKLY ->
         RecurrenceRule.Weekly(weekdays = weekdayBitmask(listOf(anchor.dayOfWeek.toAppWeekday())))
       QuickAddRepeatOption.MONTHLY -> RecurrenceRule.Monthly(dayOfMonth = anchor.dayOfMonth)
       QuickAddRepeatOption.YEARLY ->
         RecurrenceRule.Yearly(dayOfMonth = anchor.dayOfMonth, monthOfYear = anchor.monthValue)
-    }
+    }.withRepeatFromCompletion(recurrenceOf(lastResult)?.repeatsFromCompletion() == true)
     refreshState(_state.value.input)
   }
 
@@ -161,11 +163,17 @@ class QuickAddViewModel(
       recurrence = recurrence,
       dateText = dateTimeManager.getDate(startDateTime.toLocalDate()),
       timeText = dateTimeManager.getTime(startDateTime.toLocalTime()),
-      repeatText = repeatTextFor(recurrence),
+      repeatText = repeatLabel(recurrence),
     )
   }
 
   private fun effectiveStartDateTime(): LocalDateTime? = manualStartDateTime ?: scheduleOf(lastResult)
+
+  private fun repeatLabel(recurrence: RecurrenceRule): String {
+    val label = repeatTextFor(recurrence)
+    if (!recurrence.repeatsFromCompletion()) return label
+    return "$label · ${textProvider.getString(R.string.repeat_from_completion_badge)}"
+  }
 
   private fun repeatTextFor(recurrence: RecurrenceRule): String =
     when (recurrence) {
@@ -234,6 +242,7 @@ class QuickAddViewModel(
           startDateTimeMillis = millis,
           recurrenceType = BuildReminderNavKey.Main.QuickAddDeepLink.RecurrenceType.DAILY,
           interval = recurrence.repeatInterval,
+          repeatFromCompletion = recurrence.repeatFromCompletion,
         )
       is RecurrenceRule.Weekly ->
         BuildReminderNavKey.Main.QuickAddDeepLink(
@@ -241,6 +250,7 @@ class QuickAddViewModel(
           recurrenceType = BuildReminderNavKey.Main.QuickAddDeepLink.RecurrenceType.WEEKLY,
           interval = recurrence.repeatInterval,
           weekdays = recurrence.weekdays,
+          repeatFromCompletion = recurrence.repeatFromCompletion,
         )
       is RecurrenceRule.Monthly ->
         BuildReminderNavKey.Main.QuickAddDeepLink(
@@ -248,6 +258,7 @@ class QuickAddViewModel(
           recurrenceType = BuildReminderNavKey.Main.QuickAddDeepLink.RecurrenceType.MONTHLY,
           interval = recurrence.repeatInterval,
           dayOfMonth = recurrence.dayOfMonth,
+          repeatFromCompletion = recurrence.repeatFromCompletion,
         )
       is RecurrenceRule.Yearly ->
         BuildReminderNavKey.Main.QuickAddDeepLink(
@@ -256,6 +267,7 @@ class QuickAddViewModel(
           interval = recurrence.repeatInterval,
           dayOfMonth = recurrence.dayOfMonth,
           monthOfYear = recurrence.monthOfYear,
+          repeatFromCompletion = recurrence.repeatFromCompletion,
         )
       // The parser never produces these - fall back to a one-off anchored at the recognized time.
       else -> BuildReminderNavKey.Main.QuickAddDeepLink(startDateTimeMillis = millis)
@@ -301,6 +313,7 @@ class QuickAddViewModel(
 
   companion object {
     private const val TAG = "QuickAddViewModel"
+    private const val DAY_MILLIS = 24 * 60 * 60 * 1000L
   }
 }
 

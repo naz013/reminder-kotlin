@@ -488,6 +488,7 @@ private fun detailRows(state: PreviewReminderState): List<@Composable () -> Unit
     state.waitingForText?.let { text -> add { DetailRow(icon = DrawableCatalog.Fluent.Link, text = text) } }
     state.before?.let { text -> add { DetailRow(icon = DrawableCatalog.Builder.ByMonthday, text = text) } }
     add { DetailRow(icon = DrawableCatalog.Fluent.ArrowRepeatAll, text = state.repeat) }
+    state.repeatFromText?.let { text -> add { DetailRow(icon = DrawableCatalog.Fluent.ArrowRepeatAll, text = text) } }
     state.repeatLimitText?.let { text ->
       add {
         DetailRow(

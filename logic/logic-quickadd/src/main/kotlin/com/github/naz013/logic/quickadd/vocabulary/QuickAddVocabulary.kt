@@ -51,4 +51,6 @@ data class QuickAddVocabulary(
   val dayMonthConnectors: List<String>,
   /** Dangling prepositions stripped from the edges of the leftover title. */
   val connectorWords: List<String>,
+  /** Phrases meaning the repeat counts from completion, e.g. "after completion". */
+  val completionWords: List<String> = emptyList(),
 )

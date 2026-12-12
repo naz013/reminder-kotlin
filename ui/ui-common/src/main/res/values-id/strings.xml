@@ -1419,4 +1419,8 @@
     <string name="ambient_sound_brown_noise">Derau cokelat</string>
     <string name="ambient_sound_mute">Bisukan suara latar</string>
     <string name="ambient_sound_unmute">Bunyikan suara latar</string>
+    <string name="repeat_from_title">Ulangi dari</string>
+    <string name="repeat_from_scheduled_date">Tanggal terjadwal</string>
+    <string name="repeat_from_completion_date">Tanggal selesai</string>
+    <string name="repeat_from_completion_badge">Berulang dari tanggal selesai</string>
 </resources>

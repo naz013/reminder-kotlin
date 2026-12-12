@@ -1459,4 +1459,8 @@
     <string name="ambient_sound_brown_noise">ضوضاء بنية</string>
     <string name="ambient_sound_mute">كتم الصوت المحيطي</string>
     <string name="ambient_sound_unmute">إلغاء كتم الصوت المحيطي</string>
+    <string name="repeat_from_title">التكرار بدءًا من</string>
+    <string name="repeat_from_scheduled_date">التاريخ المجدول</string>
+    <string name="repeat_from_completion_date">تاريخ الإكمال</string>
+    <string name="repeat_from_completion_badge">يتكرر من تاريخ الإكمال</string>
 </resources>

@@ -1437,4 +1437,8 @@
     <string name="ambient_sound_brown_noise">Rumore marrone</string>
     <string name="ambient_sound_mute">Disattiva suono ambientale</string>
     <string name="ambient_sound_unmute">Riattiva suono ambientale</string>
+    <string name="repeat_from_title">Ripeti da</string>
+    <string name="repeat_from_scheduled_date">Data programmata</string>
+    <string name="repeat_from_completion_date">Data di completamento</string>
+    <string name="repeat_from_completion_badge">Si ripete dalla data di completamento</string>
 </resources>

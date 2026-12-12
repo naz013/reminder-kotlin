@@ -4,6 +4,7 @@ import com.github.naz013.datecalc.DateTimeManager
 import com.github.naz013.domain.reminder.v2.ReminderSchedule
 import com.github.naz013.domain.reminder.v2.ReminderV2
 import com.github.naz013.logic.reminder.behavior.BehaviorStrategyResolverV2
+import com.github.naz013.logic.reminder.scheduling.CompletionBasedScheduleCalculator
 import com.github.naz013.logic.reminder.behavior.ReminderBehaviorStrategyV2
 import com.github.naz013.scheduler.JobSchedulerApi
 import io.mockk.coEvery
@@ -42,6 +43,7 @@ class CompleteReminderUseCaseTest {
       addReminderToHistoryUseCase = addReminderToHistoryUseCase,
       jobScheduler = jobScheduler,
       activateChainedRemindersUseCase = activateChainedRemindersUseCase,
+      completionBasedScheduleCalculator = CompletionBasedScheduleCalculator(dateTimeManager),
     )
   }
 

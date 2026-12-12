@@ -1417,4 +1417,8 @@
     <string name="ambient_sound_brown_noise">ブラウンノイズ</string>
     <string name="ambient_sound_mute">環境音をミュート</string>
     <string name="ambient_sound_unmute">環境音のミュートを解除</string>
+    <string name="repeat_from_title">繰り返しの基準</string>
+    <string name="repeat_from_scheduled_date">予定日</string>
+    <string name="repeat_from_completion_date">完了日</string>
+    <string name="repeat_from_completion_badge">完了日から繰り返し</string>
 </resources>

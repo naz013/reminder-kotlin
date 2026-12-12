@@ -292,6 +292,7 @@ class ReminderTimeZoneTest {
       addReminderToHistoryUseCase = mockk(relaxed = true),
       jobScheduler = mockk(relaxed = true),
       activateChainedRemindersUseCase = mockk(relaxed = true),
+      completionBasedScheduleCalculator = CompletionBasedScheduleCalculator(manager),
     )(reminder(zoneId, RecurrenceRule.Weekly(listOf(1))))
 
     return savedSlot.captured

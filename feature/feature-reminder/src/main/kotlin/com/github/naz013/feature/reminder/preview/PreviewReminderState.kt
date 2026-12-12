@@ -19,6 +19,7 @@ internal data class PreviewReminderState(
   val dueDateTime: String? = null,
   val before: String? = null,
   val repeat: String = "",
+  val repeatFromText: String? = null,
   val repeatLimitText: String? = null,
   val isRepeatLimitReached: Boolean = false,
   val repeatUntilText: String? = null,

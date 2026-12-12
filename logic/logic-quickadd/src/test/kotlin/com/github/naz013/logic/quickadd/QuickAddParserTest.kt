@@ -29,7 +29,25 @@ class QuickAddParserTest {
 
     assertEquals("take pills", result.title)
     assertEquals(LocalDateTime.of(2025, 1, 6, 8, 30), result.startDateTime)
-    assertEquals(RecurrenceRule.Daily(repeatInterval = 1), result.recurrence)
+    assertEquals(RecurrenceRule.Daily(repeatInterval = 86_400_000L), result.recurrence)
+  }
+
+  @Test
+  fun `every with an exclamation mark repeats from completion`() {
+    val result = parser.parse("water plants every! 3 days", "en", now) as QuickAddResult.Parsed
+
+    assertEquals("water plants", result.title)
+    val expected = RecurrenceRule.Daily(repeatInterval = 3 * 86_400_000L, repeatFromCompletion = true)
+    assertEquals(expected, result.recurrence)
+  }
+
+  @Test
+  fun `after completion suffix repeats from completion and is removed from the title`() {
+    val result = parser.parse("water plants every 2 weeks after completion", "en", now) as QuickAddResult.Parsed
+
+    assertEquals("water plants", result.title)
+    val expected = RecurrenceRule.Daily(repeatInterval = 14 * 86_400_000L, repeatFromCompletion = true)
+    assertEquals(expected, result.recurrence)
   }
 
   @Test

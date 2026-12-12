@@ -1437,4 +1437,8 @@
     <string name="ambient_sound_brown_noise">Bruit brun</string>
     <string name="ambient_sound_mute">Couper le son d\’ambiance</string>
     <string name="ambient_sound_unmute">Réactiver le son d\’ambiance</string>
+    <string name="repeat_from_title">Répéter à partir de</string>
+    <string name="repeat_from_scheduled_date">Date prévue</string>
+    <string name="repeat_from_completion_date">Date d\'achèvement</string>
+    <string name="repeat_from_completion_badge">Se répète à partir de la date d\'achèvement</string>
 </resources>

@@ -11,6 +11,10 @@ interface QuickAddGrammar {
 
   fun extractRecurrence(input: String): QuickAddMatch<RecurrenceSignal>?
 
+  /** A phrase asking to count the repeat from completion, e.g. "every!" or "after completion".
+   * Only meaningful next to a recurrence; its range may overlap the recurrence's. */
+  fun extractCompletionMarker(input: String): QuickAddMatch<Unit>? = null
+
   fun extractTime(input: String): QuickAddMatch<LocalTime>?
 
   fun extractDate(input: String): QuickAddMatch<ParsedDate>?

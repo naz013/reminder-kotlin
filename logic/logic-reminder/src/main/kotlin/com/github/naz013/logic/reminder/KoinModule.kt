@@ -4,6 +4,7 @@ import com.github.naz013.logic.reminder.behavior.BehaviorStrategyResolverV2
 import com.github.naz013.logic.reminder.occurrence.CalculateReminderOccurrencesUseCase
 import com.github.naz013.logic.reminder.occurrence.ReminderOccurrenceCalculatorFactoryV2
 import com.github.naz013.logic.reminder.query.ResolveReminderV2NotificationSettingsUseCase
+import com.github.naz013.logic.reminder.scheduling.CompletionBasedScheduleCalculator
 import com.github.naz013.logic.reminder.scheduling.EventDateTimeCalculatorV2
 import com.github.naz013.logic.reminder.chain.ReminderChainValidator
 import com.github.naz013.logic.reminder.usecase.ActivateChainedRemindersUseCase
@@ -51,6 +52,7 @@ val logicReminderModule = module {
   factoryOf(::ResolveReminderV2NotificationSettingsUseCase)
 
   factoryOf(::ActivateReminderUseCase)
+  factoryOf(::CompletionBasedScheduleCalculator)
   factoryOf(::ReminderChainValidator)
   factoryOf(::ResolveChainedStartUseCase)
   factoryOf(::ActivateChainedRemindersUseCase)

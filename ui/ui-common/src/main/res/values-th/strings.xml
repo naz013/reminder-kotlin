@@ -1415,4 +1415,8 @@
     <string name="ambient_sound_brown_noise">บราวน์นอยส์</string>
     <string name="ambient_sound_mute">ปิดเสียงบรรยากาศ</string>
     <string name="ambient_sound_unmute">เปิดเสียงบรรยากาศ</string>
+    <string name="repeat_from_title">เริ่มนับการทำซ้ำจาก</string>
+    <string name="repeat_from_scheduled_date">วันที่กำหนดไว้</string>
+    <string name="repeat_from_completion_date">วันที่ทำเสร็จ</string>
+    <string name="repeat_from_completion_badge">ทำซ้ำจากวันที่ทำเสร็จ</string>
 </resources>

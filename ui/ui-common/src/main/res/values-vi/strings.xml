@@ -1419,4 +1419,8 @@
     <string name="ambient_sound_brown_noise">Tiếng ồn nâu</string>
     <string name="ambient_sound_mute">Tắt âm thanh nền</string>
     <string name="ambient_sound_unmute">Bật âm thanh nền</string>
+    <string name="repeat_from_title">Lặp lại từ</string>
+    <string name="repeat_from_scheduled_date">Ngày đã lên lịch</string>
+    <string name="repeat_from_completion_date">Ngày hoàn thành</string>
+    <string name="repeat_from_completion_badge">Lặp lại từ ngày hoàn thành</string>
 </resources>

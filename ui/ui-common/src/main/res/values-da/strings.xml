@@ -1427,4 +1427,8 @@
     <string name="ambient_sound_brown_noise">Brun støj</string>
     <string name="ambient_sound_mute">Slå baggrundslyd fra</string>
     <string name="ambient_sound_unmute">Slå baggrundslyd til</string>
+    <string name="repeat_from_title">Gentag fra</string>
+    <string name="repeat_from_scheduled_date">Planlagt dato</string>
+    <string name="repeat_from_completion_date">Fuldførelsesdato</string>
+    <string name="repeat_from_completion_badge">Gentages fra fuldførelsesdatoen</string>
 </resources>

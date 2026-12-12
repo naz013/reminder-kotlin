@@ -1445,4 +1445,8 @@
     <string name="ambient_sound_brown_noise">Brown noise</string>
     <string name="ambient_sound_mute">Mute ambient sound</string>
     <string name="ambient_sound_unmute">Unmute ambient sound</string>
+    <string name="repeat_from_title">Repeat from</string>
+    <string name="repeat_from_scheduled_date">Scheduled date</string>
+    <string name="repeat_from_completion_date">Completion date</string>
+    <string name="repeat_from_completion_badge">Repeats from completion date</string>
 </resources>

@@ -2,12 +2,16 @@ package com.github.naz013.logic.reminder.usecase
 
 import com.github.naz013.datecalc.DateTimeManager
 import com.github.naz013.domain.reminder.v2.ReminderV2
+import com.github.naz013.domain.reminder.v2.repeatsFromCompletion
 import com.github.naz013.logging.Logger
 import com.github.naz013.logic.reminder.behavior.BehaviorStrategyResolverV2
+import com.github.naz013.logic.reminder.behavior.ReminderBehaviorStrategyV2
 import com.github.naz013.logic.reminder.reminderLocalToUtc
 import com.github.naz013.logic.reminder.reminderNow
 import com.github.naz013.logic.reminder.reminderUtcToLocal
+import com.github.naz013.logic.reminder.scheduling.CompletionBasedScheduleCalculator
 import com.github.naz013.scheduler.JobSchedulerApi
+import org.threeten.bp.LocalDateTime
 
 /**
  * Completes the reminder by either scheduling the next occurrence or deactivating it.
@@ -20,6 +24,7 @@ class CompleteReminderUseCase(
   private val addReminderToHistoryUseCase: AddReminderToHistoryUseCase,
   private val jobScheduler: JobSchedulerApi,
   private val activateChainedRemindersUseCase: ActivateChainedRemindersUseCase,
+  private val completionBasedScheduleCalculator: CompletionBasedScheduleCalculator,
 ) {
   @IgnorableReturnValue
   suspend operator fun invoke(reminder: ReminderV2): ReminderV2 {
@@ -33,19 +38,16 @@ class CompleteReminderUseCase(
     Logger.v(TAG, "Completing reminder id=${reminder.uuId} with strategy=$strategy")
     addReminderToHistoryUseCase(reminder)
     val completed = if (strategy.canSkip(reminder)) {
-      val fromDateTime =
-        reminder.schedule.eventDateTime?.let { dateTimeManager.reminderUtcToLocal(reminder, it) }
-          ?: dateTimeManager.reminderNow(reminder)
-      val nextDateTime = strategy.calculateNextOccurrence(reminder, fromDateTime)
-      if (nextDateTime == null) {
+      val nextEventDateTime = nextEventDateTime(reminder, strategy)
+      if (nextEventDateTime == null) {
         Logger.i(TAG, "No next occurrence found, deactivating reminder id=${reminder.uuId}")
         deactivateReminderUseCase(reminder)
       } else {
-        Logger.i(TAG, "Scheduling next occurrence for reminder id=${reminder.uuId} at $nextDateTime")
+        Logger.i(TAG, "Scheduling next occurrence for reminder id=${reminder.uuId} at UTC $nextEventDateTime")
         val reminder =
           reminder.copy(
             schedule = reminder.schedule.copy(
-              eventDateTime = dateTimeManager.reminderLocalToUtc(reminder, nextDateTime),
+              eventDateTime = nextEventDateTime,
             ),
             eventCount = reminder.eventCount + 1,
           )
@@ -57,6 +59,21 @@ class CompleteReminderUseCase(
     }
     activateChainedRemindersUseCase(reminder.uuId)
     return completed
+  }
+
+  /** UTC time of the next occurrence, or null when the reminder has none left. */
+  private fun nextEventDateTime(
+    reminder: ReminderV2,
+    strategy: ReminderBehaviorStrategyV2,
+  ): LocalDateTime? {
+    if (reminder.recurrence.repeatsFromCompletion()) {
+      return completionBasedScheduleCalculator(reminder)
+    }
+    val fromDateTime =
+      reminder.schedule.eventDateTime?.let { dateTimeManager.reminderUtcToLocal(reminder, it) }
+        ?: dateTimeManager.reminderNow(reminder)
+    return strategy.calculateNextOccurrence(reminder, fromDateTime)
+      ?.let { dateTimeManager.reminderLocalToUtc(reminder, it) }
   }
 
   companion object {

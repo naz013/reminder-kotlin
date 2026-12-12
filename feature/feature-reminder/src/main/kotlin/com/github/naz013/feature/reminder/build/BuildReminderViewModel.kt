@@ -55,6 +55,8 @@ import com.github.naz013.domain.Tag
 import com.github.naz013.domain.TaggedItemType
 import com.github.naz013.domain.reminder.BiType
 import com.github.naz013.domain.reminder.v2.RecurrenceRule
+import com.github.naz013.domain.reminder.v2.repeatsFromCompletion
+import com.github.naz013.domain.reminder.v2.withRepeatFromCompletion
 import com.github.naz013.domain.reminder.v2.ReminderAction
 import com.github.naz013.domain.reminder.v2.ReminderSchedule
 import com.github.naz013.domain.reminder.v2.ReminderV2
@@ -321,6 +323,10 @@ internal class BuildReminderViewModel(
     }
   }
 
+  fun onRepeatFromCompletionChange(fromCompletion: Boolean) {
+    _state.update { it.copy(repeatFromCompletion = fromCompletion) }
+  }
+
   fun onIconSelected(index: Int?) {
     _state.update { it.copy(iconIndex = index) }
   }
@@ -427,6 +433,7 @@ internal class BuildReminderViewModel(
               withNewId
             }
           val finalV2 = withOfflineOnly.copy(
+            recurrence = withOfflineOnly.recurrence.withRepeatFromCompletion(_state.value.repeatFromCompletion),
             isCritical = _state.value.isCriticalChecked,
             liveUpdateEnabled = if (withOfflineOnly.recurrence is RecurrenceRule.Countdown) {
               _state.value.liveUpdateChecked
@@ -694,6 +701,7 @@ internal class BuildReminderViewModel(
           isRemoved = seed.isRemoved,
           canSetOfflineOnly = false,
           isCriticalChecked = seed.isCritical,
+          repeatFromCompletion = seed.recurrence.repeatsFromCompletion(),
           liveUpdateChecked = seed.liveUpdateEnabled,
           iconIndex = seed.iconIndex,
           colorIndex = seed.colorIndex,
@@ -703,6 +711,7 @@ internal class BuildReminderViewModel(
       }
       pauseReminder(seed)
     }
+    _state.update { it.copy(repeatFromCompletion = seed.recurrence.repeatsFromCompletion()) }
     val builderItems = reminderToBiDecomposer(seed)
     if (builderItems.isNotEmpty()) {
       builderItemsLogic.setAll(builderItems)
@@ -726,6 +735,7 @@ internal class BuildReminderViewModel(
           recurrence = parsed.recurrence ?: RecurrenceRule.Once,
           schedule = ReminderSchedule(startDateTime = utcDateTime, eventDateTime = utcDateTime),
         )
+      _state.update { it.copy(repeatFromCompletion = seedReminder.recurrence.repeatsFromCompletion()) }
       val builderItems = reminderToBiDecomposer(seedReminder)
       if (builderItems.isNotEmpty()) {
         builderItemsLogic.setAll(builderItems)
@@ -774,6 +784,7 @@ internal class BuildReminderViewModel(
         recurrence = quickAdd.toRecurrenceRule(),
         schedule = ReminderSchedule(startDateTime = utcDateTime, eventDateTime = utcDateTime),
       )
+    _state.update { it.copy(repeatFromCompletion = quickAdd.repeatFromCompletion) }
     val builderItems = reminderToBiDecomposer(seedReminder)
     if (builderItems.isNotEmpty()) {
       builderItemsLogic.setAll(builderItems)
@@ -984,6 +995,7 @@ internal class BuildReminderViewModel(
         isLoadingForEdit = false,
         canSetOfflineOnly = false,
         isCriticalChecked = reminderV2.isCritical,
+        repeatFromCompletion = reminderV2.recurrence.repeatsFromCompletion(),
         liveUpdateChecked = reminderV2.liveUpdateEnabled,
         iconIndex = reminderV2.iconIndex,
         colorIndex = reminderV2.colorIndex,
@@ -1148,6 +1160,7 @@ internal class BuildReminderViewModel(
       it.copy(
         builderItems = usedItems,
         canShowLiveUpdate = sdkIntProvider() >= LIVE_UPDATE_SDK && hasCountdown,
+        canRepeatFromCompletion = canRepeatFromCompletion(rawUsedItems),
       )
     }
 
@@ -1176,6 +1189,14 @@ internal class BuildReminderViewModel(
     withContext(dispatcherProvider.main()) {
       selectorDialogDataHolder.selectorBuilderItems = uiSelectorItems
     }
+  }
+
+  /** Mirrors which item combinations [BiToReminderAdapter] turns into a completion-capable rule. */
+  private fun canRepeatFromCompletion(items: List<BuilderItem<*>>): Boolean {
+    val types = items.map { it.biType }.toSet()
+    if (BiType.COUNTDOWN_TIMER in types) return false
+    val hasDateInterval = BiType.DATE in types && BiType.REPEAT_TIME in types
+    return hasDateInterval || CALENDAR_REPEAT_TYPES.any { it in types }
   }
 
   private fun initBuilder() {
@@ -1454,5 +1475,7 @@ internal class BuildReminderViewModel(
   companion object {
     private const val TAG = "BuildReminderViewModel"
     internal const val LIVE_UPDATE_SDK = 36
+    private val CALENDAR_REPEAT_TYPES =
+      listOf(BiType.DAYS_OF_WEEK, BiType.DAY_OF_MONTH, BiType.DAY_OF_YEAR)
   }
 }

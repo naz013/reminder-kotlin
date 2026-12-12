@@ -1445,4 +1445,8 @@
     <string name="ambient_sound_brown_noise">Brązowy szum</string>
     <string name="ambient_sound_mute">Wycisz dźwięk tła</string>
     <string name="ambient_sound_unmute">Włącz dźwięk tła</string>
+    <string name="repeat_from_title">Powtarzaj od</string>
+    <string name="repeat_from_scheduled_date">Zaplanowanej daty</string>
+    <string name="repeat_from_completion_date">Daty ukończenia</string>
+    <string name="repeat_from_completion_badge">Powtarza się od daty ukończenia</string>
 </resources>

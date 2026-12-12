@@ -1429,4 +1429,8 @@
     <string name="ambient_sound_brown_noise">Kahverengi gürültü</string>
     <string name="ambient_sound_mute">Ortam sesini kapat</string>
     <string name="ambient_sound_unmute">Ortam sesini aç</string>
+    <string name="repeat_from_title">Tekrar başlangıcı</string>
+    <string name="repeat_from_scheduled_date">Planlanan tarih</string>
+    <string name="repeat_from_completion_date">Tamamlanma tarihi</string>
+    <string name="repeat_from_completion_badge">Tamamlanma tarihinden itibaren tekrarlanır</string>
 </resources>

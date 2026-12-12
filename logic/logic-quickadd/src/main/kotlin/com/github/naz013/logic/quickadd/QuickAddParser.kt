@@ -27,7 +27,11 @@ class QuickAddParser(
     val recurrenceMatch = grammar.extractRecurrence(trimmedInput)
     val timeMatch = grammar.extractTime(trimmedInput)
     val dateMatch = grammar.extractDate(trimmedInput)
-    val matchedRanges = listOfNotNull(recurrenceMatch?.range, timeMatch?.range, dateMatch?.range)
+    val completionMatch = recurrenceMatch?.let { grammar.extractCompletionMarker(trimmedInput) }
+    // "every!" sits inside the recurrence range already - only add a separate phrase.
+    val completionRange = completionMatch?.range?.takeIf { it.first !in recurrenceMatch.range }
+    val matchedRanges =
+      listOfNotNull(recurrenceMatch?.range, completionRange, timeMatch?.range, dateMatch?.range)
 
     if (matchedRanges.isEmpty()) {
       return QuickAddResult.PartiallyParsed(
@@ -40,7 +44,7 @@ class QuickAddParser(
 
     val title = grammar.cleanTitle(stripRanges(trimmedInput, matchedRanges))
     val startDateTime = resolveStartDateTime(now, dateMatch?.value, timeMatch?.value, recurrenceMatch?.value)
-    val recurrenceRule = resolveRecurrenceRule(recurrenceMatch?.value, startDateTime)
+    val recurrenceRule = resolveRecurrenceRule(recurrenceMatch?.value, startDateTime, completionMatch != null)
 
     return if (title.isBlank()) {
       QuickAddResult.PartiallyParsed(
@@ -127,25 +131,40 @@ class QuickAddParser(
     return candidate
   }
 
-  private fun resolveRecurrenceRule(signal: RecurrenceSignal?, startDateTime: LocalDateTime): RecurrenceRule =
+  private fun resolveRecurrenceRule(
+    signal: RecurrenceSignal?,
+    startDateTime: LocalDateTime,
+    fromCompletion: Boolean,
+  ): RecurrenceRule =
     when (signal) {
       null -> {
         RecurrenceRule.Once
       }
 
       is RecurrenceSignal.Daily -> {
-        RecurrenceRule.Daily(repeatInterval = signal.interval)
+        dailyRule(signal.interval, fromCompletion)
+      }
+
+      // With no named weekday, "N weeks after completion" is a plain N*7 day interval, which the
+      // full editor can keep, unlike a weekday rule's interval.
+      is RecurrenceSignal.Weekly if fromCompletion && signal.weekdays.isEmpty() -> {
+        dailyRule(signal.interval * DAYS_IN_WEEK, fromCompletion = true)
       }
 
       is RecurrenceSignal.Weekly -> {
         val selectedDays = signal.weekdays.ifEmpty { listOf(startDateTime.dayOfWeek.toAppWeekday()) }
-        RecurrenceRule.Weekly(weekdays = weekdayBitmask(selectedDays), repeatInterval = signal.interval)
+        RecurrenceRule.Weekly(
+          weekdays = weekdayBitmask(selectedDays),
+          repeatInterval = signal.interval,
+          repeatFromCompletion = fromCompletion,
+        )
       }
 
       is RecurrenceSignal.Monthly -> {
         RecurrenceRule.Monthly(
           dayOfMonth = signal.dayOfMonth ?: startDateTime.dayOfMonth,
           repeatInterval = signal.interval,
+          repeatFromCompletion = fromCompletion,
         )
       }
 
@@ -154,9 +173,14 @@ class QuickAddParser(
           dayOfMonth = startDateTime.dayOfMonth,
           monthOfYear = startDateTime.monthValue,
           repeatInterval = signal.interval,
+          repeatFromCompletion = fromCompletion,
         )
       }
     }
+
+  /** [RecurrenceRule.Daily.repeatInterval] is in milliseconds, unlike the other rules. */
+  private fun dailyRule(days: Long, fromCompletion: Boolean): RecurrenceRule =
+    RecurrenceRule.Daily(repeatInterval = days * DAY_MILLIS, repeatFromCompletion = fromCompletion)
 
   /** [RecurrenceRule.Weekly.weekdays] is a 7-element bitmask (index 0=Sunday..6=Saturday, 1 if
    * that day repeats) - see `ByWeekdaysDecomposer`/`WeekDaysProtocol` in feature-reminder/
@@ -193,6 +217,8 @@ class QuickAddParser(
   companion object {
     private const val DEFAULT_HOUR = 9
     private const val DEFAULT_MINUTE = 0
+    private const val DAYS_IN_WEEK = 7L
+    private const val DAY_MILLIS = 24 * 60 * 60 * 1000L
     private val WHITESPACE_RUN = Regex("\\s{2,}")
   }
 }

@@ -1437,4 +1437,8 @@
     <string name="ambient_sound_brown_noise">Zgomot brun</string>
     <string name="ambient_sound_mute">Dezactivează sunetul ambiental</string>
     <string name="ambient_sound_unmute">Activează sunetul ambiental</string>
+    <string name="repeat_from_title">Repetă de la</string>
+    <string name="repeat_from_scheduled_date">Data programată</string>
+    <string name="repeat_from_completion_date">Data finalizării</string>
+    <string name="repeat_from_completion_badge">Se repetă de la data finalizării</string>
 </resources>

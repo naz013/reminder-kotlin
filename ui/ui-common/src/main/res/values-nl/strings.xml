@@ -1427,4 +1427,8 @@
     <string name="ambient_sound_brown_noise">Bruine ruis</string>
     <string name="ambient_sound_mute">Omgevingsgeluid dempen</string>
     <string name="ambient_sound_unmute">Dempen van omgevingsgeluid opheffen</string>
+    <string name="repeat_from_title">Herhalen vanaf</string>
+    <string name="repeat_from_scheduled_date">Geplande datum</string>
+    <string name="repeat_from_completion_date">Voltooiingsdatum</string>
+    <string name="repeat_from_completion_badge">Herhaalt vanaf de voltooiingsdatum</string>
 </resources>
