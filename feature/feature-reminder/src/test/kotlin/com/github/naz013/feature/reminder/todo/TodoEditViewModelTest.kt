@@ -166,7 +166,7 @@ class TodoEditViewModelTest : BaseTest() {
 
     assertEquals(false, viewModel.state.value.isEditing)
     assertNotNull(viewModel.state.value.subTasksItem)
-    coVerify(exactly = 0) { pauseReminderUseCase(any()) }
+    coVerify(exactly = 0) { pauseReminderUseCase(any(), any()) }
   }
 
   @Test
@@ -183,7 +183,7 @@ class TodoEditViewModelTest : BaseTest() {
     assertEquals(loadedSubTasks, viewModel.state.value.subTasksItem)
     assertEquals(uiGroupFixture(), viewModel.state.value.selectedGroup)
     assertEquals(true, viewModel.state.value.isEditing)
-    coVerify(exactly = 1) { pauseReminderUseCase(match { it.uuId == "42" }) }
+    coVerify(exactly = 1) { pauseReminderUseCase(match { it.uuId == "42" }, true) }
   }
 
   @Test

@@ -287,7 +287,7 @@ class BuildReminderViewModelTest : BaseTest() {
     assertEquals(true, viewModel.state.value.canRemove)
     assertEquals(false, viewModel.state.value.isLoadingForEdit)
     verify { builderItemsLogic.setAll(listOf(summaryItem())) }
-    coVerify(exactly = 1) { pauseReminderUseCase(match { it.uuId == "42" }) }
+    coVerify(exactly = 1) { pauseReminderUseCase(match { it.uuId == "42" }, true) }
   }
 
   @Test
@@ -302,7 +302,7 @@ class BuildReminderViewModelTest : BaseTest() {
       BuildReminderViewModel.ViewModelEvent.RedirectToTodoEdit("42"),
       viewModel.event.value?.peekContent(),
     )
-    coVerify(exactly = 0) { pauseReminderUseCase(any()) }
+    coVerify(exactly = 0) { pauseReminderUseCase(any(), any()) }
     verify(exactly = 0) { builderItemsLogic.setAll(any()) }
     // Deliberately left true - the screen is being replaced by the redirect, so it should never
     // fall through to rendering the empty-state illustration while that navigation completes.
@@ -339,7 +339,7 @@ class BuildReminderViewModelTest : BaseTest() {
     // seedFromTodoEdit is a different deep-link branch than plain id-editing, so it must never be
     // mistaken for isEditingById and get stuck showing the edit-loading state.
     assertEquals(false, viewModel.state.value.isLoadingForEdit)
-    coVerify(exactly = 0) { pauseReminderUseCase(any()) }
+    coVerify(exactly = 0) { pauseReminderUseCase(any(), any()) }
   }
 
   @Test
@@ -359,7 +359,7 @@ class BuildReminderViewModelTest : BaseTest() {
 
     val viewModel = createViewModel(initialId = "todo-1", seedFromTodoEdit = true, isEditingExtend = true)
 
-    coVerify(exactly = 1) { pauseReminderUseCase(match { it.uuId == "todo-1" }) }
+    coVerify(exactly = 1) { pauseReminderUseCase(match { it.uuId == "todo-1" }, true) }
     assertEquals(true, viewModel.state.value.canRemove)
     assertEquals(false, viewModel.state.value.isRemoved)
   }
@@ -371,7 +371,7 @@ class BuildReminderViewModelTest : BaseTest() {
     val viewModel = createViewModel(initialId = "missing")
 
     assertEquals(false, viewModel.state.value.canRemove)
-    coVerify(exactly = 0) { pauseReminderUseCase(any()) }
+    coVerify(exactly = 0) { pauseReminderUseCase(any(), any()) }
   }
 
   @Test

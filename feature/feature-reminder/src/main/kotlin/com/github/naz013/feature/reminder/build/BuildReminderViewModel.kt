@@ -1390,7 +1390,7 @@ internal class BuildReminderViewModel(
   private suspend fun pauseReminder(reminder: ReminderV2) {
     Logger.i(TAG, "Pause reminder, id = ${reminder.uuId}")
     isPaused = true
-    pauseReminderUseCase(reminder)
+    pauseReminderUseCase(reminder, keepAlarms = true)
   }
 
   private fun resumeReminder(reminder: ReminderV2) {

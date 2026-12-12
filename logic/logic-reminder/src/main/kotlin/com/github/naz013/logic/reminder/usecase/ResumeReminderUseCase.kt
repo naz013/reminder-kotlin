@@ -7,7 +7,8 @@ import com.github.naz013.logic.reminder.behavior.LocationBasedStrategyV2
 import com.github.naz013.scheduler.JobSchedulerApi
 
 /**
- * Resumes a reminder by scheduling necessary jobs based on its strategy.
+ * Resumes a reminder after editing was abandoned. Time-based alarms are not touched: the editing pause keeps
+ * them, and scheduling again would replace a pending snooze or delay.
  */
 class ResumeReminderUseCase(
   private val jobScheduler: JobSchedulerApi,
@@ -23,9 +24,6 @@ class ResumeReminderUseCase(
       } else if (reminder.places.isNotEmpty()) {
         Logger.i(TAG, "Scheduled GPS delay for reminder id=${reminder.uuId}")
         jobScheduler.scheduleGpsDelay(reminder)
-      } else {
-        Logger.i(TAG, "Resuming time-based reminder id=${reminder.uuId}")
-        jobScheduler.scheduleReminder(reminder)
       }
     }
   }

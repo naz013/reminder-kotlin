@@ -16,9 +16,18 @@ class PauseReminderUseCase(
   private val stopLocationTrackingUseCase: StopLocationTrackingUseCase,
   private val strategyResolver: BehaviorStrategyResolverV2,
 ) {
-  suspend operator fun invoke(reminder: ReminderV2) {
+  /**
+   * @param keepAlarms true for a temporary pause while the reminder is being edited. A pending snooze,
+   * delay or repeat cannot be recreated from the reminder, so its alarm has to stay scheduled.
+   */
+  suspend operator fun invoke(
+    reminder: ReminderV2,
+    keepAlarms: Boolean = false,
+  ) {
     notificationApi.cancel(reminder.uniqueId)
-    jobScheduler.cancelReminder(reminder.uniqueId)
+    if (!keepAlarms) {
+      jobScheduler.cancelReminder(reminder.uniqueId)
+    }
     val strategy = strategyResolver.resolve(reminder)
     if (strategy is LocationBasedStrategyV2) {
       stopLocationTrackingUseCase(reminder = reminder, isPaused = true)

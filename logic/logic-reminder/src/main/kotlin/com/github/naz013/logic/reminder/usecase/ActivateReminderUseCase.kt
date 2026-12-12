@@ -2,6 +2,7 @@ package com.github.naz013.logic.reminder.usecase
 
 import com.github.naz013.domain.reminder.v2.LocationSettings
 import com.github.naz013.domain.reminder.v2.ReminderV2
+import com.github.naz013.domain.reminder.v2.alertOffsets
 import com.github.naz013.domain.sync.SyncState
 import com.github.naz013.logging.Logger
 import com.github.naz013.logic.reminder.behavior.BehaviorStrategyResolverV2
@@ -9,8 +10,10 @@ import com.github.naz013.logic.reminder.usecase.google.SaveReminderToGoogleCalen
 import com.github.naz013.logic.reminder.usecase.google.SaveReminderToGoogleTasksUseCase
 import com.github.naz013.logic.reminder.work.CalculateReminderOccurrencesTask
 import com.github.naz013.platform.SystemInfo
+import com.github.naz013.repository.ReminderV2Repository
 import com.github.naz013.scheduler.JobSchedulerApi
 import com.github.naz013.workapi.WorkScheduler
+import org.threeten.bp.temporal.ChronoUnit
 
 /**
  * Activates a reminder based on its behavior strategy.
@@ -30,6 +33,7 @@ class ActivateReminderUseCase(
   private val systemInfo: SystemInfo,
   private val resolveChainedStartUseCase: ResolveChainedStartUseCase,
   private val pauseReminderUseCase: PauseReminderUseCase,
+  private val reminderV2Repository: ReminderV2Repository,
 ) {
 
   @IgnorableReturnValue
@@ -58,6 +62,7 @@ class ActivateReminderUseCase(
     startAnyway: Boolean,
     skipGoogleTaskExport: Boolean,
   ): ReminderV2 {
+    cancelOutdatedAlarms(reminder)
     val strategy = behaviorStrategyResolver.resolve(reminder)
 
     if (strategy.requiresBackgroundService(reminder) || !strategy.requiresTimeScheduling(reminder)) {
@@ -128,6 +133,24 @@ class ActivateReminderUseCase(
       return reminder
     }
   }
+
+  /**
+   * Scheduling does not replace a repeat alarm, and does nothing for a time in the past, so alarms of a
+   * schedule that is about to be overwritten have to be cancelled. An unchanged one keeps its snooze.
+   */
+  private suspend fun cancelOutdatedAlarms(reminder: ReminderV2) {
+    val stored = reminderV2Repository.getById(reminder.uuId) ?: return
+    if (!stored.hasSameAlarmsAs(reminder)) {
+      jobScheduler.cancelReminder(stored.uniqueId)
+    }
+  }
+
+  private fun ReminderV2.hasSameAlarmsAs(other: ReminderV2): Boolean =
+    recurrence == other.recurrence &&
+      places == other.places &&
+      notification.alertOffsets().orEmpty() == other.notification.alertOffsets().orEmpty() &&
+      schedule.eventDateTime?.truncatedTo(ChronoUnit.MINUTES) ==
+      other.schedule.eventDateTime?.truncatedTo(ChronoUnit.MINUTES)
 
   companion object {
     private const val TAG = "ActivateReminderUseCase"
