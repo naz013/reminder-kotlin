@@ -15,6 +15,9 @@ internal data class RoutinesListState(
   val selectedTagId: String? = null,
   val sortOrder: RoutineSortOrder = RoutineSortOrder.CREATION_DATE,
   val tagsByRoutineId: Map<String, List<TagChipState>> = emptyMap(),
+  val selectedCount: Int = 0,
+  /** Tags picked in the bulk "Apply tags" sheet; null while the sheet is hidden. */
+  val applyTagsSelection: Set<String>? = null,
 )
 
 internal sealed interface RoutinesListDisplayState {

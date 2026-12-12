@@ -1426,4 +1426,6 @@
     <string name="countdown_live_update_channel_name">Countdown live updates</string>
     <string name="countdown_live_update_channel_description">Live countdown progress before a timer reminder fires</string>
     <string name="apply_tags">Apply tags</string>
+    <string name="routines_deleted_count">%1$d routines deleted</string>
+    <string name="habits_deleted_count">%1$d habits deleted</string>
 </resources>

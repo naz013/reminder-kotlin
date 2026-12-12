@@ -1,8 +1,10 @@
 package com.github.naz013.feature.habit
 
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.github.naz013.common.Permissions
@@ -12,6 +14,7 @@ import com.github.naz013.feature.habit.list.HabitListScreen
 import com.github.naz013.feature.habit.list.HabitListViewModel
 import com.github.naz013.feature.habit.preview.HabitPreviewScreen
 import com.github.naz013.feature.habit.preview.HabitPreviewViewModel
+import com.github.naz013.ui.common.compose.foundation.snackbar.UndoDeleteHost
 import com.github.naz013.ui.common.livedata.ObserveEvent
 import com.github.naz013.ui.common.permission.rememberPermissionRequesterRationale
 import org.koin.compose.viewmodel.koinViewModel
@@ -29,6 +32,8 @@ fun EntryProviderScope<NavKey>.habitEntries(
 @Composable
 private fun HabitListEntry(backStack: MutableList<NavKey>) {
   val viewModel = koinViewModel<HabitListViewModel>()
+  val snackbarHostState = remember { SnackbarHostState() }
+  UndoDeleteHost(controller = viewModel.undoDelete, snackbarHostState = snackbarHostState)
 
   viewModel.navigationEvent.ObserveEvent { event ->
     when (event) {
@@ -45,6 +50,10 @@ private fun HabitListEntry(backStack: MutableList<NavKey>) {
     onAddClick = viewModel::onAddClick,
     onHabitClick = viewModel::onHabitClick,
     onCheckInClick = viewModel::onCheckInClick,
+    onHabitLongClick = viewModel::onHabitLongClick,
+    onSelectionCancel = viewModel::onSelectionCancel,
+    onDeleteSelectedClick = viewModel::onDeleteSelectedClick,
+    snackbarHostState = snackbarHostState,
   )
 }
 

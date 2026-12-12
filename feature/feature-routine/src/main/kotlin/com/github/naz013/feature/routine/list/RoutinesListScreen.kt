@@ -1,5 +1,7 @@
 package com.github.naz013.feature.routine.list
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -12,6 +14,8 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -27,12 +31,14 @@ import com.github.naz013.ui.common.R
 import com.github.naz013.ui.common.compose.AppIcons
 import com.github.naz013.ui.common.compose.TopAppbarColor
 import com.github.naz013.ui.common.compose.foundation.MenuIconButton
+import com.github.naz013.ui.common.compose.foundation.SelectionTopBar
 import com.github.naz013.ui.common.compose.foundation.component.AppDropdownMenu
 import com.github.naz013.ui.common.compose.foundation.component.EmptyState
 import com.github.naz013.ui.common.compose.foundation.component.PopupMenuItem
 import com.github.naz013.ui.common.compose.foundation.component.SearchBar
 import com.github.naz013.ui.common.icon.DrawableCatalog
 import com.github.naz013.ui.routine.RoutineCard
+import com.github.naz013.ui.tag.ApplyTagsSheet
 import com.github.naz013.ui.tag.TagChipRow
 import com.github.naz013.ui.tag.TagFilterRow
 
@@ -48,30 +54,52 @@ internal fun RoutinesListScreen(
   onAddClick: () -> Unit,
   onRoutineClick: (String) -> Unit,
   onStartClick: (String) -> Unit,
+  onRoutineLongClick: (String) -> Unit,
+  onSelectionCancel: () -> Unit,
+  onDeleteSelectedClick: () -> Unit,
+  onApplyTagsSelectedClick: () -> Unit,
+  onSelectionTagClick: (String) -> Unit,
+  onApplyTagsDismiss: () -> Unit,
+  onApplyTagsConfirm: () -> Unit,
+  onManageTagsClick: () -> Unit,
+  snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
+  val isSelectionMode = state.selectedCount > 0
+  BackHandler(enabled = isSelectionMode) { onSelectionCancel() }
+
   Scaffold(
     modifier = modifier,
+    snackbarHost = { SnackbarHost(snackbarHostState) },
     topBar = {
-      TopAppBar(
-        title = { Text(stringResource(R.string.routines)) },
-        navigationIcon = {
-          MenuIconButton(
-            icon = AppIcons.Builder.ArrowLeft,
-            contentDescription = stringResource(R.string.cd_back),
-            onClick = onBackClick,
-          )
-        },
-        actions = {
-          MenuIconButton(
-            icon = AppIcons.Fluent.Add,
-            contentDescription = stringResource(R.string.new_routine),
-            onClick = onAddClick,
-            iconColor = MaterialTheme.colorScheme.primary,
-          )
-          SortMenu(sortOrder = state.sortOrder, onSortOrderSelected = onSortOrderSelected)
-        },
-        colors = TopAppbarColor,
-      )
+      if (isSelectionMode) {
+        RoutinesSelectionTopBar(
+          selectedCount = state.selectedCount,
+          onCancelClick = onSelectionCancel,
+          onApplyTagsClick = onApplyTagsSelectedClick,
+          onDeleteClick = onDeleteSelectedClick,
+        )
+      } else {
+        TopAppBar(
+          title = { Text(stringResource(R.string.routines)) },
+          navigationIcon = {
+            MenuIconButton(
+              icon = AppIcons.Builder.ArrowLeft,
+              contentDescription = stringResource(R.string.cd_back),
+              onClick = onBackClick,
+            )
+          },
+          actions = {
+            MenuIconButton(
+              icon = AppIcons.Fluent.Add,
+              contentDescription = stringResource(R.string.new_routine),
+              onClick = onAddClick,
+              iconColor = MaterialTheme.colorScheme.primary,
+            )
+            SortMenu(sortOrder = state.sortOrder, onSortOrderSelected = onSortOrderSelected)
+          },
+          colors = TopAppbarColor,
+        )
+      }
     },
   ) { padding ->
     Column(modifier = Modifier.fillMaxSize().padding(padding)) {
@@ -114,6 +142,14 @@ internal fun RoutinesListScreen(
                 startButtonLabel = stringResource(R.string.start_routine),
                 onClick = { onRoutineClick(routine.id) },
                 onStartClick = { onStartClick(routine.id) },
+                onLongClick = { onRoutineLongClick(routine.id) },
+                border = if (routine.isSelected) {
+                  BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
+                } else {
+                  null
+                },
+                isSelectionMode = isSelectionMode,
+                onToggleSelected = { onRoutineClick(routine.id) },
                 tagsContent = if (tags.isEmpty()) null else ({ TagChipRow(tags = tags) }),
                 modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
               )
@@ -123,6 +159,52 @@ internal fun RoutinesListScreen(
       }
     }
   }
+
+  state.applyTagsSelection?.let { selectedTagIds ->
+    ApplyTagsSheet(
+      tags = state.allTags,
+      selectedTagIds = selectedTagIds,
+      onDismissRequest = onApplyTagsDismiss,
+      onTagClick = onSelectionTagClick,
+      onManageTagsClick = onManageTagsClick,
+      onApplyClick = onApplyTagsConfirm,
+    )
+  }
+}
+
+private enum class RoutinesSelectionAction { APPLY_TAGS, DELETE }
+
+@Composable
+private fun RoutinesSelectionTopBar(
+  modifier: Modifier = Modifier,
+  selectedCount: Int,
+  onCancelClick: () -> Unit,
+  onApplyTagsClick: () -> Unit,
+  onDeleteClick: () -> Unit,
+) {
+  SelectionTopBar(
+    modifier = modifier,
+    title = stringResource(R.string.selected_count, selectedCount),
+    onCancelClick = onCancelClick,
+    actions = listOf(
+      PopupMenuItem(
+        id = RoutinesSelectionAction.APPLY_TAGS.ordinal,
+        title = stringResource(R.string.apply_tags),
+        iconRes = DrawableCatalog.Builder.Tag,
+      ),
+      PopupMenuItem(
+        id = RoutinesSelectionAction.DELETE.ordinal,
+        title = stringResource(R.string.delete),
+        iconRes = DrawableCatalog.Fluent.Delete,
+      ),
+    ),
+    onActionClick = { id ->
+      when (RoutinesSelectionAction.entries[id]) {
+        RoutinesSelectionAction.APPLY_TAGS -> onApplyTagsClick()
+        RoutinesSelectionAction.DELETE -> onDeleteClick()
+      }
+    },
+  )
 }
 
 @Composable

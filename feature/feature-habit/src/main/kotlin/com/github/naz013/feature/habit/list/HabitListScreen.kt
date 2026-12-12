@@ -1,5 +1,6 @@
 package com.github.naz013.feature.habit.list
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -12,9 +13,12 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -23,9 +27,13 @@ import com.github.naz013.ui.common.R
 import com.github.naz013.ui.common.compose.AppIcons
 import com.github.naz013.ui.common.compose.TopAppbarColor
 import com.github.naz013.ui.common.compose.foundation.MenuIconButton
+import com.github.naz013.ui.common.compose.foundation.SelectionTopBar
 import com.github.naz013.ui.common.compose.foundation.component.EmptyState
+import com.github.naz013.ui.common.compose.foundation.component.PopupMenuItem
+import com.github.naz013.ui.common.icon.DrawableCatalog
 
 private val MIN_CARD_WIDTH = 320.dp
+private const val DELETE_ACTION_ID = 0
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -36,29 +44,52 @@ internal fun HabitListScreen(
   onAddClick: () -> Unit,
   onHabitClick: (String) -> Unit,
   onCheckInClick: (String) -> Unit,
+  onHabitLongClick: (String) -> Unit,
+  onSelectionCancel: () -> Unit,
+  onDeleteSelectedClick: () -> Unit,
+  snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
+  val isSelectionMode = state.selectedCount > 0
+  BackHandler(enabled = isSelectionMode) { onSelectionCancel() }
+
   Scaffold(
     modifier = modifier,
+    snackbarHost = { SnackbarHost(snackbarHostState) },
     topBar = {
-      TopAppBar(
-        title = { Text(stringResource(R.string.habits)) },
-        navigationIcon = {
-          MenuIconButton(
-            icon = AppIcons.Builder.ArrowLeft,
-            contentDescription = stringResource(R.string.cd_back),
-            onClick = onBackClick,
-          )
-        },
-        actions = {
-          MenuIconButton(
-            icon = AppIcons.Fluent.Add,
-            contentDescription = stringResource(R.string.new_habit),
-            onClick = onAddClick,
-            iconColor = MaterialTheme.colorScheme.primary,
-          )
-        },
-        colors = TopAppbarColor,
-      )
+      if (isSelectionMode) {
+        SelectionTopBar(
+          title = stringResource(R.string.selected_count, state.selectedCount),
+          onCancelClick = onSelectionCancel,
+          actions = listOf(
+            PopupMenuItem(
+              id = DELETE_ACTION_ID,
+              title = stringResource(R.string.delete),
+              iconRes = DrawableCatalog.Fluent.Delete,
+            ),
+          ),
+          onActionClick = { onDeleteSelectedClick() },
+        )
+      } else {
+        TopAppBar(
+          title = { Text(stringResource(R.string.habits)) },
+          navigationIcon = {
+            MenuIconButton(
+              icon = AppIcons.Builder.ArrowLeft,
+              contentDescription = stringResource(R.string.cd_back),
+              onClick = onBackClick,
+            )
+          },
+          actions = {
+            MenuIconButton(
+              icon = AppIcons.Fluent.Add,
+              contentDescription = stringResource(R.string.new_habit),
+              onClick = onAddClick,
+              iconColor = MaterialTheme.colorScheme.primary,
+            )
+          },
+          colors = TopAppbarColor,
+        )
+      }
     },
   ) { padding ->
     when (val listState = state.listState) {
@@ -89,6 +120,8 @@ internal fun HabitListScreen(
               habit = habit,
               onClick = { onHabitClick(habit.id) },
               onCheckInClick = { onCheckInClick(habit.id) },
+              onLongClick = { onHabitLongClick(habit.id) },
+              isSelectionMode = isSelectionMode,
             )
           }
         }

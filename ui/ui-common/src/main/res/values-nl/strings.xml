@@ -1408,4 +1408,6 @@
     <string name="countdown_live_update_channel_name">Live-updates voor aftellen</string>
     <string name="countdown_live_update_channel_description">Live aftelvoortgang voordat een timerherinnering afgaat</string>
     <string name="apply_tags">Tags toepassen</string>
+    <string name="routines_deleted_count">%1$d routines verwijderd</string>
+    <string name="habits_deleted_count">%1$d gewoonten verwijderd</string>
 </resources>

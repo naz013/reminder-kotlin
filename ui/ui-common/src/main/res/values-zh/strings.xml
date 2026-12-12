@@ -1400,4 +1400,6 @@
     <string name="countdown_live_update_channel_name">倒计时实时更新</string>
     <string name="countdown_live_update_channel_description">计时器提醒触发前的实时倒计时进度</string>
     <string name="apply_tags">添加标签</string>
+    <string name="routines_deleted_count">已删除 %1$d 个常规</string>
+    <string name="habits_deleted_count">已删除 %1$d 个习惯</string>
 </resources>

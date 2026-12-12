@@ -1422,4 +1422,6 @@
     <string name="countdown_live_update_channel_name">Живі оновлення зворотного відліку</string>
     <string name="countdown_live_update_channel_description">Перебіг зворотного відліку в реальному часі перед спрацюванням таймера</string>
     <string name="apply_tags">Додати теги</string>
+    <string name="routines_deleted_count">Видалено рутин: %1$d</string>
+    <string name="habits_deleted_count">Видалено звичок: %1$d</string>
 </resources>

@@ -1,6 +1,7 @@
 package com.github.naz013.ui.routine
 
 import androidx.compose.ui.graphics.Color
+import com.github.naz013.ui.common.selection.Selectable
 
 /**
  * Display model for [RoutineCard]. Kept deliberately free of domain/logic-module types (`Routine`,
@@ -19,7 +20,7 @@ import androidx.compose.ui.graphics.Color
  * [com.github.naz013.domain.routine.RoutineStep.scheduledTime].
  */
 data class UiRoutineListItem(
-  val id: String,
+  override val id: String,
   val title: String,
   val description: String?,
   val backgroundColor: Color,
@@ -29,4 +30,7 @@ data class UiRoutineListItem(
   val stepCountLabel: String,
   val durationLabel: String,
   val scheduleRangeLabel: String?,
-)
+  override val isSelected: Boolean = false,
+) : Selectable<UiRoutineListItem> {
+  override fun withSelected(selected: Boolean) = copy(isSelected = selected)
+}

@@ -1,5 +1,6 @@
 package com.github.naz013.feature.routine
 
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.compose.runtime.Composable
@@ -26,6 +27,7 @@ import com.github.naz013.feature.routine.preview.RoutinePreviewViewModel
 import com.github.naz013.ui.common.R
 import com.github.naz013.ui.common.compose.AppIcons
 import com.github.naz013.ui.common.compose.foundation.navigation.DetailPanePlaceholder
+import com.github.naz013.ui.common.compose.foundation.snackbar.UndoDeleteHost
 import com.github.naz013.ui.common.livedata.ObserveEvent
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -59,7 +61,7 @@ fun EntryProviderScope<NavKey>.routineEntries(
         )
       },
     ),
-  ) { RoutinesListEntry(backStack) }
+  ) { RoutinesListEntry(backStack, onManageTagsClick) }
   entry<RoutineNavKey.Edit>(
     metadata = ListDetailSceneStrategy.detailPane(sceneKey = RoutinePaneSceneKey),
   ) { key ->
@@ -80,8 +82,13 @@ fun EntryProviderScope<NavKey>.routineEntries(
 }
 
 @Composable
-private fun RoutinesListEntry(backStack: MutableList<NavKey>) {
+private fun RoutinesListEntry(
+  backStack: MutableList<NavKey>,
+  onManageTagsClick: () -> Unit,
+) {
   val viewModel = koinViewModel<RoutinesListViewModel>()
+  val snackbarHostState = remember { SnackbarHostState() }
+  UndoDeleteHost(controller = viewModel.undoDelete, snackbarHostState = snackbarHostState)
 
   viewModel.navigationEvent.ObserveEvent { event ->
     when (event) {
@@ -94,6 +101,7 @@ private fun RoutinesListEntry(backStack: MutableList<NavKey>) {
       }
 
       is RoutinesListViewModel.NavigationEvent.OpenExecute -> backStack.add(RoutineNavKey.Execute(event.id))
+      RoutinesListViewModel.NavigationEvent.OpenManageTags -> onManageTagsClick()
     }
   }
 
@@ -107,6 +115,15 @@ private fun RoutinesListEntry(backStack: MutableList<NavKey>) {
     onAddClick = viewModel::onAddClick,
     onRoutineClick = viewModel::onRoutineClick,
     onStartClick = viewModel::onStartClick,
+    onRoutineLongClick = viewModel::onRoutineLongClick,
+    onSelectionCancel = viewModel::onSelectionCancel,
+    onDeleteSelectedClick = viewModel::onDeleteSelectedClick,
+    onApplyTagsSelectedClick = viewModel::onApplyTagsSelectedClick,
+    onSelectionTagClick = viewModel::onSelectionTagClick,
+    onApplyTagsDismiss = viewModel::onApplyTagsDismiss,
+    onApplyTagsConfirm = viewModel::onApplyTagsConfirm,
+    onManageTagsClick = viewModel::onManageTagsClick,
+    snackbarHostState = snackbarHostState,
   )
 }
 

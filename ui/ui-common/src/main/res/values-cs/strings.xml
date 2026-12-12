@@ -1422,4 +1422,6 @@
     <string name="countdown_live_update_channel_name">Živé aktualizace odpočtu</string>
     <string name="countdown_live_update_channel_description">Živý průběh odpočtu před spuštěním připomínky časovače</string>
     <string name="apply_tags">Přidat štítky</string>
+    <string name="routines_deleted_count">Smazané rutiny: %1$d</string>
+    <string name="habits_deleted_count">Smazané návyky: %1$d</string>
 </resources>

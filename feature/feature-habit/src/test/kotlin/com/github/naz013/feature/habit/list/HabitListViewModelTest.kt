@@ -34,6 +34,7 @@ class HabitListViewModelTest : BaseTest() {
     observeHabitsWithProgressUseCase = observeUseCase,
     checkInHabitUseCase = checkInUseCase,
     textProvider = textProvider,
+    deleteHabitUseCase = mockk(relaxed = true),
   )
 
   private fun progress(

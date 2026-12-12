@@ -1406,4 +1406,6 @@
     <string name="countdown_live_update_channel_name">काउंटडाउन लाइव अपडेट</string>
     <string name="countdown_live_update_channel_description">टाइमर रिमाइंडर बजने से पहले लाइव काउंटडाउन प्रगति</string>
     <string name="apply_tags">टैग लागू करें</string>
+    <string name="routines_deleted_count">%1$d रूटीन हटाए गए</string>
+    <string name="habits_deleted_count">%1$d आदतें हटाई गईं</string>
 </resources>

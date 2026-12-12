@@ -1416,4 +1416,6 @@
     <string name="countdown_live_update_channel_name">Actualizaciones en vivo de cuenta regresiva</string>
     <string name="countdown_live_update_channel_description">Progreso de cuenta regresiva en vivo antes de que suene un recordatorio con temporizador</string>
     <string name="apply_tags">Añadir etiquetas</string>
+    <string name="routines_deleted_count">%1$d rutinas eliminadas</string>
+    <string name="habits_deleted_count">%1$d hábitos eliminados</string>
 </resources>

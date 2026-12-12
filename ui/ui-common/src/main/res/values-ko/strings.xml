@@ -1400,4 +1400,6 @@
     <string name="countdown_live_update_channel_name">카운트다운 실시간 업데이트</string>
     <string name="countdown_live_update_channel_description">타이머 알림이 울리기 전 실시간 카운트다운 진행 상황</string>
     <string name="apply_tags">태그 적용</string>
+    <string name="routines_deleted_count">루틴 %1$d개가 삭제됨</string>
+    <string name="habits_deleted_count">습관 %1$d개가 삭제됨</string>
 </resources>

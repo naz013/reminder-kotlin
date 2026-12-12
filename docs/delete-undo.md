@@ -26,7 +26,7 @@ on commit.
 Migrated screens: Agenda, Birthdays, Reminders archive, Notes (delete and archive/unarchive, single and
 bulk; list and archive each own a controller and a `SnackbarHostState`), Places list (undo only, no
 confirm), Tags list and Groups list (confirm only when in use, cascade runs on commit), Workflow rules (gallery,
-group and reminder scopes; undo only, no confirm). Preview/edit screens are covered in the section
+group and reminder scopes; undo only, no confirm), Routines and Habits lists (bulk delete). Preview/edit screens are covered in the section
 below.
 
 Bulk selection flows: see [multiselect.md](multiselect.md).

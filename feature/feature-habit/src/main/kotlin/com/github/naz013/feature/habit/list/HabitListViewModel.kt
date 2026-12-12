@@ -10,26 +10,38 @@ import com.github.naz013.domain.habit.HabitFrequency
 import com.github.naz013.feature.common.coroutine.DispatcherProvider
 import com.github.naz013.feature.common.livedata.Event
 import com.github.naz013.feature.common.livedata.emit
+import com.github.naz013.feature.common.viewmodel.UndoDeleteController
 import com.github.naz013.feature.common.viewmodel.mutableLiveEventOf
 import com.github.naz013.logging.Logger
 import com.github.naz013.logic.habit.HabitWithProgress
 import com.github.naz013.logic.habit.usecase.CheckInHabitUseCase
+import com.github.naz013.logic.habit.usecase.DeleteHabitUseCase
 import com.github.naz013.logic.habit.usecase.ObserveHabitsWithProgressUseCase
 import com.github.naz013.ui.common.R
+import com.github.naz013.ui.common.selection.clearSelection
+import com.github.naz013.ui.common.selection.select
+import com.github.naz013.ui.common.selection.selectedCount
+import com.github.naz013.ui.common.selection.selectedIds
+import com.github.naz013.ui.common.selection.toggleSelection
 import com.github.naz013.ui.routine.RoutineColors
 import com.github.naz013.ui.routine.RoutineIconSet
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.util.UUID
 
 internal class HabitListViewModel(
   private val dispatcherProvider: DispatcherProvider,
   private val observeHabitsWithProgressUseCase: ObserveHabitsWithProgressUseCase,
   private val checkInHabitUseCase: CheckInHabitUseCase,
   private val textProvider: TextProvider,
+  private val deleteHabitUseCase: DeleteHabitUseCase,
 ) : ViewModel() {
+
+  val undoDelete = UndoDeleteController(viewModelScope, dispatcherProvider.io())
 
   val state: StateFlow<HabitListState> field = MutableStateFlow(HabitListState())
   val navigationEvent: LiveData<Event<NavigationEvent>> field = mutableLiveEventOf()
@@ -38,20 +50,39 @@ internal class HabitListViewModel(
 
   init {
     viewModelScope.launch(dispatcherProvider.default()) {
-      observeHabitsWithProgressUseCase()
+      val observedHabits = observeHabitsWithProgressUseCase()
         .catch { Logger.e(TAG, "Failed to observe habits", it) }
-        .collect { habits ->
-          progressById = habits.associateBy { it.habit.id }
-          state.update { it.copy(listState = toDisplayState(habits)) }
-        }
+      combine(observedHabits, undoDelete.pendingIds) { habits, pendingIds ->
+        habits.filterNot { it.habit.id in pendingIds }
+      }.collect { habits ->
+        progressById = habits.associateBy { it.habit.id }
+        showHabits(habits.map { toUiItem(it) })
+      }
     }
   }
 
-  private fun toDisplayState(habits: List<HabitWithProgress>): HabitListDisplayState {
+  override fun onCleared() {
+    super.onCleared()
+    undoDelete.commitAllDetached(dispatcherProvider.io())
+  }
+
+  /** Keeps the selection across reloads, dropping items that are no longer visible. */
+  private fun showHabits(habits: List<UiHabitListItem>) {
+    state.update { current ->
+      val selectedIds = current.habits().selectedIds()
+      val items = habits.map { if (it.id in selectedIds) it.withSelected(true) else it }
+      current.copy(listState = toDisplayState(items), selectedCount = items.selectedCount())
+    }
+  }
+
+  private fun HabitListState.habits(): List<UiHabitListItem> =
+    (listState as? HabitListDisplayState.Ready)?.habits.orEmpty()
+
+  private fun toDisplayState(habits: List<UiHabitListItem>): HabitListDisplayState {
     return if (habits.isEmpty()) {
       HabitListDisplayState.Empty
     } else {
-      HabitListDisplayState.Ready(habits.map { toUiItem(it) })
+      HabitListDisplayState.Ready(habits)
     }
   }
 
@@ -90,7 +121,41 @@ internal class HabitListViewModel(
   }
 
   fun onHabitClick(id: String) {
-    navigationEvent.emit(NavigationEvent.OpenPreview(id))
+    if (state.value.selectedCount > 0) {
+      updateSelection { it.toggleSelection(id) }
+    } else {
+      navigationEvent.emit(NavigationEvent.OpenPreview(id))
+    }
+  }
+
+  fun onHabitLongClick(id: String) {
+    updateSelection { it.select(id) }
+  }
+
+  fun onSelectionCancel() {
+    updateSelection { it.clearSelection() }
+  }
+
+  fun onDeleteSelectedClick() {
+    val ids = state.value.habits().selectedIds()
+    if (ids.isEmpty()) return
+    onSelectionCancel()
+    Logger.i(TAG, "Delete selected habits: count=${ids.size}")
+    undoDelete.markPending(
+      batchKey = UUID.randomUUID().toString(),
+      ids = ids,
+      message = textProvider.getText(R.string.habits_deleted_count, ids.size),
+    ) {
+      ids.forEach { deleteHabitUseCase(it) }
+    }
+  }
+
+  private fun updateSelection(transform: (List<UiHabitListItem>) -> List<UiHabitListItem>) {
+    state.update { current ->
+      val listState = current.listState as? HabitListDisplayState.Ready ?: return@update current
+      val items = transform(listState.habits)
+      current.copy(listState = HabitListDisplayState.Ready(items), selectedCount = items.selectedCount())
+    }
   }
 
   fun onCheckInClick(id: String) {

@@ -1,7 +1,10 @@
 package com.github.naz013.feature.habit.list
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,28 +24,36 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.github.naz013.ui.common.R
 import com.github.naz013.ui.common.compose.AppIcons
+import com.github.naz013.ui.common.compose.foundation.SelectionOverlay
 
 private val ICON_SIZE = 20.dp
 private val CHECK_BUTTON_SIZE = 48.dp
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun HabitCard(
   modifier: Modifier = Modifier,
   habit: UiHabitListItem,
   onClick: () -> Unit,
   onCheckInClick: () -> Unit,
+  onLongClick: () -> Unit,
+  isSelectionMode: Boolean,
 ) {
   Card(
     modifier = modifier
       .fillMaxWidth()
       .clip(MaterialTheme.shapes.medium)
-      .clickable(onClick = onClick)
+      .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+      .then(if (isSelectionMode) Modifier.semantics { selected = habit.isSelected } else Modifier)
       .testTag("habit_card_${habit.id}"),
     colors = CardDefaults.cardColors(containerColor = habit.backgroundColor),
+    border = if (habit.isSelected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
   ) {
     Row(
       modifier = Modifier.fillMaxWidth().padding(12.dp),
@@ -95,18 +106,26 @@ internal fun HabitCard(
         color = habit.contentColor,
         style = MaterialTheme.typography.titleMedium,
       )
-      IconButton(
-        onClick = onCheckInClick,
-        modifier = Modifier.size(CHECK_BUTTON_SIZE).testTag("habit_check_in_${habit.id}"),
-        colors = IconButtonDefaults.iconButtonColors(
-          containerColor = habit.checkButtonContainerColor,
-          contentColor = habit.checkButtonContentColor,
-        ),
-      ) {
-        Icon(
-          painter = AppIcons.Fluent.CheckmarkCircle,
-          contentDescription = stringResource(R.string.habit_check_in),
-        )
+      Box(modifier = Modifier.size(CHECK_BUTTON_SIZE), contentAlignment = Alignment.Center) {
+        SelectionOverlay(
+          isSelectionMode = isSelectionMode,
+          isSelected = habit.isSelected,
+          onToggleSelected = onClick,
+        ) {
+          IconButton(
+            onClick = onCheckInClick,
+            modifier = Modifier.size(CHECK_BUTTON_SIZE).testTag("habit_check_in_${habit.id}"),
+            colors = IconButtonDefaults.iconButtonColors(
+              containerColor = habit.checkButtonContainerColor,
+              contentColor = habit.checkButtonContentColor,
+            ),
+          ) {
+            Icon(
+              painter = AppIcons.Fluent.CheckmarkCircle,
+              contentDescription = stringResource(R.string.habit_check_in),
+            )
+          }
+        }
       }
     }
   }

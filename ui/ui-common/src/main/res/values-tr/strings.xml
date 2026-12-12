@@ -1410,4 +1410,6 @@
     <string name="countdown_live_update_channel_name">Geri sayım canlı güncellemeleri</string>
     <string name="countdown_live_update_channel_description">Zamanlayıcı hatırlatıcısı çalmadan önce canlı geri sayım ilerlemesi</string>
     <string name="apply_tags">Etiket uygula</string>
+    <string name="routines_deleted_count">%1$d rutin silindi</string>
+    <string name="habits_deleted_count">%1$d alışkanlık silindi</string>
 </resources>

@@ -26,11 +26,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.github.naz013.ui.common.compose.AppIcons
 import com.github.naz013.ui.common.compose.AppTheme
+import com.github.naz013.ui.common.compose.foundation.SelectionOverlay
 import com.github.naz013.ui.common.icon.DrawableCatalog
 
 private const val TITLE_MAX_LINES = 1
@@ -58,12 +61,15 @@ fun RoutineCard(
   onLongClick: (() -> Unit)? = null,
   border: BorderStroke? = null,
   tagsContent: @Composable (() -> Unit)? = null,
+  isSelectionMode: Boolean = false,
+  onToggleSelected: () -> Unit = {},
 ) {
   Card(
     modifier = modifier
       .fillMaxWidth()
       .clip(MaterialTheme.shapes.medium)
       .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+      .then(if (isSelectionMode) Modifier.semantics { selected = routine.isSelected } else Modifier)
       .testTag("routine_card_${routine.id}"),
     colors = CardDefaults.cardColors(containerColor = routine.backgroundColor),
     border = border,
@@ -126,17 +132,37 @@ fun RoutineCard(
         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
         horizontalArrangement = Arrangement.End,
       ) {
-        Button(
-          onClick = onStartClick,
-          colors = ButtonDefaults.buttonColors(
-            containerColor = routine.contentColor,
-            contentColor = routine.backgroundColor,
-          ),
-          modifier = Modifier.testTag("routine_start_button_${routine.id}"),
-        ) {
-          Text(startButtonLabel)
+        SelectionToggleOrContent(isSelectionMode, routine.isSelected, onToggleSelected) {
+          Button(
+            onClick = onStartClick,
+            colors = ButtonDefaults.buttonColors(
+              containerColor = routine.contentColor,
+              contentColor = routine.backgroundColor,
+            ),
+            modifier = Modifier.testTag("routine_start_button_${routine.id}"),
+          ) {
+            Text(startButtonLabel)
+          }
         }
       }
+    }
+  }
+}
+
+@Composable
+private fun SelectionToggleOrContent(
+  isSelectionMode: Boolean,
+  isSelected: Boolean,
+  onToggleSelected: () -> Unit,
+  content: @Composable () -> Unit,
+) {
+  Box {
+    SelectionOverlay(
+      isSelectionMode = isSelectionMode,
+      isSelected = isSelected,
+      onToggleSelected = onToggleSelected,
+    ) {
+      content()
     }
   }
 }

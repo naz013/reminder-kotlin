@@ -1410,4 +1410,6 @@
     <string name="countdown_live_update_channel_name">Обновявания на живо за обратно броене</string>
     <string name="countdown_live_update_channel_description">Напредък на обратното броене на живо преди задействане на таймера</string>
     <string name="apply_tags">Добавяне на етикети</string>
+    <string name="routines_deleted_count">Изтрити рутини: %1$d</string>
+    <string name="habits_deleted_count">Изтрити навици: %1$d</string>
 </resources>
