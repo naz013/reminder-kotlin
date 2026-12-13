@@ -42,41 +42,6 @@ internal object IntervalUtil {
     return false
   }
 
-  fun getBeforeTime(
-    millis: Long,
-    function: (PatternType) -> String,
-  ): String {
-    if (millis / DateTimeManager.DAY > 0L) {
-      return if (millis / DateTimeManager.WEEK > 0L) {
-        String.format(
-          function.invoke(PatternType.WEEKS),
-          (millis / DateTimeManager.WEEK).toString(),
-        )
-      } else {
-        String.format(function.invoke(PatternType.DAYS), (millis / DateTimeManager.DAY).toString())
-      }
-    } else {
-      return if (millis / DateTimeManager.HOUR > 0L) {
-        String.format(
-          function.invoke(PatternType.HOURS),
-          (millis / DateTimeManager.HOUR).toString(),
-        )
-      } else {
-        if (millis / DateTimeManager.MINUTE > 0L) {
-          String.format(
-            function.invoke(PatternType.MINUTES),
-            (millis / DateTimeManager.MINUTE).toString(),
-          )
-        } else {
-          String.format(
-            function.invoke(PatternType.SECONDS),
-            (millis / DateTimeManager.SECOND).toString(),
-          )
-        }
-      }
-    }
-  }
-
   fun getInterval(
     millis: Long,
     function: (PatternType) -> String,

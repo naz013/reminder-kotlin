@@ -61,8 +61,8 @@ import com.github.naz013.feature.reminder.build.formatter.RepeatLimitFormatter
 import com.github.naz013.feature.reminder.build.formatter.TimerExclusionFormatter
 import com.github.naz013.ui.notification.settings.VibrationPatternFormatter
 import com.github.naz013.feature.reminder.build.formatter.WakeScreenFormatter
+import com.github.naz013.feature.reminder.build.formatter.datetime.AlertDurationFormatter
 import com.github.naz013.feature.reminder.build.formatter.datetime.AlertOffsetsFormatter
-import com.github.naz013.feature.reminder.build.formatter.datetime.BeforeTimeFormatter
 import com.github.naz013.feature.reminder.build.formatter.datetime.DateFormatter
 import com.github.naz013.feature.reminder.build.formatter.datetime.DayOfMonthFormatter
 import com.github.naz013.feature.reminder.build.formatter.datetime.DayOfYearFormatter
@@ -216,7 +216,10 @@ internal class BiFactory(
               R.string.builder_set_how_much_time_before_the_event_should_show_the_notification,
             ),
           alertOffsetsFormatter =
-            AlertOffsetsFormatter(context, BeforeTimeFormatter(context, dateTimeManager)),
+            AlertOffsetsFormatter(
+              context,
+              AlertDurationFormatter { context.resources.configuration.locales[0] },
+            ),
           maxAlerts = AlertOffsetsModifier.maxAlerts(buildInfo.isPro),
         )
       }

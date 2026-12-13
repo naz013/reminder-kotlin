@@ -20,6 +20,7 @@ import com.github.naz013.domain.reminder.v2.ReminderAction
 import com.github.naz013.domain.reminder.v2.ReminderV2
 import com.github.naz013.domain.reminder.v2.RecurrenceRule
 import com.github.naz013.domain.reminder.v2.repeatLimitOrDefault
+import com.github.naz013.feature.reminder.build.formatter.datetime.AlertDurationFormatter
 import com.github.naz013.domain.reminder.v2.untilOrNull
 import com.github.naz013.icalendar.ICalendarApi
 import com.github.naz013.icalendar.TagType
@@ -34,6 +35,8 @@ internal class UiReminderCommonAdapter(
   private val iCalendarApi: ICalendarApi,
   private val reminderPreferences: ReminderPreferences,
   private val modelDateTimeFormatter: ModelDateTimeFormatter,
+  private val alertDurationFormatter: AlertDurationFormatter =
+    AlertDurationFormatter { textProvider.locale },
 ) {
   private val zoneLabelFormatter = ReminderZoneLabelFormatter(dateTimeManager)
 
@@ -91,7 +94,7 @@ internal class UiReminderCommonAdapter(
         if (offset == 0L) {
           textProvider.getText(R.string.alert_at_time)
         } else {
-          IntervalUtil.getBeforeTime(offset) { getBeforePattern(it) }
+          alertDurationFormatter.format(offset)
         }
       }
       .ifEmpty { null }
@@ -235,15 +238,6 @@ internal class UiReminderCommonAdapter(
       IntervalUtil.PatternType.HOURS -> textProvider.getText(R.string.x_hours)
       IntervalUtil.PatternType.DAYS -> textProvider.getText(R.string.xD)
       IntervalUtil.PatternType.WEEKS -> textProvider.getText(R.string.xW)
-    }
-
-  private fun getBeforePattern(type: IntervalUtil.PatternType): String =
-    when (type) {
-      IntervalUtil.PatternType.SECONDS -> textProvider.getText(R.string.x_seconds)
-      IntervalUtil.PatternType.MINUTES -> textProvider.getText(R.string.x_minutes)
-      IntervalUtil.PatternType.HOURS -> textProvider.getText(R.string.x_hours)
-      IntervalUtil.PatternType.DAYS -> textProvider.getText(R.string.x_days)
-      IntervalUtil.PatternType.WEEKS -> textProvider.getText(R.string.x_weeks)
     }
 
   private fun getRepeatString(repCode: List<Int>): String {

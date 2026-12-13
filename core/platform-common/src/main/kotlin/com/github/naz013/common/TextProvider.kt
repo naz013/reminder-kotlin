@@ -4,10 +4,14 @@ import android.content.Context
 import androidx.annotation.ArrayRes
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
+import java.util.Locale
 
 class TextProvider(initContext: Context) {
 
   private var context: Context = initContext
+
+  val locale: Locale
+    get() = context.resources.configuration.locales[0]
 
   fun updateContext(newContext: Context) {
     if (

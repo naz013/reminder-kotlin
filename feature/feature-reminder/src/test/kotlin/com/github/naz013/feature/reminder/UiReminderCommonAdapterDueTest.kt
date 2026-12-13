@@ -8,6 +8,7 @@ import com.github.naz013.domain.reminder.v2.NotificationSettingsOverride
 import com.github.naz013.domain.reminder.v2.RecurrenceRule
 import com.github.naz013.domain.reminder.v2.ReminderSchedule
 import com.github.naz013.domain.reminder.v2.ReminderV2
+import com.github.naz013.feature.reminder.build.formatter.datetime.AlertDurationFormatter
 import com.github.naz013.icalendar.ICalendarApi
 import com.github.naz013.logic.reminder.ReminderPreferences
 import com.github.naz013.ui.common.R
@@ -19,6 +20,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 import org.threeten.bp.LocalDateTime
+import java.util.Locale
 
 class UiReminderCommonAdapterDueTest {
   private lateinit var textProvider: TextProvider
@@ -31,8 +33,6 @@ class UiReminderCommonAdapterDueTest {
   fun setUp() {
     textProvider = mockk(relaxed = true)
     every { textProvider.getText(R.string.alert_at_time) } returns "At time"
-    every { textProvider.getText(R.string.x_minutes) } returns "%s min"
-    every { textProvider.getText(R.string.x_hours) } returns "%s h"
     adapter = UiReminderCommonAdapter(
       textProvider = textProvider,
       dateTimeManager = mockk(relaxed = true),
@@ -41,6 +41,10 @@ class UiReminderCommonAdapterDueTest {
       iCalendarApi = mockk<ICalendarApi>(relaxed = true),
       reminderPreferences = mockk<ReminderPreferences>(relaxed = true),
       modelDateTimeFormatter = mockk<ModelDateTimeFormatter>(relaxed = true),
+      alertDurationFormatter = AlertDurationFormatter(
+        renderUnit = { _, count, unit -> "$count ${unit.name.lowercase()}" },
+        locale = { Locale.US },
+      ),
     )
   }
 
@@ -50,7 +54,7 @@ class UiReminderCommonAdapterDueTest {
 
     val due = adapter.getDueV2(reminder)
 
-    assertEquals("At time\n10 min\n1 h", due.before)
+    assertEquals("At time\n10 minute\n1 hour", due.before)
   }
 
   @Test
@@ -59,7 +63,7 @@ class UiReminderCommonAdapterDueTest {
 
     val due = adapter.getDueV2(reminder)
 
-    assertEquals("10 min", due.before)
+    assertEquals("10 minute", due.before)
   }
 
   @Test
