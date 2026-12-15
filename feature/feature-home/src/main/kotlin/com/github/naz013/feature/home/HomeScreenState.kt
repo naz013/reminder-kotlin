@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.Color
 import com.github.naz013.ui.common.R
 import com.github.naz013.feature.home.scheduleview.ScheduleHomeViewModel
+import com.github.naz013.ui.common.compose.smartlist.SmartListChipItem
 import com.github.naz013.ui.common.icon.DrawableCatalog
 import com.github.naz013.ui.tag.TagChipState
 import org.threeten.bp.LocalDate
@@ -19,6 +20,8 @@ data class HomeScreenState(
   val isRescheduleSheetVisible: Boolean = false,
   val selectedCount: Int = 0,
   val selectionSheet: SelectionSheet? = null,
+  val smartListChips: List<SmartListChipItem> = emptyList(),
+  val selectedSmartListId: String? = null,
 )
 
 sealed interface SelectionSheet {
@@ -97,6 +100,7 @@ enum class EmptyKind(
 ) {
   NothingPlanned(R.string.home_empty_today_title, null),
   FirstRun(R.string.home_first_run_title, R.string.home_first_run_message),
+  NoSmartListMatches(R.string.home_empty_smart_list_title, null),
 }
 
 data class TodaySchedule(

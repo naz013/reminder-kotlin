@@ -1461,4 +1461,5 @@
     <string name="smart_list_chip_label">%1$s (%2$d)</string>
     <string name="smart_list_move_up">Преместване нагоре</string>
     <string name="smart_list_move_down">Преместване надолу</string>
+    <string name="home_empty_smart_list_title">Няма напомняния, отговарящи на този интелигентен списък</string>
 </resources>

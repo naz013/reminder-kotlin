@@ -60,6 +60,7 @@ fun EntryProviderScope<NavKey>.homeEntries(
   onOpenCreateNote: () -> Unit,
   onOpenCreateTodo: () -> Unit,
   onEventAction: (ResolvedEventAction) -> Unit,
+  onOpenSmartListEdit: (id: String?) -> Unit,
 ) {
   entry<HomeNavKey.Main>(
     metadata = ListDetailSceneStrategy.listPane(
@@ -95,6 +96,7 @@ fun EntryProviderScope<NavKey>.homeEntries(
       onOpenCreateNote = onOpenCreateNote,
       onOpenCreateTodo = onOpenCreateTodo,
       onEventAction = onEventAction,
+      onOpenSmartListEdit = onOpenSmartListEdit,
     )
   }
 }
@@ -129,6 +131,7 @@ private fun HomeEntry(
   onOpenCreateNote: () -> Unit,
   onOpenCreateTodo: () -> Unit,
   onEventAction: (ResolvedEventAction) -> Unit,
+  onOpenSmartListEdit: (id: String?) -> Unit,
 ) {
   val viewModel = koinViewModel<ScheduleHomeViewModel>()
   val snackbarHostState = remember { SnackbarHostState() }
@@ -252,6 +255,10 @@ private fun HomeEntry(
         onOpenCreateTodo()
       }
 
+      is ScheduleHomeViewModel.ViewModelEvent.OpenSmartListEdit -> {
+        onOpenSmartListEdit(event.id)
+      }
+
       is ScheduleHomeViewModel.ViewModelEvent.ShowRescheduleResult -> {
         if (event.canUndo) {
           undoSnackbarDispatcher.showUndoSnackbar(
@@ -318,6 +325,9 @@ private fun HomeEntry(
         onRescheduleTomorrowClick = { viewModel.onRescheduleTomorrowClicked() },
         onReschedulePicked = { viewModel.onReschedulePicked(it) },
         onAddMenuItemClick = { viewModel.onEventTypeSelected(it) },
+        onSmartListSelect = { viewModel.onSmartListSelected(it) },
+        onSmartListAddClick = { viewModel.onAddSmartListClick() },
+        onSmartListEditClick = { viewModel.onEditSmartListClick(it) },
       )
       SnackbarHost(
         hostState = snackbarHostState,

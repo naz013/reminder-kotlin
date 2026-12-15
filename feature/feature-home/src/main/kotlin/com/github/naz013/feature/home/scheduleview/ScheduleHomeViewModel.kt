@@ -57,10 +57,17 @@ import com.github.naz013.repository.TagRepository
 import com.github.naz013.ui.common.R
 import com.github.naz013.ui.common.theme.ThemeProvider
 import com.github.naz013.ui.tag.TagChipStateAdapter
+import com.github.naz013.datecalc.DateTimeManager
+import com.github.naz013.domain.smartlist.SmartList
+import com.github.naz013.logic.reminder.smartlist.GetSmartListRemindersUseCase
+import com.github.naz013.repository.SmartListRepository
+import com.github.naz013.ui.common.compose.smartlist.SmartListChipItem
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectIndexed
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.update
@@ -98,8 +105,12 @@ class ScheduleHomeViewModel internal constructor(
   private val tagChipStateAdapter: TagChipStateAdapter,
   private val saveReminderUseCase: SaveReminderUseCase,
   private val toggleTagAssignmentUseCase: ToggleTagAssignmentUseCase,
+  private val smartListRepository: SmartListRepository,
+  private val getSmartListRemindersUseCase: GetSmartListRemindersUseCase,
+  private val dateTimeManager: DateTimeManager,
 ) : ViewModel() {
   private var proTrialJob: Job? = null
+  private var smartListChipsJob: Job? = null
   private var lastRescheduledStates: List<RestoreReminderStatesUseCase.State> = emptyList()
   private var headerItemsJob: Job? = null
   private var rescheduleScope = RescheduleScope.Overdue
@@ -109,9 +120,18 @@ class ScheduleHomeViewModel internal constructor(
   private val _isEarlierExpanded = MutableStateFlow(false)
   private val _isOverdueExpanded = MutableStateFlow(false)
   private val _selectedIds = MutableStateFlow<Set<String>>(emptySet())
+  private val _selectedSmartListId = MutableStateFlow<String?>(null)
   internal val undoDelete = UndoDeleteController(viewModelScope, dispatcherProvider.io())
-  val state = combine(_state, _selectedEventId, _selectedIds) { state, selectedEventId, selectedIds ->
-    state.withSelectedEvent(selectedEventId).withMultiSelection(selectedIds)
+  val state = combine(
+    _state,
+    _selectedEventId,
+    _selectedIds,
+    _selectedSmartListId,
+  ) { state, selectedEventId, selectedIds, smartListId ->
+    state
+      .withSelectedEvent(selectedEventId)
+      .withMultiSelection(selectedIds)
+      .copy(selectedSmartListId = smartListId)
   }
     .stateInWhileSubscribed(HomeScreenState())
     .onStart { loadData() }
@@ -384,6 +404,21 @@ class ScheduleHomeViewModel internal constructor(
     return ids
   }
 
+  fun onSmartListSelected(id: String) {
+    Logger.i(TAG, "On smart list selected: id=$id")
+    _selectedSmartListId.update { if (it == id) null else id }
+  }
+
+  fun onAddSmartListClick() {
+    Logger.i(TAG, "On add smart list click")
+    event.emit(ViewModelEvent.OpenSmartListEdit(null))
+  }
+
+  fun onEditSmartListClick(id: String) {
+    Logger.i(TAG, "On edit smart list click: id=$id")
+    event.emit(ViewModelEvent.OpenSmartListEdit(id))
+  }
+
   fun onEarlierTodayToggled() {
     Logger.i(TAG, "On earlier today toggled")
     _isEarlierExpanded.update { !it }
@@ -529,6 +564,7 @@ class ScheduleHomeViewModel internal constructor(
     }
     observeProTrial()
     loadHeaderNavigationItems()
+    observeSmartListChips()
     viewModelScope.launch(dispatcherProvider.default()) {
       val loadedToday = observeTodayScheduleUseCase().map { snapshot -> loadToday(snapshot) }
       combine(
@@ -536,14 +572,42 @@ class ScheduleHomeViewModel internal constructor(
         _isEarlierExpanded,
         _isOverdueExpanded,
         undoDelete.pendingIds,
-      ) { loaded, earlierExpanded, overdueExpanded, pendingIds ->
-        toRendered(loaded.without(pendingIds), earlierExpanded, overdueExpanded)
+        _selectedSmartListId,
+      ) { loaded, earlierExpanded, overdueExpanded, pendingIds, smartListId ->
+        TodayInputs(loaded.without(pendingIds), earlierExpanded, overdueExpanded, smartListId)
       }
+        .map { inputs -> render(inputs) }
         .collect { rendered ->
           _state.update { it.copy(listState = rendered.listState, daySummary = rendered.daySummary) }
           pruneSelection(rendered.listState)
         }
     }
+  }
+
+  /** Not tied to the per-minute ticker: recomputed only when smart lists or reminders change. */
+  @OptIn(FlowPreview::class)
+  private fun observeSmartListChips() {
+    smartListChipsJob?.cancel()
+    smartListChipsJob = viewModelScope.launch(dispatcherProvider.default()) {
+      val reminderChanges = reminderV2Repository.observeByRemovedStatus(removed = false).map { }
+      combine(smartListRepository.observeAll(), reminderChanges.onStart { emit(Unit) }) { lists, _ -> lists }
+        .debounce(SMART_LIST_COUNTS_DEBOUNCE_MS)
+        .map { lists -> buildSmartListChips(lists) }
+        .collect { applySmartListChips(it) }
+    }
+  }
+
+  private suspend fun render(inputs: TodayInputs): RenderedToday {
+    val smartListId = inputs.smartListId
+      ?: return toRendered(inputs.loaded, inputs.isEarlierExpanded, inputs.isOverdueExpanded)
+    val memberIds = smartListMemberIds(smartListId)
+    if (memberIds == null) {
+      _selectedSmartListId.compareAndSet(smartListId, null)
+      return toRendered(inputs.loaded, inputs.isEarlierExpanded, inputs.isOverdueExpanded)
+    }
+    val filtered = inputs.loaded.onlyReminders(memberIds)
+    if (filtered.isEmpty) return RenderedToday(ListState.Empty(EmptyKind.NoSmartListMatches), "")
+    return toRendered(filtered, inputs.isEarlierExpanded, inputs.isOverdueExpanded)
   }
 
   private fun observeProTrial() {
@@ -646,6 +710,43 @@ class ScheduleHomeViewModel internal constructor(
       overdue = overdue.filter(::isKept),
     )
   }
+
+  /** Keeps only reminders belonging to the smart list; other item types are hidden. */
+  private fun LoadedToday.onlyReminders(ids: Set<String>): LoadedToday {
+    fun isKept(event: HomeEvent) = event.type == HomeEvent.EventType.Reminder && event.id in ids
+    return copy(
+      earlierTimed = earlierTimed.filter { isKept(it.event) },
+      upcomingTimed = upcomingTimed.filter { isKept(it.event) },
+      allDay = allDay.filter(::isKept),
+      anytime = anytime.filter(::isKept),
+      overdue = overdue.filter(::isKept),
+    )
+  }
+
+  private suspend fun smartListMemberIds(smartListId: String): Set<String>? {
+    val reminders = getSmartListRemindersUseCase(smartListId, dateTimeManager.getCurrentDateTime())
+    return reminders?.reminders?.mapTo(mutableSetOf()) { it.uuId }
+  }
+
+  private suspend fun buildSmartListChips(lists: List<SmartList>): List<SmartListChipItem> {
+    val sorted = lists.sortedWith(compareByDescending<SmartList> { it.pinned }.thenBy { it.sortOrder })
+    val counts = getSmartListRemindersUseCase.counts(sorted, dateTimeManager.getCurrentDateTime())
+    return sorted.map { SmartListChipItem(id = it.id, name = it.name, count = counts[it.id] ?: 0) }
+  }
+
+  private fun applySmartListChips(chips: List<SmartListChipItem>) {
+    if (_selectedSmartListId.value != null && chips.none { it.id == _selectedSmartListId.value }) {
+      _selectedSmartListId.value = null
+    }
+    _state.update { it.copy(smartListChips = chips) }
+  }
+
+  private data class TodayInputs(
+    val loaded: LoadedToday,
+    val isEarlierExpanded: Boolean,
+    val isOverdueExpanded: Boolean,
+    val smartListId: String?,
+  )
 
   private data class RenderedToday(
     val listState: ListState,
@@ -755,6 +856,10 @@ class ScheduleHomeViewModel internal constructor(
 
     data object OpenCreateTodo : ViewModelEvent
 
+    data class OpenSmartListEdit(
+      val id: String?,
+    ) : ViewModelEvent
+
     data class ShowRescheduleResult(
       val message: String,
       val canUndo: Boolean,
@@ -778,5 +883,6 @@ class ScheduleHomeViewModel internal constructor(
     private const val TAG = "ScheduleHomeViewModel"
     private const val SUMMARY_SEPARATOR = " · "
     private const val SUMMARY_PART_SEPARATOR = ", "
+    private const val SMART_LIST_COUNTS_DEBOUNCE_MS = 200L
   }
 }

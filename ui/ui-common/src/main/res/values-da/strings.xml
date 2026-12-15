@@ -1459,4 +1459,5 @@
     <string name="smart_list_chip_label">%1$s (%2$d)</string>
     <string name="smart_list_move_up">Flyt op</string>
     <string name="smart_list_move_down">Flyt ned</string>
+    <string name="home_empty_smart_list_title">Ingen påmindelser matcher denne smarte liste</string>
 </resources>

@@ -340,6 +340,7 @@ fun AppNavGraph(initialKeys: List<NavKey> = emptyList(), shouldShowOnboarding: B
             },
             onOpenCreateTodo = { backStack.add(TodoEditNavKey.Main()) },
             onEventAction = { action -> eventActionDispatcher.dispatch(action) },
+            onOpenSmartListEdit = { id -> backStack.add(AgendaNavKey.SmartListEdit(id)) },
           )
           searchEntries(
             backStack = backStack,

@@ -57,6 +57,9 @@ val featureHomeModule = module {
       tagChipStateAdapter = get(),
       saveReminderUseCase = get(),
       toggleTagAssignmentUseCase = get(),
+      smartListRepository = get(),
+      getSmartListRemindersUseCase = get(),
+      dateTimeManager = get(),
     )
   }
   viewModelOf(::DayOverviewViewModel)

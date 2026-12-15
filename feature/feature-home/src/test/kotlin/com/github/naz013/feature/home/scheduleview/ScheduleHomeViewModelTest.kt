@@ -63,6 +63,9 @@ import com.github.naz013.logic.reminder.usecase.RescheduleRemindersUseCase
 import com.github.naz013.repository.ReminderV2Repository
 import com.github.naz013.repository.GroupV2Repository
 import com.github.naz013.repository.TagRepository
+import com.github.naz013.repository.SmartListRepository
+import com.github.naz013.logic.reminder.smartlist.GetSmartListRemindersUseCase
+import com.github.naz013.datecalc.DateTimeManager
 import com.github.naz013.logic.reminder.usecase.SaveReminderUseCase
 import com.github.naz013.logic.tag.ToggleTagAssignmentUseCase
 import com.github.naz013.ui.common.theme.ThemeProvider
@@ -106,6 +109,9 @@ class ScheduleHomeViewModelTest : BaseTest() {
   private val tagChipStateAdapter = mockk<TagChipStateAdapter>()
   private val saveReminderUseCase = mockk<SaveReminderUseCase>()
   private val toggleTagAssignmentUseCase = mockk<ToggleTagAssignmentUseCase>()
+  private val smartListRepository = mockk<SmartListRepository>()
+  private val getSmartListRemindersUseCase = mockk<GetSmartListRemindersUseCase>()
+  private val dateTimeManager = mockk<DateTimeManager>()
   private val remainingMillis = MutableStateFlow(0L)
 
   private lateinit var viewModel: ScheduleHomeViewModel
@@ -131,6 +137,10 @@ class ScheduleHomeViewModelTest : BaseTest() {
     every { featureFlags.isEnabled(any()) } returns false
     every { whatsNewManager.hasChanges() } returns false
     coEvery { hasAnyUserContentUseCase() } returns true
+    every { smartListRepository.observeAll() } returns flowOf(emptyList())
+    every { reminderV2Repository.observeByRemovedStatus(any()) } returns flowOf()
+    every { dateTimeManager.getCurrentDateTime() } returns LocalDateTime.of(2026, 8, 2, 12, 0)
+    coEvery { getSmartListRemindersUseCase.counts(any(), any()) } returns emptyMap()
     every { textProvider.getQuantityString(any(), any()) } answers {
       val label = when (firstArg<Int>()) {
         R.plurals.home_summary_left -> "left"
@@ -170,6 +180,9 @@ class ScheduleHomeViewModelTest : BaseTest() {
         tagChipStateAdapter = tagChipStateAdapter,
         saveReminderUseCase = saveReminderUseCase,
         toggleTagAssignmentUseCase = toggleTagAssignmentUseCase,
+        smartListRepository = smartListRepository,
+        getSmartListRemindersUseCase = getSmartListRemindersUseCase,
+        dateTimeManager = dateTimeManager,
       )
   }
 

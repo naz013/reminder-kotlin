@@ -79,6 +79,7 @@ import com.github.naz013.ui.common.compose.foundation.component.PopupMenuItem
 import com.github.naz013.ui.common.compose.foundation.component.RescheduleTargetSheet
 import com.github.naz013.ui.common.compose.foundation.isDesktopScreen
 import com.github.naz013.ui.common.compose.foundation.isTabletScreen
+import com.github.naz013.ui.common.compose.smartlist.SmartListChipRow
 import com.github.naz013.ui.common.icon.DrawableCatalog
 import kotlinx.coroutines.delay
 import org.threeten.bp.LocalDate
@@ -125,6 +126,9 @@ fun ChronologicalHomeScreen(
   onRescheduleTodayClick: () -> Unit,
   onRescheduleTomorrowClick: () -> Unit,
   onReschedulePicked: (LocalDateTime) -> Unit,
+  onSmartListSelect: (String) -> Unit,
+  onSmartListAddClick: () -> Unit,
+  onSmartListEditClick: (String) -> Unit,
 ) {
   // On Medium+ width, PersistentNavRailSceneDecoratorStrategy already wraps this screen in a
   // navigation rail carrying the same destinations - showing the grid/row too would be
@@ -193,6 +197,16 @@ fun ChronologicalHomeScreen(
             onItemLongClick = onHeaderNavigationItemLongClick,
           )
         }
+      }
+      item(key = "smart_list_chips") {
+        SmartListChipRow(
+          modifier = Modifier.padding(horizontal = 16.dp),
+          items = state.smartListChips,
+          selectedId = state.selectedSmartListId,
+          onSelect = onSmartListSelect,
+          onAdd = onSmartListAddClick,
+          onEdit = onSmartListEditClick,
+        )
       }
       when (state.listState) {
         is ListState.Ready -> {
