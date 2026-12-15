@@ -12,6 +12,7 @@ import com.github.naz013.appwidgets.events.data.UiReminderWidgetShopList
 import com.github.naz013.appwidgets.events.data.UiShopListWidget
 import com.github.naz013.datecalc.DateTimeManager
 import com.github.naz013.logging.Logger
+import com.github.naz013.logic.reminder.smartlist.GetSmartListRemindersUseCase
 import com.github.naz013.repository.BirthdayRepository
 import com.github.naz013.repository.ReminderV2Repository
 import java.text.SimpleDateFormat
@@ -26,7 +27,8 @@ internal class EventsAppWidgetViewModel(
   private val birthdayRepository: BirthdayRepository,
   private val uiReminderWidgetListAdapter: UiReminderWidgetListAdapter,
   private val uiBirthdayWidgetListAdapter: UiBirthdayWidgetListAdapter,
-  private val appWidgetPreferences: AppWidgetPreferences
+  private val appWidgetPreferences: AppWidgetPreferences,
+  private val getSmartListRemindersUseCase: GetSmartListRemindersUseCase
 ) {
 
   suspend fun getState(): EventsAppWidgetState {
@@ -52,6 +54,17 @@ internal class EventsAppWidgetViewModel(
   }
 
   private suspend fun getEvents(): List<DateSorted> {
+    val smartListEvents = prefsProvider.getSmartListId()?.let { getSmartListEvents(it) }
+    return smartListEvents ?: getAllEvents()
+  }
+
+  private suspend fun getSmartListEvents(smartListId: String): List<DateSorted>? {
+    return getSmartListRemindersUseCase(smartListId, dateTimeManager.getCurrentDateTime())
+      ?.reminders
+      ?.map { uiReminderWidgetListAdapter.createV2(it) }
+  }
+
+  private suspend fun getAllEvents(): List<DateSorted> {
     val events = reminderV2Repository.getAll(active = true, removed = false)
       .map { uiReminderWidgetListAdapter.createV2(it) }
       .toMutableList()

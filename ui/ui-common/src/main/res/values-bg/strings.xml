@@ -1462,4 +1462,7 @@
     <string name="smart_list_move_up">Преместване нагоре</string>
     <string name="smart_list_move_down">Преместване надолу</string>
     <string name="home_empty_smart_list_title">Няма напомняния, отговарящи на този интелигентен списък</string>
+    <string name="widget_events_smart_list_title">Умен списък</string>
+    <string name="widget_events_smart_list_default">По подразбиране (всички напомняния)</string>
+    <string name="widget_events_smart_list_empty">Все още няма персонализирани умни списъци</string>
 </resources>

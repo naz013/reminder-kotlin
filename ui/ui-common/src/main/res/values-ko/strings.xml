@@ -1450,4 +1450,7 @@
     <string name="smart_list_move_up">위로 이동</string>
     <string name="smart_list_move_down">아래로 이동</string>
     <string name="home_empty_smart_list_title">이 스마트 목록과 일치하는 알림이 없습니다</string>
+    <string name="widget_events_smart_list_title">스마트 목록</string>
+    <string name="widget_events_smart_list_default">기본값(모든 미리 알림)</string>
+    <string name="widget_events_smart_list_empty">사용자 지정 스마트 목록이 아직 없습니다</string>
 </resources>

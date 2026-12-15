@@ -24,8 +24,22 @@ internal class EventsWidgetPrefsProvider(
     return getFloat(WIDGET_TEXT_SIZE)
   }
 
+  fun setSmartListId(value: String?) {
+    putString(WIDGET_SMART_LIST_ID, value.orEmpty())
+  }
+
+  /** Null means the widget shows all active reminders. */
+  fun getSmartListId(): String? {
+    return getString(WIDGET_SMART_LIST_ID, null)?.takeIf { it.isNotEmpty() }
+  }
+
+  override fun getKeys(): List<String> {
+    return listOf(WIDGET_HEADER_BG, WIDGET_TEXT_SIZE, WIDGET_SMART_LIST_ID)
+  }
+
   companion object {
     private const val WIDGET_HEADER_BG = "new_events_header_bg"
     private const val WIDGET_TEXT_SIZE = "new_events_text_size"
+    private const val WIDGET_SMART_LIST_ID = "new_events_smart_list_id"
   }
 }

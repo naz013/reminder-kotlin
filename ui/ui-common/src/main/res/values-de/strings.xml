@@ -1458,4 +1458,7 @@
     <string name="smart_list_move_up">Nach oben verschieben</string>
     <string name="smart_list_move_down">Nach unten verschieben</string>
     <string name="home_empty_smart_list_title">Keine Erinnerungen passen zu dieser intelligenten Liste</string>
+    <string name="widget_events_smart_list_title">Smarte Liste</string>
+    <string name="widget_events_smart_list_default">Standard (alle Erinnerungen)</string>
+    <string name="widget_events_smart_list_empty">Noch keine benutzerdefinierten smarten Listen</string>
 </resources>

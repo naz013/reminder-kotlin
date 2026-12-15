@@ -1470,4 +1470,7 @@
     <string name="smart_list_move_up">Mover hacia arriba</string>
     <string name="smart_list_move_down">Mover hacia abajo</string>
     <string name="home_empty_smart_list_title">Ningún recordatorio coincide con esta lista inteligente</string>
+    <string name="widget_events_smart_list_title">Lista inteligente</string>
+    <string name="widget_events_smart_list_default">Predeterminada (todos los recordatorios)</string>
+    <string name="widget_events_smart_list_empty">Aún no hay listas inteligentes personalizadas</string>
 </resources>

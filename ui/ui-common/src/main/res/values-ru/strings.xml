@@ -1477,4 +1477,7 @@
     <string name="smart_list_move_up">Переместить вверх</string>
     <string name="smart_list_move_down">Переместить вниз</string>
     <string name="home_empty_smart_list_title">Нет напоминаний, подходящих под этот умный список</string>
+    <string name="widget_events_smart_list_title">Умный список</string>
+    <string name="widget_events_smart_list_default">По умолчанию (все напоминания)</string>
+    <string name="widget_events_smart_list_empty">Пользовательских умных списков пока нет</string>
 </resources>

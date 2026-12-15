@@ -8,12 +8,16 @@ import com.github.naz013.analytics.WidgetUsedEvent
 import com.github.naz013.appwidgets.AppWidgetPreferences
 import com.github.naz013.appwidgets.AppWidgetUpdater
 import com.github.naz013.appwidgets.compose.ComposeResourceProvider
+import com.github.naz013.domain.smartlist.SmartList
+import com.github.naz013.feature.common.coroutine.DispatcherProvider
+import com.github.naz013.repository.SmartListRepository
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 internal class EventsWidgetConfigViewModel(
   private val prefsProvider: EventsWidgetPrefsProvider,
@@ -21,9 +25,13 @@ internal class EventsWidgetConfigViewModel(
   private val appWidgetUpdater: AppWidgetUpdater,
   appWidgetPreferences: AppWidgetPreferences,
   private val composeResourceProvider: ComposeResourceProvider,
+  private val dispatcherProvider: DispatcherProvider,
+  private val smartListRepository: SmartListRepository,
 ) : ViewModel() {
 
-  private val _state = MutableStateFlow(EventsWidgetConfigState())
+  private val _state = MutableStateFlow(
+    EventsWidgetConfigState(selectedSmartListId = prefsProvider.getSmartListId())
+  )
   val state = _state.asStateFlow()
 
   private val _saved = Channel<Unit>(Channel.CONFLATED)
@@ -38,6 +46,22 @@ internal class EventsWidgetConfigViewModel(
       )
     }
     onBackgroundColorSelected(prefsProvider.getBackground())
+    loadSmartLists()
+  }
+
+  private fun loadSmartLists() {
+    viewModelScope.launch {
+      val options = withContext(dispatcherProvider.io()) {
+        smartListRepository.getAll()
+          .sortedWith(compareByDescending<SmartList> { it.pinned }.thenBy { it.sortOrder })
+          .map { UiSmartListWidgetOption(id = it.id, name = it.name) }
+      }
+      _state.update { it.copy(smartLists = options) }
+    }
+  }
+
+  fun onSmartListSelected(id: String?) {
+    _state.update { it.copy(selectedSmartListId = id) }
   }
 
   fun onBackgroundColorSelected(index: Int) {
@@ -67,6 +91,7 @@ internal class EventsWidgetConfigViewModel(
     viewModelScope.launch {
       prefsProvider.setBackground(state.value.backgroundIndex)
       prefsProvider.setTextSize(state.value.textSize.toFloat())
+      prefsProvider.setSmartListId(state.value.selectedSmartListId)
 
       analyticsEventSender.send(WidgetUsedEvent(Widget.EVENTS))
       appWidgetUpdater.updateEventsWidget(prefsProvider.widgetId)

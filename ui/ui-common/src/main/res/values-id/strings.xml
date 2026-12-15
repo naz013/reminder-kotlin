@@ -1452,4 +1452,7 @@
     <string name="smart_list_move_up">Pindahkan ke atas</string>
     <string name="smart_list_move_down">Pindahkan ke bawah</string>
     <string name="home_empty_smart_list_title">Tidak ada pengingat yang cocok dengan daftar pintar ini</string>
+    <string name="widget_events_smart_list_title">Daftar pintar</string>
+    <string name="widget_events_smart_list_default">Default (semua pengingat)</string>
+    <string name="widget_events_smart_list_empty">Belum ada daftar pintar kustom</string>
 </resources>

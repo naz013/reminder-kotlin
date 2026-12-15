@@ -1,6 +1,7 @@
 package com.github.naz013.appwidgets.events
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,6 +14,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -37,6 +39,7 @@ internal fun EventsWidgetConfigScreen(
   onBackClick: () -> Unit,
   onSaveClick: () -> Unit,
   onBackgroundColorSelected: (Int) -> Unit,
+  onSmartListSelected: (String?) -> Unit,
   onTextSizeChanged: (Int) -> Unit,
   onTextSizeDialogConfirm: () -> Unit,
   onTextSizeDialogDismiss: () -> Unit,
@@ -73,6 +76,37 @@ internal fun EventsWidgetConfigScreen(
         hapticFeedbackEnabled = state.hapticFeedbackEnabled,
       )
     }
+
+    Text(
+      text = stringResource(R.string.widget_events_smart_list_title),
+      style = MaterialTheme.typography.titleMedium,
+      color = MaterialTheme.colorScheme.primary,
+      modifier = Modifier.padding(top = 16.dp),
+    )
+    Card(
+      modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+      colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+    ) {
+      SmartListOptionRow(
+        title = stringResource(R.string.widget_events_smart_list_default),
+        isSelected = state.selectedSmartListId == null,
+        onClick = { onSmartListSelected(null) },
+      )
+      state.smartLists.forEach { option ->
+        SmartListOptionRow(
+          title = option.name,
+          isSelected = state.selectedSmartListId == option.id,
+          onClick = { onSmartListSelected(option.id) },
+        )
+      }
+    }
+    if (state.smartLists.isEmpty()) {
+      Text(
+        text = stringResource(R.string.widget_events_smart_list_empty),
+        style = MaterialTheme.typography.bodyMedium,
+        modifier = Modifier.padding(top = 8.dp),
+      )
+    }
   }
 
   if (state.isTextSizeDialogVisible) {
@@ -86,6 +120,29 @@ internal fun EventsWidgetConfigScreen(
       onConfirm = onTextSizeDialogConfirm,
       onDismiss = onTextSizeDialogDismiss,
       hapticFeedbackEnabled = state.hapticFeedbackEnabled,
+    )
+  }
+}
+
+@Composable
+private fun SmartListOptionRow(
+  modifier: Modifier = Modifier,
+  title: String,
+  isSelected: Boolean,
+  onClick: () -> Unit,
+) {
+  Row(
+    modifier = modifier
+      .fillMaxWidth()
+      .clickable(onClick = onClick)
+      .padding(horizontal = 8.dp, vertical = 4.dp),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    RadioButton(selected = isSelected, onClick = onClick)
+    Text(
+      text = title,
+      style = MaterialTheme.typography.bodyLarge,
+      modifier = Modifier.padding(start = 12.dp),
     )
   }
 }
@@ -186,6 +243,7 @@ private fun EventsWidgetConfigScreenPreview() {
       onBackClick = {},
       onSaveClick = {},
       onBackgroundColorSelected = {},
+      onSmartListSelected = {},
       onTextSizeChanged = {},
       onTextSizeDialogConfirm = {},
       onTextSizeDialogDismiss = {},

@@ -102,7 +102,7 @@ val appWidgetsModule = module {
   }
 
   factory { (prefs: EventsWidgetPrefsProvider) ->
-    EventsAppWidgetViewModel(prefs, get(), get(), get(), get(), get(), get())
+    EventsAppWidgetViewModel(prefs, get(), get(), get(), get(), get(), get(), get())
   }
 
   factory { (prefs: NotesWidgetPrefsProvider) ->
@@ -142,7 +142,15 @@ val appWidgetsModule = module {
   }
 
   viewModel { (widgetId: Int) ->
-    EventsWidgetConfigViewModel(EventsWidgetPrefsProvider(get(), widgetId), get(), get(), get(), get())
+    EventsWidgetConfigViewModel(
+      EventsWidgetPrefsProvider(get(), widgetId),
+      get(),
+      get(),
+      get(),
+      get(),
+      get(),
+      get()
+    )
   }
 
   viewModel { (widgetId: Int) ->

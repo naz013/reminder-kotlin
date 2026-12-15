@@ -1458,4 +1458,7 @@
     <string name="smart_list_move_up">ऊपर ले जाएं</string>
     <string name="smart_list_move_down">नीचे ले जाएं</string>
     <string name="home_empty_smart_list_title">इस स्मार्ट सूची से कोई रिमाइंडर मेल नहीं खाता</string>
+    <string name="widget_events_smart_list_title">स्मार्ट सूची</string>
+    <string name="widget_events_smart_list_default">डिफ़ॉल्ट (सभी रिमाइंडर)</string>
+    <string name="widget_events_smart_list_empty">अभी तक कोई कस्टम स्मार्ट सूची नहीं</string>
 </resources>

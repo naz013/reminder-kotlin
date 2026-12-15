@@ -1478,4 +1478,7 @@
     <string name="smart_list_move_up">Move up</string>
     <string name="smart_list_move_down">Move down</string>
     <string name="home_empty_smart_list_title">No reminders match this smart list</string>
+    <string name="widget_events_smart_list_title">Smart list</string>
+    <string name="widget_events_smart_list_default">Default (all reminders)</string>
+    <string name="widget_events_smart_list_empty">No custom smart lists yet</string>
 </resources>

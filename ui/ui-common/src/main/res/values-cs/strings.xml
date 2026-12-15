@@ -1478,4 +1478,7 @@
     <string name="smart_list_move_up">Posunout nahoru</string>
     <string name="smart_list_move_down">Posunout dolů</string>
     <string name="home_empty_smart_list_title">Tomuto chytrému seznamu neodpovídají žádné připomínky</string>
+    <string name="widget_events_smart_list_title">Chytrý seznam</string>
+    <string name="widget_events_smart_list_default">Výchozí (všechna připomenutí)</string>
+    <string name="widget_events_smart_list_empty">Zatím žádné vlastní chytré seznamy</string>
 </resources>

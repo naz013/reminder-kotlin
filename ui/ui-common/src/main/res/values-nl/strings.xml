@@ -1460,4 +1460,7 @@
     <string name="smart_list_move_up">Omhoog verplaatsen</string>
     <string name="smart_list_move_down">Omlaag verplaatsen</string>
     <string name="home_empty_smart_list_title">Geen herinneringen komen overeen met deze slimme lijst</string>
+    <string name="widget_events_smart_list_title">Slimme lijst</string>
+    <string name="widget_events_smart_list_default">Standaard (alle herinneringen)</string>
+    <string name="widget_events_smart_list_empty">Nog geen aangepaste slimme lijsten</string>
 </resources>

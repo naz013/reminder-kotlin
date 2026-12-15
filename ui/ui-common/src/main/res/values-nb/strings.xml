@@ -1460,4 +1460,7 @@
     <string name="smart_list_move_up">Flytt opp</string>
     <string name="smart_list_move_down">Flytt ned</string>
     <string name="home_empty_smart_list_title">Ingen påminnelser samsvarer med denne smarte listen</string>
+    <string name="widget_events_smart_list_title">Smart liste</string>
+    <string name="widget_events_smart_list_default">Standard (alle påminnelser)</string>
+    <string name="widget_events_smart_list_empty">Ingen egendefinerte smarte lister ennå</string>
 </resources>

@@ -1448,4 +1448,7 @@
     <string name="smart_list_move_up">เลื่อนขึ้น</string>
     <string name="smart_list_move_down">เลื่อนลง</string>
     <string name="home_empty_smart_list_title">ไม่มีการเตือนที่ตรงกับรายการอัจฉริยะนี้</string>
+    <string name="widget_events_smart_list_title">รายการอัจฉริยะ</string>
+    <string name="widget_events_smart_list_default">ค่าเริ่มต้น (การแจ้งเตือนทั้งหมด)</string>
+    <string name="widget_events_smart_list_empty">ยังไม่มีรายการอัจฉริยะที่กำหนดเอง</string>
 </resources>

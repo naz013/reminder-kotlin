@@ -1470,4 +1470,7 @@
     <string name="smart_list_move_up">Sposta su</string>
     <string name="smart_list_move_down">Sposta giù</string>
     <string name="home_empty_smart_list_title">Nessun promemoria corrisponde a questa lista intelligente</string>
+    <string name="widget_events_smart_list_title">Lista intelligente</string>
+    <string name="widget_events_smart_list_default">Predefinita (tutti i promemoria)</string>
+    <string name="widget_events_smart_list_empty">Nessuna lista intelligente personalizzata</string>
 </resources>

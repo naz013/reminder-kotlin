@@ -1478,4 +1478,7 @@
     <string name="smart_list_move_up">Przesuń w górę</string>
     <string name="smart_list_move_down">Przesuń w dół</string>
     <string name="home_empty_smart_list_title">Żadne przypomnienia nie pasują do tej inteligentnej listy</string>
+    <string name="widget_events_smart_list_title">Inteligentna lista</string>
+    <string name="widget_events_smart_list_default">Domyślna (wszystkie przypomnienia)</string>
+    <string name="widget_events_smart_list_empty">Brak niestandardowych list inteligentnych</string>
 </resources>

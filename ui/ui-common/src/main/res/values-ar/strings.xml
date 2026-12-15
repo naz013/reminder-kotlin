@@ -1492,4 +1492,7 @@
     <string name="smart_list_move_up">نقل لأعلى</string>
     <string name="smart_list_move_down">نقل لأسفل</string>
     <string name="home_empty_smart_list_title">لا توجد تذكيرات تطابق هذه القائمة الذكية</string>
+    <string name="widget_events_smart_list_title">القائمة الذكية</string>
+    <string name="widget_events_smart_list_default">الافتراضي (كل التذكيرات)</string>
+    <string name="widget_events_smart_list_empty">لا توجد قوائم ذكية مخصصة بعد</string>
 </resources>

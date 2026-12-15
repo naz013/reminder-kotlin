@@ -1470,4 +1470,7 @@
     <string name="smart_list_move_up">Déplacer vers le haut</string>
     <string name="smart_list_move_down">Déplacer vers le bas</string>
     <string name="home_empty_smart_list_title">Aucun rappel ne correspond à cette liste intelligente</string>
+    <string name="widget_events_smart_list_title">Liste intelligente</string>
+    <string name="widget_events_smart_list_default">Par défaut (tous les rappels)</string>
+    <string name="widget_events_smart_list_empty">Aucune liste intelligente personnalisée pour le moment</string>
 </resources>

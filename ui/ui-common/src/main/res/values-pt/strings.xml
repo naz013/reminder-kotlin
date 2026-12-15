@@ -1470,4 +1470,7 @@
     <string name="smart_list_move_up">Mover para cima</string>
     <string name="smart_list_move_down">Mover para baixo</string>
     <string name="home_empty_smart_list_title">Nenhum lembrete corresponde a esta lista inteligente</string>
+    <string name="widget_events_smart_list_title">Lista inteligente</string>
+    <string name="widget_events_smart_list_default">Padrão (todos os lembretes)</string>
+    <string name="widget_events_smart_list_empty">Ainda não há listas inteligentes personalizadas</string>
 </resources>

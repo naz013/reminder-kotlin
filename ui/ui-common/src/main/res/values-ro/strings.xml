@@ -1470,4 +1470,7 @@
     <string name="smart_list_move_up">Mută în sus</string>
     <string name="smart_list_move_down">Mută în jos</string>
     <string name="home_empty_smart_list_title">Niciun memento nu corespunde acestei liste inteligente</string>
+    <string name="widget_events_smart_list_title">Listă inteligentă</string>
+    <string name="widget_events_smart_list_default">Implicit (toate memento-urile)</string>
+    <string name="widget_events_smart_list_empty">Încă nu există liste inteligente personalizate</string>
 </resources>

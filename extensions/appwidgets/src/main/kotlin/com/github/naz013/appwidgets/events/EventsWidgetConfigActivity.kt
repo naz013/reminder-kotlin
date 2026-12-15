@@ -25,7 +25,8 @@ internal class EventsWidgetConfigActivity : ComposeWidgetConfigActivity() {
       onBackClick = { finish() },
       onSaveClick = viewModel::onSaveClick,
       onBackgroundColorSelected = viewModel::onBackgroundColorSelected,
-      onTextSizeChanged = viewModel::onTextSizeChanged,
+      onSmartListSelected = viewModel::onSmartListSelected,
+      onTextSizeChanged =viewModel::onTextSizeChanged,
       onTextSizeDialogConfirm = viewModel::onTextSizeDialogConfirm,
       onTextSizeDialogDismiss = viewModel::onTextSizeDialogDismiss,
     )

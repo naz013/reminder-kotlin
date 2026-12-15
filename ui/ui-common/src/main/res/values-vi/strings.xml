@@ -1452,4 +1452,7 @@
     <string name="smart_list_move_up">Di chuyển lên</string>
     <string name="smart_list_move_down">Di chuyển xuống</string>
     <string name="home_empty_smart_list_title">Không có lời nhắc nào khớp với danh sách thông minh này</string>
+    <string name="widget_events_smart_list_title">Danh sách thông minh</string>
+    <string name="widget_events_smart_list_default">Mặc định (tất cả lời nhắc)</string>
+    <string name="widget_events_smart_list_empty">Chưa có danh sách thông minh tùy chỉnh</string>
 </resources>

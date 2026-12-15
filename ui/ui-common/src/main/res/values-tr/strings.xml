@@ -1462,4 +1462,7 @@
     <string name="smart_list_move_up">Yukarı taşı</string>
     <string name="smart_list_move_down">Aşağı taşı</string>
     <string name="home_empty_smart_list_title">Bu akıllı listeyle eşleşen hatırlatıcı yok</string>
+    <string name="widget_events_smart_list_title">Akıllı liste</string>
+    <string name="widget_events_smart_list_default">Varsayılan (tüm hatırlatıcılar)</string>
+    <string name="widget_events_smart_list_empty">Henüz özel akıllı liste yok</string>
 </resources>

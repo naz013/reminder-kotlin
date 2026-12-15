@@ -1478,4 +1478,7 @@
     <string name="smart_list_move_up">Перемістити вгору</string>
     <string name="smart_list_move_down">Перемістити вниз</string>
     <string name="home_empty_smart_list_title">Немає нагадувань, що відповідають цьому розумному списку</string>
+    <string name="widget_events_smart_list_title">Розумний список</string>
+    <string name="widget_events_smart_list_default">За замовчуванням (усі нагадування)</string>
+    <string name="widget_events_smart_list_empty">Власних розумних списків поки немає</string>
 </resources>
