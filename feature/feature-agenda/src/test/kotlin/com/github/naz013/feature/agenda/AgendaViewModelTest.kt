@@ -19,6 +19,7 @@ import com.github.naz013.datecalc.provideBirthdayDateCalculator
 import com.github.naz013.domain.Birthday
 import com.github.naz013.domain.Tag
 import com.github.naz013.domain.TaggedItemType
+import com.github.naz013.domain.smartlist.SmartList
 import com.github.naz013.domain.reminder.v2.LocationSettings
 import com.github.naz013.domain.reminder.v2.ReminderAction
 import com.github.naz013.domain.reminder.v2.ReminderSchedule
@@ -29,6 +30,7 @@ import com.github.naz013.logic.reminder.ReminderPreferences
 import com.github.naz013.logic.reminder.smartlist.SmartListFilter
 import com.github.naz013.logic.reminder.usecase.DeleteReminderUseCase
 import com.github.naz013.logic.reminder.smartlist.GetSmartListRemindersUseCase
+import com.github.naz013.logic.reminder.smartlist.SmartListReminders
 import com.github.naz013.repository.BirthdayRepository
 import com.github.naz013.repository.GroupV2Repository
 import com.github.naz013.repository.ReminderV2Repository
@@ -51,6 +53,8 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
+import io.mockk.verify
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
@@ -60,6 +64,7 @@ import com.github.naz013.feature.common.viewmodel.PendingEntity
 import com.github.naz013.feature.common.viewmodel.UndoEvent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -1042,4 +1047,246 @@ class AgendaViewModelTest : BaseTest() {
 
       coVerify(exactly = 0) { restoreReminderStatesUseCase(any()) }
     }
+
+  @Test
+  fun `custom smart list keeps only reminders returned by the smart list use case`() =
+    runTest {
+      coEvery { reminderV2Repository.getByRemovedStatus(removed = false) } returns
+        listOf(reminderV2(id = "in-list"), reminderV2(id = "outside-list"))
+      stubCustomSmartList("list-a", listOf("in-list"))
+
+      val result = viewModel.loadMerged("", setOf(AgendaCategory.REMINDERS), customSmartListId = "list-a")
+
+      assertEquals(listOf("in-list"), result.items.map { it.id })
+    }
+
+  @Test
+  fun `selecting a custom smart list shows only its reminders in the screen state`() =
+    runTest {
+      coEvery { reminderV2Repository.getByRemovedStatus(removed = false) } returns
+        listOf(reminderV2(id = "in-list"), reminderV2(id = "outside-list"))
+      stubCustomSmartList("list-a", listOf("in-list"))
+
+      viewModel.onCustomSmartListSelected("list-a")
+
+      val items = (viewModel.agendaScreenState.first().listState as ListState.Ready).items
+      assertEquals(listOf("in-list"), items.map { it.id })
+    }
+
+  @Test
+  fun `custom smart list drops birthdays even when birthdays category is selected`() =
+    runTest {
+      coEvery { reminderV2Repository.getByRemovedStatus(removed = false) } returns listOf(reminderV2(id = "r1"))
+      coEvery { birthdayRepository.getAll() } returns listOf(reminderBirthday("b1"))
+      stubCustomSmartList("list-a", listOf("r1"))
+
+      val result = viewModel.loadMerged("", AgendaCategory.entries.toSet(), customSmartListId = "list-a")
+
+      assertEquals(listOf("r1"), result.items.map { it.id })
+    }
+
+  @Test
+  fun `custom smart list returns no items when the smart list is missing`() =
+    runTest {
+      coEvery { reminderV2Repository.getByRemovedStatus(removed = false) } returns listOf(reminderV2(id = "r1"))
+      coEvery { getSmartListRemindersUseCase("missing", any()) } returns null
+
+      val result = viewModel.loadMerged("", setOf(AgendaCategory.REMINDERS), customSmartListId = "missing")
+
+      assertEquals(emptyList<UiAgendaItem>(), result.items)
+    }
+
+  @Test
+  fun `custom smart list returns no items when it matches no reminders`() =
+    runTest {
+      coEvery { reminderV2Repository.getByRemovedStatus(removed = false) } returns listOf(reminderV2(id = "r1"))
+      stubCustomSmartList("list-a", emptyList())
+
+      val result = viewModel.loadMerged("", setOf(AgendaCategory.REMINDERS), customSmartListId = "list-a")
+
+      assertEquals(emptyList<UiAgendaItem>(), result.items)
+    }
+
+  @Test
+  fun `custom smart list still intersects with the group filter`() =
+    runTest {
+      coEvery { reminderV2Repository.getByRemovedStatus(removed = false) } returns
+        listOf(
+          reminderV2(id = "in-list-and-group", groupId = "group-1"),
+          reminderV2(id = "in-list-only", groupId = "group-2"),
+        )
+      stubCustomSmartList("list-a", listOf("in-list-and-group", "in-list-only"))
+
+      val result = viewModel.loadMerged(
+        "",
+        setOf(AgendaCategory.REMINDERS),
+        customSmartListId = "list-a",
+        groupId = "group-1",
+      )
+
+      assertEquals(listOf("in-list-and-group"), result.items.map { it.id })
+    }
+
+  @Test
+  fun `selecting a custom smart list clears the built-in smart list selection`() =
+    runTest {
+      stubNow(LocalDateTime.of(2026, 8, 2, 12, 0))
+      stubCustomSmartList("list-a", emptyList())
+      viewModel.onSmartListSelected(SmartListFilter.TODAY)
+
+      viewModel.onCustomSmartListSelected("list-a")
+
+      val state = viewModel.agendaScreenState.first()
+      assertNull(state.selectedSmartList)
+      assertEquals("list-a", state.selectedCustomSmartListId)
+    }
+
+  @Test
+  fun `selecting a built-in smart list clears the custom smart list selection`() =
+    runTest {
+      stubNow(LocalDateTime.of(2026, 8, 2, 12, 0))
+      stubCustomSmartList("list-a", emptyList())
+      viewModel.onCustomSmartListSelected("list-a")
+
+      viewModel.onSmartListSelected(SmartListFilter.TODAY)
+
+      val state = viewModel.agendaScreenState.first()
+      assertEquals(SmartListFilter.TODAY, state.selectedSmartList)
+      assertNull(state.selectedCustomSmartListId)
+    }
+
+  @Test
+  fun `selecting the same custom smart list again deselects it`() =
+    runTest {
+      stubCustomSmartList("list-a", emptyList())
+      viewModel.onCustomSmartListSelected("list-a")
+
+      viewModel.onCustomSmartListSelected("list-a")
+
+      assertNull(viewModel.agendaScreenState.first().selectedCustomSmartListId)
+    }
+
+  @Test
+  fun `custom smart list chips are sorted by sort order and carry their counts`() =
+    runTest {
+      val now = LocalDateTime.of(2026, 8, 3, 1, 0)
+      stubNow(now)
+      val listA = smartList("list-a", sortOrder = 1)
+      val listB = smartList("list-b", sortOrder = 2)
+      coEvery { getSmartListRemindersUseCase.counts(listOf(listA, listB), now) } returns
+        mapOf("list-a" to 3, "list-b" to 0)
+
+      val vm = viewModelObservingSmartLists(flowOf(listOf(listB, listA)))
+
+      assertEquals(
+        listOf(AgendaSmartListChip("list-a", "list-a", 3), AgendaSmartListChip("list-b", "list-b", 0)),
+        vm.agendaScreenState.first().customSmartLists,
+      )
+    }
+
+  @Test
+  fun `smart list counts are computed from local now`() =
+    runTest {
+      val localNow = LocalDateTime.of(2026, 8, 3, 1, 0)
+      stubNow(localNow)
+      val list = smartList("list-a")
+      coEvery { getSmartListRemindersUseCase.counts(listOf(list), localNow) } returns mapOf("list-a" to 2)
+
+      viewModelObservingSmartLists(flowOf(listOf(list)))
+
+      coVerify(exactly = 1) { getSmartListRemindersUseCase.counts(listOf(list), localNow) }
+    }
+
+  @Test
+  fun `built-in smart list still compares against UTC now while counts use local now`() =
+    runTest {
+      val localNow = LocalDateTime.of(2026, 8, 3, 1, 0)
+      val utcNow = LocalDateTime.of(2026, 8, 2, 23, 0)
+      stubNow(localNow)
+      every { dateTimeManager.localToUtc(localNow) } returns utcNow
+      coEvery { reminderV2Repository.getByRemovedStatus(removed = false) } returns
+        listOf(reminderV2(id = "due-utc-today", eventDateTime = LocalDateTime.of(2026, 8, 2, 23, 30)))
+
+      val result = viewModel.loadMerged("", setOf(AgendaCategory.REMINDERS), SmartListFilter.TODAY)
+
+      assertEquals(listOf("due-utc-today"), result.items.map { it.id })
+      verify(exactly = 1) { dateTimeManager.localToUtc(localNow) }
+    }
+
+  @Test
+  fun `clears the custom selection once the selected smart list disappears`() =
+    runTest {
+      stubNow(LocalDateTime.of(2026, 8, 2, 12, 0))
+      val smartLists = MutableStateFlow(listOf(smartList("list-a")))
+      val vm = viewModelObservingSmartLists(smartLists)
+      stubCustomSmartList("list-a", emptyList())
+      vm.onCustomSmartListSelected("list-a")
+      assertEquals("list-a", vm.agendaScreenState.first().selectedCustomSmartListId)
+
+      smartLists.value = emptyList()
+
+      // Chip rebuild is debounced by 200ms of real time, so wait for the state rather than a fixed delay.
+      val state = vm.agendaScreenState.first { it.selectedCustomSmartListId == null && it.customSmartLists.isEmpty() }
+      assertNull(state.selectedCustomSmartListId)
+    }
+
+  @Test
+  fun `add smart list click opens the smart list editor for a new list`() {
+    viewModel.onAddSmartListClick()
+
+    assertEquals(
+      AgendaViewModel.NavigationEvent.OpenSmartListEdit(null),
+      viewModel.navigationEvent.value!!.peekContent(),
+    )
+  }
+
+  @Test
+  fun `edit smart list click opens the smart list editor for that list`() {
+    viewModel.onEditSmartListClick("list-a")
+
+    assertEquals(
+      AgendaViewModel.NavigationEvent.OpenSmartListEdit("list-a"),
+      viewModel.navigationEvent.value!!.peekContent(),
+    )
+  }
+
+  private fun stubNow(now: LocalDateTime) {
+    every { dateTimeManager.getCurrentDateTime() } returns now
+  }
+
+  private fun stubCustomSmartList(id: String, reminderIds: List<String>) {
+    coEvery { getSmartListRemindersUseCase(id, any()) } returns
+      SmartListReminders(reminders = reminderIds.map { reminderV2(id = it) }, count = reminderIds.size)
+  }
+
+  private fun smartList(id: String, sortOrder: Int = 0) = SmartList(id = id, name = id, sortOrder = sortOrder)
+
+  private fun viewModelObservingSmartLists(smartLists: Flow<List<SmartList>>): AgendaViewModel {
+    every { smartListRepository.observeAll() } returns smartLists
+    return AgendaViewModel(
+      dispatcherProvider = mockDispatcherProvider(),
+      textProvider = textProvider,
+      reminderV2Repository = reminderV2Repository,
+      groupV2Repository = groupV2Repository,
+      birthdayRepository = birthdayRepository,
+      tagRepository = tagRepository,
+      tagAssignmentRepository = tagAssignmentRepository,
+      uiAgendaItemAdapter = uiAgendaItemAdapter,
+      resolveWaitingTitlesUseCase = resolveWaitingTitlesUseCase,
+      dateTimeManager = dateTimeManager,
+      birthdaySmartListPredicate = birthdaySmartListPredicate,
+      moveReminderToArchiveUseCase = moveReminderToArchiveUseCase,
+      skipReminderUseCase = skipReminderUseCase,
+      toggleReminderStateUseCase = toggleReminderStateUseCase,
+      togglePinnedReminderUseCase = togglePinnedReminderUseCase,
+      deleteReminderUseCase = deleteReminderUseCase,
+      deleteBirthdayUseCase = deleteBirthdayUseCase,
+      reminderPreferences = reminderPreferences,
+      pendingDeleteCoordinator = pendingDeleteCoordinator,
+      rescheduleRemindersUseCase = rescheduleRemindersUseCase,
+      restoreReminderStatesUseCase = restoreReminderStatesUseCase,
+      smartListRepository = smartListRepository,
+      getSmartListRemindersUseCase = getSmartListRemindersUseCase,
+    )
+  }
 }
