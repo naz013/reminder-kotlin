@@ -1114,6 +1114,7 @@ class AgendaViewModelTest : BaseTest() {
         listOf(
           reminderV2(id = "in-list-and-group", groupId = "group-1"),
           reminderV2(id = "in-list-only", groupId = "group-2"),
+          reminderV2(id = "in-group-only", groupId = "group-1"),
         )
       stubCustomSmartList("list-a", listOf("in-list-and-group", "in-list-only"))
 

@@ -25,7 +25,14 @@ internal data class AgendaScreenState(
   val todayScrollTargetId: String? = null,
   val selectedCount: Int = 0,
   val viewMode: AgendaViewMode = AgendaViewMode.LIST,
-)
+) {
+  val hasActiveFilters: Boolean
+    get() = selectedCategories != AgendaCategory.entries.toSet() ||
+      selectedSmartList != null ||
+      selectedCustomSmartListId != null ||
+      selectedTagId != null ||
+      selectedGroupId != null
+}
 
 internal data class AgendaSmartListChip(
   val id: String,

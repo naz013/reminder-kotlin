@@ -273,7 +273,7 @@ internal class AgendaViewModel(
         val matchedIds = customSmartListReminderIds(customSmartListId)
         bySmartList.filter { it.uuId in matchedIds }
       }
-    val byGroup = if (groupId == null) byCustomSmartList else bySmartList.filter { it.groupId == groupId }
+    val byGroup = if (groupId == null) byCustomSmartList else byCustomSmartList.filter { it.groupId == groupId }
     val byTag =
       if (tagId == null) {
         byGroup

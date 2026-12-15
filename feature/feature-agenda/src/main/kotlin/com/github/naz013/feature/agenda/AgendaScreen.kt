@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -31,6 +30,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -144,11 +144,7 @@ internal fun AgendaScreen(
       onScrolledToToday()
     }
   }
-  val hasActiveFilters = state.selectedCategories != AgendaCategory.entries.toSet() ||
-    state.selectedSmartList != null ||
-    state.selectedCustomSmartListId != null ||
-    state.selectedTagId != null ||
-    state.selectedGroupId != null
+  val hasActiveFilters = state.hasActiveFilters
   val isSelectionMode = state.selectedCount > 0
   val canArchiveSelection = (readyListState?.items ?: emptyList())
     .let { items ->
@@ -622,13 +618,16 @@ private fun SmartListChipRow(
           )
         },
         trailingIcon = {
-          Icon(
-            painter = AppIcons.Fluent.Edit,
-            contentDescription = stringResource(R.string.smart_list_edit),
-            modifier = Modifier
-              .size(FilterChipDefaults.IconSize)
-              .clickable { onEditClick(smartList.id) },
-          )
+          IconButton(
+            onClick = { onEditClick(smartList.id) },
+            modifier = Modifier.size(32.dp),
+          ) {
+            Icon(
+              painter = AppIcons.Fluent.Edit,
+              contentDescription = stringResource(R.string.smart_list_edit),
+              modifier = Modifier.size(FilterChipDefaults.IconSize),
+            )
+          }
         },
       )
     }
