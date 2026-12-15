@@ -1458,4 +1458,20 @@
     <string name="alert_add">Додати сповіщення</string>
     <string name="alert_selected_count">Вибрано сповіщень: %1$d із %2$d</string>
     <string name="alert_event_time_implied">Ви також отримаєте сповіщення в момент події.</string>
+    <string name="smart_list_new">Новий розумний список</string>
+    <string name="smart_list_edit">Редагувати розумний список</string>
+    <string name="smart_list_name_required">Введіть назву розумного списку</string>
+    <string name="smart_list_delete_confirm">Видалити цей розумний список назавжди?</string>
+    <string name="smart_list_filters">Фільтри</string>
+    <string name="smart_list_match_any_tag">Будь-який тег</string>
+    <string name="smart_list_match_all_tags">Усі теги</string>
+    <string name="smart_list_min_priority">Мінімальний пріоритет</string>
+    <string name="smart_list_max_priority">Максимальний пріоритет</string>
+    <string name="smart_list_any">Будь-який</string>
+    <string name="smart_list_next_7_days">Наступні 7 днів</string>
+    <string name="smart_list_this_month">Цей місяць</string>
+    <string name="smart_list_has_location">Має місцезнаходження</string>
+    <string name="smart_list_has_checklist">Має чек-лист</string>
+    <string name="smart_list_snoozed_at_least">Відкладено щонайменше (разів)</string>
+    <string name="smart_list_sort_event_date">Дата події</string>
 </resources>

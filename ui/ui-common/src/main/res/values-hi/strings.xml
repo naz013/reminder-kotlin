@@ -1438,4 +1438,20 @@
     <string name="alert_add">अलर्ट जोड़ें</string>
     <string name="alert_selected_count">चुने गए अलर्ट: %2$d में से %1$d</string>
     <string name="alert_event_time_implied">आपको इवेंट के समय भी अलर्ट मिलेगा।</string>
+    <string name="smart_list_new">नई स्मार्ट सूची</string>
+    <string name="smart_list_edit">स्मार्ट सूची संपादित करें</string>
+    <string name="smart_list_name_required">स्मार्ट सूची के लिए नाम दर्ज करें</string>
+    <string name="smart_list_delete_confirm">इस स्मार्ट सूची को हमेशा के लिए हटाएं?</string>
+    <string name="smart_list_filters">फ़िल्टर</string>
+    <string name="smart_list_match_any_tag">कोई भी टैग</string>
+    <string name="smart_list_match_all_tags">सभी टैग</string>
+    <string name="smart_list_min_priority">न्यूनतम प्राथमिकता</string>
+    <string name="smart_list_max_priority">अधिकतम प्राथमिकता</string>
+    <string name="smart_list_any">कोई भी</string>
+    <string name="smart_list_next_7_days">अगले 7 दिन</string>
+    <string name="smart_list_this_month">इस महीने</string>
+    <string name="smart_list_has_location">स्थान है</string>
+    <string name="smart_list_has_checklist">चेकलिस्ट है</string>
+    <string name="smart_list_snoozed_at_least">कम से कम इतनी बार स्थगित</string>
+    <string name="smart_list_sort_event_date">इवेंट की तारीख</string>
 </resources>

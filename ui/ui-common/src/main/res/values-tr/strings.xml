@@ -1442,4 +1442,20 @@
     <string name="alert_add">Uyarı ekle</string>
     <string name="alert_selected_count">Seçilen uyarılar: %1$d / %2$d</string>
     <string name="alert_event_time_implied">Etkinlik zamanında da uyarılacaksınız.</string>
+    <string name="smart_list_new">Yeni akıllı liste</string>
+    <string name="smart_list_edit">Akıllı listeyi düzenle</string>
+    <string name="smart_list_name_required">Akıllı liste için bir ad girin</string>
+    <string name="smart_list_delete_confirm">Bu akıllı liste kalıcı olarak silinsin mi?</string>
+    <string name="smart_list_filters">Filtreler</string>
+    <string name="smart_list_match_any_tag">Herhangi bir etiket</string>
+    <string name="smart_list_match_all_tags">Tüm etiketler</string>
+    <string name="smart_list_min_priority">En düşük öncelik</string>
+    <string name="smart_list_max_priority">En yüksek öncelik</string>
+    <string name="smart_list_any">Herhangi</string>
+    <string name="smart_list_next_7_days">Sonraki 7 gün</string>
+    <string name="smart_list_this_month">Bu ay</string>
+    <string name="smart_list_has_location">Konumu var</string>
+    <string name="smart_list_has_checklist">Kontrol listesi var</string>
+    <string name="smart_list_snoozed_at_least">En az ertelenme (kez)</string>
+    <string name="smart_list_sort_event_date">Etkinlik tarihi</string>
 </resources>

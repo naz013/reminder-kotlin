@@ -1458,4 +1458,20 @@
     <string name="alert_add">Přidat upozornění</string>
     <string name="alert_selected_count">Vybraná upozornění: %1$d z %2$d</string>
     <string name="alert_event_time_implied">Upozornění dostanete také v čase události.</string>
+    <string name="smart_list_new">Nový chytrý seznam</string>
+    <string name="smart_list_edit">Upravit chytrý seznam</string>
+    <string name="smart_list_name_required">Zadejte název chytrého seznamu</string>
+    <string name="smart_list_delete_confirm">Trvale smazat tento chytrý seznam?</string>
+    <string name="smart_list_filters">Filtry</string>
+    <string name="smart_list_match_any_tag">Libovolný štítek</string>
+    <string name="smart_list_match_all_tags">Všechny štítky</string>
+    <string name="smart_list_min_priority">Minimální priorita</string>
+    <string name="smart_list_max_priority">Maximální priorita</string>
+    <string name="smart_list_any">Libovolné</string>
+    <string name="smart_list_next_7_days">Příštích 7 dní</string>
+    <string name="smart_list_this_month">Tento měsíc</string>
+    <string name="smart_list_has_location">Má polohu</string>
+    <string name="smart_list_has_checklist">Má kontrolní seznam</string>
+    <string name="smart_list_snoozed_at_least">Odloženo alespoň (krát)</string>
+    <string name="smart_list_sort_event_date">Datum události</string>
 </resources>

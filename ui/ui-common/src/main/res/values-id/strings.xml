@@ -1432,4 +1432,20 @@
     <string name="alert_add">Tambah peringatan</string>
     <string name="alert_selected_count">Peringatan dipilih: %1$d dari %2$d</string>
     <string name="alert_event_time_implied">Anda juga akan diingatkan pada waktu acara.</string>
+    <string name="smart_list_new">Daftar pintar baru</string>
+    <string name="smart_list_edit">Edit daftar pintar</string>
+    <string name="smart_list_name_required">Masukkan nama untuk daftar pintar</string>
+    <string name="smart_list_delete_confirm">Hapus daftar pintar ini secara permanen?</string>
+    <string name="smart_list_filters">Filter</string>
+    <string name="smart_list_match_any_tag">Tag apa pun</string>
+    <string name="smart_list_match_all_tags">Semua tag</string>
+    <string name="smart_list_min_priority">Prioritas minimum</string>
+    <string name="smart_list_max_priority">Prioritas maksimum</string>
+    <string name="smart_list_any">Apa saja</string>
+    <string name="smart_list_next_7_days">7 hari ke depan</string>
+    <string name="smart_list_this_month">Bulan ini</string>
+    <string name="smart_list_has_location">Memiliki lokasi</string>
+    <string name="smart_list_has_checklist">Memiliki daftar periksa</string>
+    <string name="smart_list_snoozed_at_least">Ditunda setidaknya (kali)</string>
+    <string name="smart_list_sort_event_date">Tanggal acara</string>
 </resources>

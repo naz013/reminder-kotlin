@@ -1430,4 +1430,20 @@
     <string name="alert_add">通知を追加</string>
     <string name="alert_selected_count">選択中の通知: %1$d/%2$d</string>
     <string name="alert_event_time_implied">予定時刻にも通知されます。</string>
+    <string name="smart_list_new">新しいスマートリスト</string>
+    <string name="smart_list_edit">スマートリストを編集</string>
+    <string name="smart_list_name_required">スマートリストの名前を入力してください</string>
+    <string name="smart_list_delete_confirm">このスマートリストを完全に削除しますか？</string>
+    <string name="smart_list_filters">フィルター</string>
+    <string name="smart_list_match_any_tag">いずれかのタグ</string>
+    <string name="smart_list_match_all_tags">すべてのタグ</string>
+    <string name="smart_list_min_priority">最低優先度</string>
+    <string name="smart_list_max_priority">最高優先度</string>
+    <string name="smart_list_any">指定なし</string>
+    <string name="smart_list_next_7_days">今後7日間</string>
+    <string name="smart_list_this_month">今月</string>
+    <string name="smart_list_has_location">場所あり</string>
+    <string name="smart_list_has_checklist">チェックリストあり</string>
+    <string name="smart_list_snoozed_at_least">スヌーズ回数（以上）</string>
+    <string name="smart_list_sort_event_date">イベント日</string>
 </resources>

@@ -1458,4 +1458,20 @@
     <string name="alert_add">Dodaj alert</string>
     <string name="alert_selected_count">Wybrane alerty: %1$d z %2$d</string>
     <string name="alert_event_time_implied">Otrzymasz też alert w chwili wydarzenia.</string>
+    <string name="smart_list_new">Nowa lista inteligentna</string>
+    <string name="smart_list_edit">Edytuj listę inteligentną</string>
+    <string name="smart_list_name_required">Wpisz nazwę listy inteligentnej</string>
+    <string name="smart_list_delete_confirm">Trwale usunąć tę listę inteligentną?</string>
+    <string name="smart_list_filters">Filtry</string>
+    <string name="smart_list_match_any_tag">Dowolny tag</string>
+    <string name="smart_list_match_all_tags">Wszystkie tagi</string>
+    <string name="smart_list_min_priority">Minimalny priorytet</string>
+    <string name="smart_list_max_priority">Maksymalny priorytet</string>
+    <string name="smart_list_any">Dowolne</string>
+    <string name="smart_list_next_7_days">Następne 7 dni</string>
+    <string name="smart_list_this_month">Ten miesiąc</string>
+    <string name="smart_list_has_location">Ma lokalizację</string>
+    <string name="smart_list_has_checklist">Ma listę kontrolną</string>
+    <string name="smart_list_snoozed_at_least">Odłożono co najmniej (razy)</string>
+    <string name="smart_list_sort_event_date">Data wydarzenia</string>
 </resources>

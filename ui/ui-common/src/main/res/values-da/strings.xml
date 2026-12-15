@@ -1440,4 +1440,20 @@
     <string name="alert_add">Tilføj advarsel</string>
     <string name="alert_selected_count">Valgte advarsler: %1$d af %2$d</string>
     <string name="alert_event_time_implied">Du får også en advarsel på begivenhedens tidspunkt.</string>
+    <string name="smart_list_new">Ny smart liste</string>
+    <string name="smart_list_edit">Rediger smart liste</string>
+    <string name="smart_list_name_required">Indtast et navn til den smarte liste</string>
+    <string name="smart_list_delete_confirm">Slet denne smarte liste permanent?</string>
+    <string name="smart_list_filters">Filtre</string>
+    <string name="smart_list_match_any_tag">Et vilkårligt tag</string>
+    <string name="smart_list_match_all_tags">Alle tags</string>
+    <string name="smart_list_min_priority">Minimumsprioritet</string>
+    <string name="smart_list_max_priority">Maksimumsprioritet</string>
+    <string name="smart_list_any">Alle</string>
+    <string name="smart_list_next_7_days">Næste 7 dage</string>
+    <string name="smart_list_this_month">Denne måned</string>
+    <string name="smart_list_has_location">Har placering</string>
+    <string name="smart_list_has_checklist">Har tjekliste</string>
+    <string name="smart_list_snoozed_at_least">Udskudt mindst (gange)</string>
+    <string name="smart_list_sort_event_date">Begivenhedsdato</string>
 </resources>

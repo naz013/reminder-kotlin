@@ -1430,4 +1430,20 @@
     <string name="alert_add">添加提醒</string>
     <string name="alert_selected_count">已选提醒：%1$d/%2$d</string>
     <string name="alert_event_time_implied">事件发生时也会提醒您。</string>
+    <string name="smart_list_new">新建智能列表</string>
+    <string name="smart_list_edit">编辑智能列表</string>
+    <string name="smart_list_name_required">请输入智能列表的名称</string>
+    <string name="smart_list_delete_confirm">要永久删除此智能列表吗？</string>
+    <string name="smart_list_filters">筛选条件</string>
+    <string name="smart_list_match_any_tag">任一标签</string>
+    <string name="smart_list_match_all_tags">所有标签</string>
+    <string name="smart_list_min_priority">最低优先级</string>
+    <string name="smart_list_max_priority">最高优先级</string>
+    <string name="smart_list_any">任意</string>
+    <string name="smart_list_next_7_days">未来 7 天</string>
+    <string name="smart_list_this_month">本月</string>
+    <string name="smart_list_has_location">有位置</string>
+    <string name="smart_list_has_checklist">有清单</string>
+    <string name="smart_list_snoozed_at_least">至少延后（次）</string>
+    <string name="smart_list_sort_event_date">事件日期</string>
 </resources>

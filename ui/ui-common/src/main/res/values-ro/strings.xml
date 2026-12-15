@@ -1450,4 +1450,20 @@
     <string name="alert_add">Adaugă alertă</string>
     <string name="alert_selected_count">Alerte selectate: %1$d din %2$d</string>
     <string name="alert_event_time_implied">Veți fi alertat și la ora evenimentului.</string>
+    <string name="smart_list_new">Listă inteligentă nouă</string>
+    <string name="smart_list_edit">Editează lista inteligentă</string>
+    <string name="smart_list_name_required">Introdu un nume pentru lista inteligentă</string>
+    <string name="smart_list_delete_confirm">Ștergi definitiv această listă inteligentă?</string>
+    <string name="smart_list_filters">Filtre</string>
+    <string name="smart_list_match_any_tag">Orice etichetă</string>
+    <string name="smart_list_match_all_tags">Toate etichetele</string>
+    <string name="smart_list_min_priority">Prioritate minimă</string>
+    <string name="smart_list_max_priority">Prioritate maximă</string>
+    <string name="smart_list_any">Oricare</string>
+    <string name="smart_list_next_7_days">Următoarele 7 zile</string>
+    <string name="smart_list_this_month">Luna aceasta</string>
+    <string name="smart_list_has_location">Are locație</string>
+    <string name="smart_list_has_checklist">Are listă de verificare</string>
+    <string name="smart_list_snoozed_at_least">Amânat de cel puțin (ori)</string>
+    <string name="smart_list_sort_event_date">Data evenimentului</string>
 </resources>

@@ -1458,4 +1458,20 @@
     <string name="alert_add">Add alert</string>
     <string name="alert_selected_count">Alerts selected: %1$d of %2$d</string>
     <string name="alert_event_time_implied">You will also be alerted at the event time.</string>
+    <string name="smart_list_new">New smart list</string>
+    <string name="smart_list_edit">Edit smart list</string>
+    <string name="smart_list_name_required">Enter a name for the smart list</string>
+    <string name="smart_list_delete_confirm">Delete this smart list permanently?</string>
+    <string name="smart_list_filters">Filters</string>
+    <string name="smart_list_match_any_tag">Any tag</string>
+    <string name="smart_list_match_all_tags">All tags</string>
+    <string name="smart_list_min_priority">Minimum priority</string>
+    <string name="smart_list_max_priority">Maximum priority</string>
+    <string name="smart_list_any">Any</string>
+    <string name="smart_list_next_7_days">Next 7 days</string>
+    <string name="smart_list_this_month">This month</string>
+    <string name="smart_list_has_location">Has location</string>
+    <string name="smart_list_has_checklist">Has checklist</string>
+    <string name="smart_list_snoozed_at_least">Snoozed at least (times)</string>
+    <string name="smart_list_sort_event_date">Event date</string>
 </resources>

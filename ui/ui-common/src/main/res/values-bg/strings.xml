@@ -1442,4 +1442,20 @@
     <string name="alert_add">Добавяне на сигнал</string>
     <string name="alert_selected_count">Избрани сигнали: %1$d от %2$d</string>
     <string name="alert_event_time_implied">Ще получите сигнал и в часа на събитието.</string>
+    <string name="smart_list_new">Нов смарт списък</string>
+    <string name="smart_list_edit">Редакция на смарт списък</string>
+    <string name="smart_list_name_required">Въведете име за смарт списъка</string>
+    <string name="smart_list_delete_confirm">Да се изтрие ли този смарт списък завинаги?</string>
+    <string name="smart_list_filters">Филтри</string>
+    <string name="smart_list_match_any_tag">Всеки таг</string>
+    <string name="smart_list_match_all_tags">Всички тагове</string>
+    <string name="smart_list_min_priority">Минимален приоритет</string>
+    <string name="smart_list_max_priority">Максимален приоритет</string>
+    <string name="smart_list_any">Всички</string>
+    <string name="smart_list_next_7_days">Следващите 7 дни</string>
+    <string name="smart_list_this_month">Този месец</string>
+    <string name="smart_list_has_location">Има местоположение</string>
+    <string name="smart_list_has_checklist">Има чеклист</string>
+    <string name="smart_list_snoozed_at_least">Отложено поне (пъти)</string>
+    <string name="smart_list_sort_event_date">Дата на събитието</string>
 </resources>

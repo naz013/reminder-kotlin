@@ -1440,4 +1440,20 @@
     <string name="alert_add">Melding toevoegen</string>
     <string name="alert_selected_count">Geselecteerde meldingen: %1$d van %2$d</string>
     <string name="alert_event_time_implied">Je krijgt ook een melding op het tijdstip van de gebeurtenis.</string>
+    <string name="smart_list_new">Nieuwe slimme lijst</string>
+    <string name="smart_list_edit">Slimme lijst bewerken</string>
+    <string name="smart_list_name_required">Voer een naam in voor de slimme lijst</string>
+    <string name="smart_list_delete_confirm">Deze slimme lijst definitief verwijderen?</string>
+    <string name="smart_list_filters">Filters</string>
+    <string name="smart_list_match_any_tag">Elke tag</string>
+    <string name="smart_list_match_all_tags">Alle tags</string>
+    <string name="smart_list_min_priority">Minimale prioriteit</string>
+    <string name="smart_list_max_priority">Maximale prioriteit</string>
+    <string name="smart_list_any">Alle</string>
+    <string name="smart_list_next_7_days">Komende 7 dagen</string>
+    <string name="smart_list_this_month">Deze maand</string>
+    <string name="smart_list_has_location">Heeft locatie</string>
+    <string name="smart_list_has_checklist">Heeft checklist</string>
+    <string name="smart_list_snoozed_at_least">Minstens uitgesteld (keer)</string>
+    <string name="smart_list_sort_event_date">Datum van gebeurtenis</string>
 </resources>

@@ -1430,4 +1430,20 @@
     <string name="alert_add">알림 추가</string>
     <string name="alert_selected_count">선택한 알림: %1$d/%2$d</string>
     <string name="alert_event_time_implied">일정 시간에도 알림이 울립니다.</string>
+    <string name="smart_list_new">새 스마트 목록</string>
+    <string name="smart_list_edit">스마트 목록 편집</string>
+    <string name="smart_list_name_required">스마트 목록의 이름을 입력하세요</string>
+    <string name="smart_list_delete_confirm">이 스마트 목록을 영구적으로 삭제할까요?</string>
+    <string name="smart_list_filters">필터</string>
+    <string name="smart_list_match_any_tag">태그 중 하나</string>
+    <string name="smart_list_match_all_tags">모든 태그</string>
+    <string name="smart_list_min_priority">최소 우선순위</string>
+    <string name="smart_list_max_priority">최대 우선순위</string>
+    <string name="smart_list_any">모두</string>
+    <string name="smart_list_next_7_days">향후 7일</string>
+    <string name="smart_list_this_month">이번 달</string>
+    <string name="smart_list_has_location">위치 있음</string>
+    <string name="smart_list_has_checklist">체크리스트 있음</string>
+    <string name="smart_list_snoozed_at_least">최소 미룬 횟수</string>
+    <string name="smart_list_sort_event_date">이벤트 날짜</string>
 </resources>

@@ -1472,4 +1472,20 @@
     <string name="alert_add">إضافة تنبيه</string>
     <string name="alert_selected_count">التنبيهات المحددة: %1$d من %2$d</string>
     <string name="alert_event_time_implied">ستتلقى تنبيهًا أيضًا في وقت الحدث.</string>
+    <string name="smart_list_new">قائمة ذكية جديدة</string>
+    <string name="smart_list_edit">تعديل القائمة الذكية</string>
+    <string name="smart_list_name_required">أدخل اسمًا للقائمة الذكية</string>
+    <string name="smart_list_delete_confirm">حذف هذه القائمة الذكية نهائيًا؟</string>
+    <string name="smart_list_filters">عوامل التصفية</string>
+    <string name="smart_list_match_any_tag">أي وسم</string>
+    <string name="smart_list_match_all_tags">كل الوسوم</string>
+    <string name="smart_list_min_priority">الحد الأدنى للأولوية</string>
+    <string name="smart_list_max_priority">الحد الأقصى للأولوية</string>
+    <string name="smart_list_any">أي</string>
+    <string name="smart_list_next_7_days">الأيام السبعة القادمة</string>
+    <string name="smart_list_this_month">هذا الشهر</string>
+    <string name="smart_list_has_location">لديه موقع</string>
+    <string name="smart_list_has_checklist">لديه قائمة مراجعة</string>
+    <string name="smart_list_snoozed_at_least">تم التأجيل مرات على الأقل</string>
+    <string name="smart_list_sort_event_date">تاريخ الحدث</string>
 </resources>

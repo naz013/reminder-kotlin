@@ -1440,4 +1440,20 @@
     <string name="alert_add">Lägg till avisering</string>
     <string name="alert_selected_count">Valda aviseringar: %1$d av %2$d</string>
     <string name="alert_event_time_implied">Du aviseras också vid tidpunkten för händelsen.</string>
+    <string name="smart_list_new">Ny smart lista</string>
+    <string name="smart_list_edit">Redigera smart lista</string>
+    <string name="smart_list_name_required">Ange ett namn för den smarta listan</string>
+    <string name="smart_list_delete_confirm">Ta bort den här smarta listan permanent?</string>
+    <string name="smart_list_filters">Filter</string>
+    <string name="smart_list_match_any_tag">Valfri tagg</string>
+    <string name="smart_list_match_all_tags">Alla taggar</string>
+    <string name="smart_list_min_priority">Lägsta prioritet</string>
+    <string name="smart_list_max_priority">Högsta prioritet</string>
+    <string name="smart_list_any">Alla</string>
+    <string name="smart_list_next_7_days">Nästa 7 dagar</string>
+    <string name="smart_list_this_month">Den här månaden</string>
+    <string name="smart_list_has_location">Har plats</string>
+    <string name="smart_list_has_checklist">Har checklista</string>
+    <string name="smart_list_snoozed_at_least">Snoozad minst (gånger)</string>
+    <string name="smart_list_sort_event_date">Händelsedatum</string>
 </resources>
