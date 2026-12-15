@@ -13,6 +13,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.res.stringResource
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import com.github.naz013.feature.agenda.smartlist.SmartListEditScreen
+import com.github.naz013.feature.agenda.smartlist.SmartListEditState
+import com.github.naz013.feature.agenda.smartlist.SmartListEditViewModel
+import com.github.naz013.navigation.popDeleted
 import com.github.naz013.ui.common.R
 import com.github.naz013.ui.common.compose.AppIcons
 import com.github.naz013.ui.common.compose.foundation.navigation.DetailPanePlaceholder
@@ -25,6 +29,7 @@ import com.github.naz013.ui.common.compose.foundation.snackbar.UndoDeleteHost
 import com.github.naz013.ui.common.compose.foundation.snackbar.rememberUndoSnackbarDispatcher
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 fun EntryProviderScope<NavKey>.agendaEntries(
@@ -66,6 +71,7 @@ fun EntryProviderScope<NavKey>.agendaEntries(
       onOpenTags = onOpenTags,
     )
   }
+  entry<AgendaNavKey.SmartListEdit> { key -> SmartListEditEntry(key, backStack) }
 }
 
 @Composable
@@ -198,5 +204,41 @@ private fun AgendaEntry(
     onRescheduleTomorrowClick = viewModel::onRescheduleSelectedTomorrow,
     onReschedulePicked = viewModel::onRescheduleSelectedPicked,
     onViewModeToggle = viewModel::onViewModeToggle,
+  )
+}
+
+@Composable
+private fun SmartListEditEntry(key: AgendaNavKey.SmartListEdit, backStack: MutableList<NavKey>) {
+  val viewModel = koinViewModel<SmartListEditViewModel> { parametersOf(key.id) }
+
+  viewModel.navigationEvent.ObserveEvent { event ->
+    when (event) {
+      SmartListEditViewModel.NavigationEvent.Back -> if (backStack.size > 1) backStack.removeLastOrNull()
+      is SmartListEditViewModel.NavigationEvent.Deleted -> backStack.popDeleted { it == key }
+    }
+  }
+
+  val state by viewModel.state.collectAsState(SmartListEditState())
+  SmartListEditScreen(
+    state = state,
+    onBackClick = { if (backStack.size > 1) backStack.removeLastOrNull() },
+    onNameChange = viewModel::onNameChanged,
+    onIconSelected = viewModel::onIconSelected,
+    onColorSelected = viewModel::onColorSelected,
+    onPinnedChange = viewModel::onPinnedChanged,
+    onSortModeSelected = viewModel::onSortModeSelected,
+    onGroupToggle = viewModel::onGroupToggled,
+    onTagToggle = viewModel::onTagToggled,
+    onTagMatchModeSelected = viewModel::onTagMatchModeSelected,
+    onMinPrioritySelected = viewModel::onMinPrioritySelected,
+    onMaxPrioritySelected = viewModel::onMaxPrioritySelected,
+    onDateWindowSelected = viewModel::onDateWindowSelected,
+    onHasLocationSelected = viewModel::onHasLocationSelected,
+    onHasChecklistSelected = viewModel::onHasChecklistSelected,
+    onSnoozedAtLeastChange = viewModel::onSnoozedAtLeastChanged,
+    onSaveClick = viewModel::onSaveClick,
+    onDeleteClick = viewModel::onDeleteClick,
+    onDeleteConfirmed = viewModel::onDeleteConfirmed,
+    onDeleteDismissed = viewModel::onDeleteDismissed,
   )
 }
