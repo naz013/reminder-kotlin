@@ -63,6 +63,13 @@ class DataTypeRepositoryCallerFactoryTest {
   }
 
   @Test
+  fun `getCaller for SMART_LIST returns a SmartList caller backed by the smart list repository`() {
+    val caller = factory.getCaller(DataType.SMART_LIST)
+
+    assertTrue(caller is SmartListRepositoryCaller)
+  }
+
+  @Test
   fun `getCaller for Settings and TagAssignments returns a noop caller`() {
     assertTrue(factory.getCaller(DataType.Settings) is NoopRepositoryCaller)
     assertTrue(factory.getCaller(DataType.TagAssignments) is NoopRepositoryCaller)
