@@ -24,6 +24,7 @@ import com.github.naz013.repository.impl.RemoteFileMetadataRepositoryImpl
 import com.github.naz013.repository.impl.RoutineExecutionRepositoryImpl
 import com.github.naz013.repository.impl.RoutineRepositoryImpl
 import com.github.naz013.repository.impl.TagAssignmentRepositoryImpl
+import com.github.naz013.repository.impl.SmartListRepositoryImpl
 import com.github.naz013.repository.impl.TagRepositoryImpl
 import com.github.naz013.repository.impl.UsedTimeRepositoryImpl
 import com.github.naz013.repository.impl.WorkflowRuleRepositoryImpl
@@ -116,4 +117,5 @@ val repositoryModule = module {
   factory {
     NoteVersionRepositoryImpl(get<AppDb>().noteVersionDao()) as NoteVersionRepository
   }
+  factory { SmartListRepositoryImpl(get<AppDb>().smartListDao(), get()) as SmartListRepository }
 }

@@ -21,5 +21,6 @@ enum class DataType(
   Routines(".rt1"),
   WorkflowRules(".wr1", isProOnly = true),
   WorkflowTemplates(".wt1", isProOnly = true),
-  Habits(".hb1", isProOnly = true)
+  Habits(".hb1", isProOnly = true),
+  SMART_LIST(".sl1", isProOnly = true)
 }

@@ -29,4 +29,5 @@ enum class Table(val tableName: String) {
   PomodoroSession("PomodoroSession"),
   Habit("Habit"),
   HabitCheckIn("HabitCheckIn"),
+  SmartList("SmartList"),
 }

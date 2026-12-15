@@ -33,7 +33,8 @@ class DataTypeRepositoryCallerFactoryTest {
       routineRepository = mockk<RoutineRepository>(),
       workflowRuleRepository = mockk<WorkflowRuleRepository>(),
       workflowTemplateRepository = mockk<WorkflowTemplateRepository>(),
-      habitRepository = mockk<com.github.naz013.repository.HabitRepository>()
+      habitRepository = mockk<com.github.naz013.repository.HabitRepository>(),
+      smartListRepository = mockk<com.github.naz013.repository.SmartListRepository>()
     )
   }
 

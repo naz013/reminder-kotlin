@@ -9,6 +9,7 @@ import com.github.naz013.repository.PlaceRepository
 import com.github.naz013.repository.RecurPresetRepository
 import com.github.naz013.repository.ReminderV2Repository
 import com.github.naz013.repository.RoutineRepository
+import com.github.naz013.repository.SmartListRepository
 import com.github.naz013.repository.TagRepository
 import com.github.naz013.repository.WorkflowRuleRepository
 import com.github.naz013.repository.WorkflowTemplateRepository
@@ -24,7 +25,8 @@ internal class DataTypeRepositoryCallerFactory(
   private val routineRepository: RoutineRepository,
   private val workflowRuleRepository: WorkflowRuleRepository,
   private val workflowTemplateRepository: WorkflowTemplateRepository,
-  private val habitRepository: HabitRepository
+  private val habitRepository: HabitRepository,
+  private val smartListRepository: SmartListRepository
 ) {
 
   fun getCaller(dataType: DataType): DataTypeRepositoryCaller<*> {
@@ -45,6 +47,7 @@ internal class DataTypeRepositoryCallerFactory(
       DataType.WorkflowRules -> WorkflowRuleRepositoryCaller(workflowRuleRepository)
       DataType.WorkflowTemplates -> WorkflowTemplateRepositoryCaller(workflowTemplateRepository)
       DataType.Habits -> HabitRepositoryCaller(habitRepository)
+      DataType.SMART_LIST -> SmartListRepositoryCaller(smartListRepository)
     }
   }
 }

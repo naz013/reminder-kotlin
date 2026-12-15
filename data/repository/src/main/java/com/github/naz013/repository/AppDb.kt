@@ -105,6 +105,9 @@ import com.github.naz013.repository.migrations.MIGRATION_47_48
 import com.github.naz013.repository.migrations.MIGRATION_48_49
 import com.github.naz013.repository.migrations.MIGRATION_49_50
 import com.github.naz013.repository.migrations.MIGRATION_50_51
+import com.github.naz013.repository.migrations.MIGRATION_51_52
+import com.github.naz013.repository.dao.SmartListDao
+import com.github.naz013.repository.entity.SmartListEntity
 import com.github.naz013.repository.migrations.MIGRATION_4_5
 import com.github.naz013.repository.migrations.MIGRATION_5_6
 import com.github.naz013.repository.migrations.MIGRATION_6_7
@@ -142,9 +145,10 @@ import com.github.naz013.repository.migrations.MIGRATION_9_10
     PomodoroSessionEntity::class,
     HabitEntity::class,
     HabitCheckInEntity::class,
-    NoteVersionEntity::class
+    NoteVersionEntity::class,
+    SmartListEntity::class
   ],
-  version = 51,
+  version = 52,
   exportSchema = false
 )
 @Suppress("TooManyFunctions") // one DAO accessor per entity - inherent to this class, not a smell
@@ -178,6 +182,7 @@ internal abstract class AppDb : RoomDatabase() {
   abstract fun habitDao(): HabitDao
   abstract fun habitCheckInDao(): HabitCheckInDao
   abstract fun noteVersionDao(): NoteVersionDao
+  abstract fun smartListDao(): SmartListDao
 
   companion object {
 
@@ -237,7 +242,8 @@ internal abstract class AppDb : RoomDatabase() {
             MIGRATION_47_48,
             MIGRATION_48_49,
             MIGRATION_49_50,
-            MIGRATION_50_51
+            MIGRATION_50_51,
+            MIGRATION_51_52
           )
           .allowMainThreadQueries()
           .build()

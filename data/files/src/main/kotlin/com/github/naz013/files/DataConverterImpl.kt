@@ -12,6 +12,11 @@ import com.github.naz013.domain.ReminderGroup
 import com.github.naz013.domain.Tag
 import com.github.naz013.domain.TagAssignment
 import com.github.naz013.domain.note.OldNote
+import com.github.naz013.domain.smartlist.SmartList
+import com.github.naz013.domain.smartlist.SmartListCriteria
+import com.github.naz013.domain.smartlist.SmartListDateWindow
+import com.github.naz013.domain.smartlist.SmartListSortMode
+import com.github.naz013.domain.smartlist.TagMatchMode
 import com.github.naz013.domain.sync.SyncState
 import com.github.naz013.domain.reminder.migration.toGroupV2
 import com.github.naz013.domain.reminder.migration.toReminderV2
@@ -60,6 +65,8 @@ import com.github.naz013.files.model.RoutineJson
 import com.github.naz013.files.model.RoutineStepJson
 import com.github.naz013.files.model.SharedNote
 import com.github.naz013.files.model.ShopItemV2Json
+import com.github.naz013.files.model.SmartListCriteriaJson
+import com.github.naz013.files.model.SmartListJson
 import com.github.naz013.files.model.TagJson
 import com.github.naz013.files.model.TaskExportSettingsJson
 import com.github.naz013.files.model.WorkflowRuleJson
@@ -104,6 +111,7 @@ internal class DataConverterImpl : DataConverter {
         is ReminderGroup -> object : TypeToken<ReminderGroup>() {}.type
         is OldNote -> object : TypeToken<OldNote>() {}.type
         is TagJson -> object : TypeToken<TagJson>() {}.type
+        is SmartListJson -> object : TypeToken<SmartListJson>() {}.type
         is TagAssignment -> object : TypeToken<TagAssignment>() {}.type
         is RoutineJson -> object : TypeToken<RoutineJson>() {}.type
         is RoutineExecutionJson -> object : TypeToken<RoutineExecutionJson>() {}.type
@@ -158,6 +166,7 @@ private fun Any.toJson(): Any {
     is ReminderV2 -> this.toJson()
     is GroupV2 -> this.toJson()
     is Tag -> this.toJson()
+    is SmartList -> this.toJson()
     is Routine -> this.toJson()
     is RoutineExecutionRecord -> this.toJson()
     is Habit -> this.toJson()
@@ -186,6 +195,7 @@ internal fun detectClass(json: JsonObject): Class<*> = when {
   json.has("category") && json.has("triggerType") -> WorkflowTemplateJson::class.java
   json.has("notification") && json.has("createdAt") -> GroupV2Json::class.java
   json.has("tagId") && json.has("itemId") && json.has("itemType") -> TagAssignment::class.java
+  json.has("sortMode") && json.has("criteria") -> SmartListJson::class.java
   json.has("id") && json.has("name") && json.has("color") -> TagJson::class.java
   json.has("eventTime") && json.has("startTime") -> Reminder::class.java
   json.has("isDefaultGroup") -> ReminderGroup::class.java
@@ -212,6 +222,7 @@ internal fun Any.toDomain(): Any {
     is GroupV2Json -> this.toDomain()
     is ReminderV2Json -> this.toDomain()
     is TagJson -> this.toDomain()
+    is SmartListJson -> this.toDomain()
     is RoutineJson -> this.toDomain()
     is RoutineExecutionJson -> this.toDomain()
     is HabitJson, is HabitCheckInJson -> toHabitDomain()
@@ -254,6 +265,34 @@ private fun TagJson.toDomain(): Tag = Tag(
   color = color,
   version = version,
   syncState = SyncState.Synced
+)
+
+/** Gson bypasses Kotlin defaults for absent keys, so every field is treated as possibly null. */
+@Suppress("USELESS_ELVIS", "SENSELESS_COMPARISON")
+internal fun SmartListJson.toDomain(): SmartList = SmartList(
+  id = id,
+  name = name ?: "",
+  icon = icon ?: "",
+  color = color,
+  sortOrder = sortOrder,
+  pinned = pinned,
+  sortMode = runCatching { SmartListSortMode.valueOf(sortMode) }.getOrDefault(SmartListSortMode.DATE),
+  criteria = criteria?.toDomain() ?: SmartListCriteria(),
+  version = version,
+  syncState = SyncState.Synced
+)
+
+@Suppress("USELESS_ELVIS", "SENSELESS_COMPARISON")
+private fun SmartListCriteriaJson.toDomain(): SmartListCriteria = SmartListCriteria(
+  groupIds = groupIds ?: emptyList(),
+  tagIds = tagIds ?: emptyList(),
+  tagMatchMode = runCatching { TagMatchMode.valueOf(tagMatchMode) }.getOrDefault(TagMatchMode.ANY),
+  minPriority = minPriority?.let { runCatching { ReminderPriority.valueOf(it) }.getOrNull() },
+  maxPriority = maxPriority?.let { runCatching { ReminderPriority.valueOf(it) }.getOrNull() },
+  dateWindow = runCatching { SmartListDateWindow.valueOf(dateWindow) }.getOrDefault(SmartListDateWindow.ANY),
+  hasLocation = hasLocation,
+  hasChecklist = hasChecklist,
+  snoozedAtLeast = snoozedAtLeast
 )
 
 internal fun HabitJson.toDomain(): Habit = Habit(
@@ -706,6 +745,28 @@ private fun Tag.toJson(): TagJson = TagJson(
   id = id,
   name = name,
   color = color,
+  version = version
+)
+
+private fun SmartList.toJson(): SmartListJson = SmartListJson(
+  id = id,
+  name = name,
+  icon = icon,
+  color = color,
+  sortOrder = sortOrder,
+  pinned = pinned,
+  sortMode = sortMode.name,
+  criteria = SmartListCriteriaJson(
+    groupIds = criteria.groupIds,
+    tagIds = criteria.tagIds,
+    tagMatchMode = criteria.tagMatchMode.name,
+    minPriority = criteria.minPriority?.name,
+    maxPriority = criteria.maxPriority?.name,
+    dateWindow = criteria.dateWindow.name,
+    hasLocation = criteria.hasLocation,
+    hasChecklist = criteria.hasChecklist,
+    snoozedAtLeast = criteria.snoozedAtLeast
+  ),
   version = version
 )
 
