@@ -1,0 +1,352 @@
+package com.github.naz013.feature.agenda.smartlist
+
+import com.github.naz013.domain.Tag
+import com.github.naz013.domain.reminder.v2.GroupV2
+import com.github.naz013.domain.reminder.v2.ReminderPriority
+import com.github.naz013.domain.smartlist.SmartList
+import com.github.naz013.domain.smartlist.SmartListCriteria
+import com.github.naz013.domain.smartlist.SmartListDateWindow
+import com.github.naz013.domain.smartlist.SmartListSortMode
+import com.github.naz013.domain.smartlist.TagMatchMode
+import com.github.naz013.logic.reminder.smartlist.DeleteSmartListUseCase
+import com.github.naz013.logic.reminder.smartlist.SaveSmartListUseCase
+import com.github.naz013.repository.GroupV2Repository
+import com.github.naz013.repository.SmartListRepository
+import com.github.naz013.repository.TagRepository
+import com.github.naz013.testing.BaseTest
+import com.github.naz013.testing.mockDispatcherProvider
+import com.github.naz013.ui.common.preferences.AppPreferences
+import io.mockk.CapturingSlot
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.every
+import io.mockk.just
+import io.mockk.mockk
+import io.mockk.runs
+import io.mockk.slot
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+class SmartListEditViewModelTest : BaseTest() {
+
+  private val smartListRepository = mockk<SmartListRepository>()
+  private val groupV2Repository = mockk<GroupV2Repository>()
+  private val tagRepository = mockk<TagRepository>()
+  private val saveSmartListUseCase = mockk<SaveSmartListUseCase>()
+  private val deleteSmartListUseCase = mockk<DeleteSmartListUseCase>()
+  private val appPreferences = mockk<AppPreferences>()
+
+  @Before
+  override fun setUp() {
+    super.setUp()
+    every { appPreferences.hapticsEnabled } returns true
+    coEvery { groupV2Repository.getAll() } returns emptyList<GroupV2>()
+    coEvery { tagRepository.getAll() } returns emptyList<Tag>()
+    coEvery { smartListRepository.getAll() } returns emptyList()
+    coEvery { smartListRepository.getById(any()) } returns null
+    coEvery { saveSmartListUseCase(any()) } answers { firstArg() }
+    coEvery { deleteSmartListUseCase(any()) } just runs
+  }
+
+  private fun createViewModel(id: String? = null): SmartListEditViewModel =
+    SmartListEditViewModel(
+      id = id,
+      dispatcherProvider = mockDispatcherProvider(),
+      smartListRepository = smartListRepository,
+      groupV2Repository = groupV2Repository,
+      tagRepository = tagRepository,
+      saveSmartListUseCase = saveSmartListUseCase,
+      deleteSmartListUseCase = deleteSmartListUseCase,
+      appPreferences = appPreferences,
+    )
+
+  private fun captureSavedSmartList(): CapturingSlot<SmartList> {
+    val saved = slot<SmartList>()
+    coEvery { saveSmartListUseCase(capture(saved)) } answers { firstArg() }
+    return saved
+  }
+
+  @Test
+  fun `onSaveClick with a blank name sets the name error`() = runTest {
+    val viewModel = createViewModel()
+    viewModel.onNameChanged("   ")
+
+    viewModel.onSaveClick()
+
+    assertTrue(viewModel.state.value.nameError)
+  }
+
+  @Test
+  fun `onSaveClick with a blank name does not save the smart list`() = runTest {
+    val viewModel = createViewModel()
+    viewModel.onNameChanged("")
+
+    viewModel.onSaveClick()
+
+    coVerify(exactly = 0) { saveSmartListUseCase(any()) }
+    assertNull(viewModel.navigationEvent.value)
+  }
+
+  @Test
+  fun `onNameChanged clears the name error after a failed save`() = runTest {
+    val viewModel = createViewModel()
+    viewModel.onSaveClick()
+
+    viewModel.onNameChanged("Work")
+
+    assertFalse(viewModel.state.value.nameError)
+  }
+
+  @Test
+  fun `new smart list gets sort order zero when no lists exist`() = runTest {
+    val saved = captureSavedSmartList()
+    val viewModel = createViewModel()
+    viewModel.onNameChanged("Work")
+
+    viewModel.onSaveClick()
+
+    assertEquals(0, saved.captured.sortOrder)
+  }
+
+  @Test
+  fun `new smart list gets sort order one above the highest existing sort order`() = runTest {
+    coEvery { smartListRepository.getAll() } returns listOf(
+      SmartList(id = "a", sortOrder = 0),
+      SmartList(id = "b", sortOrder = 5),
+      SmartList(id = "c", sortOrder = 2),
+    )
+    val saved = captureSavedSmartList()
+    val viewModel = createViewModel()
+    viewModel.onNameChanged("Work")
+
+    viewModel.onSaveClick()
+
+    assertEquals(6, saved.captured.sortOrder)
+  }
+
+  @Test
+  fun `editing an existing smart list keeps its sort order and version`() = runTest {
+    val existing = SmartList(id = "1", name = "Work", sortOrder = 4, version = 7L)
+    coEvery { smartListRepository.getById("1") } returns existing
+    val saved = captureSavedSmartList()
+    val viewModel = createViewModel(id = "1")
+
+    viewModel.onSaveClick()
+
+    assertEquals("1", saved.captured.id)
+    assertEquals(4, saved.captured.sortOrder)
+    assertEquals(7L, saved.captured.version)
+  }
+
+  @Test
+  fun `loading an existing smart list populates the edit state from it`() = runTest {
+    val existing = SmartList(
+      id = "1",
+      name = "Work",
+      pinned = true,
+      sortMode = SmartListSortMode.PRIORITY,
+      criteria = SmartListCriteria(
+        tagIds = listOf("t1"),
+        tagMatchMode = TagMatchMode.ALL,
+        snoozedAtLeast = 3,
+      ),
+    )
+    coEvery { smartListRepository.getById("1") } returns existing
+
+    val viewModel = createViewModel(id = "1")
+
+    assertEquals("Work", viewModel.state.value.name)
+    assertTrue(viewModel.state.value.pinned)
+    assertEquals(SmartListSortMode.PRIORITY, viewModel.state.value.sortMode)
+    assertEquals(setOf("t1"), viewModel.state.value.selectedTagIds)
+    assertEquals("3", viewModel.state.value.snoozedAtLeast)
+    assertTrue(viewModel.state.value.canDelete)
+  }
+
+  @Test
+  fun `selecting a min priority above the max moves the max up to match`() = runTest {
+    val viewModel = createViewModel()
+    viewModel.onMaxPrioritySelected(ReminderPriority.LOW)
+
+    viewModel.onMinPrioritySelected(ReminderPriority.HIGHEST)
+
+    assertEquals(ReminderPriority.HIGHEST, viewModel.state.value.minPriority)
+    assertEquals(ReminderPriority.HIGHEST, viewModel.state.value.maxPriority)
+  }
+
+  @Test
+  fun `selecting a max priority below the min moves the min down to match`() = runTest {
+    val viewModel = createViewModel()
+    viewModel.onMinPrioritySelected(ReminderPriority.HIGH)
+
+    viewModel.onMaxPrioritySelected(ReminderPriority.LOW)
+
+    assertEquals(ReminderPriority.LOW, viewModel.state.value.maxPriority)
+    assertEquals(ReminderPriority.LOW, viewModel.state.value.minPriority)
+  }
+
+  @Test
+  fun `selecting a min priority within the max keeps the max unchanged`() = runTest {
+    val viewModel = createViewModel()
+    viewModel.onMaxPrioritySelected(ReminderPriority.HIGHEST)
+
+    viewModel.onMinPrioritySelected(ReminderPriority.NORMAL)
+
+    assertEquals(ReminderPriority.NORMAL, viewModel.state.value.minPriority)
+    assertEquals(ReminderPriority.HIGHEST, viewModel.state.value.maxPriority)
+  }
+
+  @Test
+  fun `snoozedAtLeast keeps only digits and caps the input at three digits`() = runTest {
+    val viewModel = createViewModel()
+
+    viewModel.onSnoozedAtLeastChanged("a1b2c3d4")
+
+    assertEquals("123", viewModel.state.value.snoozedAtLeast)
+  }
+
+  @Test
+  fun `snoozedAtLeast is saved as a parsed number when digits are entered`() = runTest {
+    val saved = captureSavedSmartList()
+    val viewModel = createViewModel()
+    viewModel.onNameChanged("Work")
+    viewModel.onSnoozedAtLeastChanged("12")
+
+    viewModel.onSaveClick()
+
+    assertEquals(12, saved.captured.criteria.snoozedAtLeast)
+  }
+
+  @Test
+  fun `snoozedAtLeast is saved as null when the field is blank`() = runTest {
+    val saved = captureSavedSmartList()
+    val viewModel = createViewModel()
+    viewModel.onNameChanged("Work")
+    viewModel.onSnoozedAtLeastChanged("")
+
+    viewModel.onSaveClick()
+
+    assertNull(saved.captured.criteria.snoozedAtLeast)
+  }
+
+  @Test
+  fun `snoozedAtLeast is saved as null when the value is zero`() = runTest {
+    val saved = captureSavedSmartList()
+    val viewModel = createViewModel()
+    viewModel.onNameChanged("Work")
+    viewModel.onSnoozedAtLeastChanged("0")
+
+    viewModel.onSaveClick()
+
+    assertNull(saved.captured.criteria.snoozedAtLeast)
+  }
+
+  @Test
+  fun `onDeleteClick only shows the confirmation without deleting`() = runTest {
+    val viewModel = createViewModel(id = "1")
+
+    viewModel.onDeleteClick()
+
+    assertTrue(viewModel.state.value.isDeleteConfirmationVisible)
+    coVerify(exactly = 0) { deleteSmartListUseCase(any()) }
+    assertNull(viewModel.navigationEvent.value)
+  }
+
+  @Test
+  fun `onDeleteDismissed hides the confirmation without deleting or navigating`() = runTest {
+    val viewModel = createViewModel(id = "1")
+    viewModel.onDeleteClick()
+
+    viewModel.onDeleteDismissed()
+
+    assertFalse(viewModel.state.value.isDeleteConfirmationVisible)
+    coVerify(exactly = 0) { deleteSmartListUseCase(any()) }
+    assertNull(viewModel.navigationEvent.value)
+  }
+
+  @Test
+  fun `onDeleteConfirmed deletes the smart list and emits Deleted with its id`() = runTest {
+    val viewModel = createViewModel(id = "1")
+    viewModel.onDeleteClick()
+
+    viewModel.onDeleteConfirmed()
+
+    coVerify(exactly = 1) { deleteSmartListUseCase("1") }
+    assertFalse(viewModel.state.value.isDeleteConfirmationVisible)
+    assertEquals(
+      SmartListEditViewModel.NavigationEvent.Deleted("1"),
+      viewModel.navigationEvent.value?.peekContent(),
+    )
+  }
+
+  @Test
+  fun `onDeleteConfirmed does nothing for a smart list that was never saved`() = runTest {
+    val viewModel = createViewModel(id = null)
+
+    viewModel.onDeleteConfirmed()
+
+    coVerify(exactly = 0) { deleteSmartListUseCase(any()) }
+    assertNull(viewModel.navigationEvent.value)
+  }
+
+  @Test
+  fun `criteria selections are persisted in the saved smart list`() = runTest {
+    coEvery { groupV2Repository.getAll() } returns listOf(GroupV2(uuId = "g1", title = "Home"))
+    coEvery { tagRepository.getAll() } returns listOf(Tag(id = "t1", name = "Urgent", color = 0))
+    val saved = captureSavedSmartList()
+    val viewModel = createViewModel()
+    viewModel.onNameChanged("Errands")
+    viewModel.onGroupToggled("g1")
+    viewModel.onTagToggled("t1")
+    viewModel.onTagMatchModeSelected(TagMatchMode.ALL)
+    viewModel.onHasLocationSelected(true)
+    viewModel.onHasChecklistSelected(false)
+    viewModel.onDateWindowSelected(SmartListDateWindow.NEXT_7_DAYS)
+    viewModel.onSortModeSelected(SmartListSortMode.NAME)
+    viewModel.onPinnedChanged(true)
+
+    viewModel.onSaveClick()
+
+    assertEquals("Errands", saved.captured.name)
+    assertTrue(saved.captured.pinned)
+    assertEquals(SmartListSortMode.NAME, saved.captured.sortMode)
+    assertEquals(listOf("g1"), saved.captured.criteria.groupIds)
+    assertEquals(listOf("t1"), saved.captured.criteria.tagIds)
+    assertEquals(TagMatchMode.ALL, saved.captured.criteria.tagMatchMode)
+    assertEquals(true, saved.captured.criteria.hasLocation)
+    assertEquals(false, saved.captured.criteria.hasChecklist)
+    assertEquals(SmartListDateWindow.NEXT_7_DAYS, saved.captured.criteria.dateWindow)
+  }
+
+  @Test
+  fun `toggling a tag twice removes it from the saved criteria`() = runTest {
+    val saved = captureSavedSmartList()
+    val viewModel = createViewModel()
+    viewModel.onNameChanged("Errands")
+    viewModel.onTagToggled("t1")
+    viewModel.onTagToggled("t1")
+
+    viewModel.onSaveClick()
+
+    assertTrue(saved.captured.criteria.tagIds.isEmpty())
+  }
+
+  @Test
+  fun `priority selections are persisted in the saved smart list criteria`() = runTest {
+    val saved = captureSavedSmartList()
+    val viewModel = createViewModel()
+    viewModel.onNameChanged("Urgent")
+    viewModel.onMaxPrioritySelected(ReminderPriority.HIGH)
+    viewModel.onMinPrioritySelected(ReminderPriority.LOW)
+
+    viewModel.onSaveClick()
+
+    assertEquals(ReminderPriority.LOW, saved.captured.criteria.minPriority)
+    assertEquals(ReminderPriority.HIGH, saved.captured.criteria.maxPriority)
+  }
+}
