@@ -469,6 +469,88 @@ class SmartListEditViewModelTest : BaseTest() {
     assertEquals(SmartListSortMode.NAME, viewModel.state.value.sortMode)
   }
 
+  @Test
+  fun `saving a new smart list at the free limit does not save it`() = runTest {
+    coEvery { canCreateSmartListUseCase() } returns CanCreateSmartListUseCase.Result.LimitReached
+    val viewModel = createViewModel(id = null)
+    viewModel.onNameChanged("Work")
+
+    viewModel.onSaveClick()
+
+    coVerify(exactly = 0) { saveSmartListUseCase(any()) }
+  }
+
+  @Test
+  fun `saving a new smart list at the free limit opens the Pro screen`() = runTest {
+    coEvery { canCreateSmartListUseCase() } returns CanCreateSmartListUseCase.Result.LimitReached
+    val viewModel = createViewModel(id = null)
+    viewModel.onNameChanged("Work")
+
+    viewModel.onSaveClick()
+
+    assertEquals(
+      SmartListEditViewModel.NavigationEvent.OpenProVersion,
+      viewModel.navigationEvent.value?.peekContent(),
+    )
+  }
+
+  @Test
+  fun `saving a new smart list at the free limit leaves the form state unchanged`() = runTest {
+    coEvery { canCreateSmartListUseCase() } returns CanCreateSmartListUseCase.Result.LimitReached
+    val viewModel = createViewModel(id = null)
+    viewModel.onNameChanged("Work")
+    viewModel.onSnoozedAtLeastChanged("5")
+    val stateBefore = viewModel.state.value
+
+    viewModel.onSaveClick()
+
+    assertEquals(stateBefore, viewModel.state.value)
+  }
+
+  @Test
+  fun `saving a new smart list under the free limit saves it and goes back`() = runTest {
+    coEvery { canCreateSmartListUseCase() } returns CanCreateSmartListUseCase.Result.Allowed
+    val saved = captureSavedSmartList()
+    val viewModel = createViewModel(id = null)
+    viewModel.onNameChanged("Work")
+
+    viewModel.onSaveClick()
+
+    assertEquals("Work", saved.captured.name)
+    assertEquals(
+      SmartListEditViewModel.NavigationEvent.Back,
+      viewModel.navigationEvent.value?.peekContent(),
+    )
+  }
+
+  @Test
+  fun `saving an existing smart list at the free limit still saves it`() = runTest {
+    coEvery { canCreateSmartListUseCase() } returns CanCreateSmartListUseCase.Result.LimitReached
+    coEvery { smartListRepository.getById("1") } returns SmartList(id = "1", name = "Work", version = 2L)
+    val saved = captureSavedSmartList()
+    val viewModel = createViewModel(id = "1")
+    viewModel.onNameChanged("Work edited")
+
+    viewModel.onSaveClick()
+
+    assertEquals("1", saved.captured.id)
+    assertEquals(
+      SmartListEditViewModel.NavigationEvent.Back,
+      viewModel.navigationEvent.value?.peekContent(),
+    )
+  }
+
+  @Test
+  fun `saving an existing smart list at the free limit never opens the Pro screen`() = runTest {
+    coEvery { canCreateSmartListUseCase() } returns CanCreateSmartListUseCase.Result.LimitReached
+    coEvery { smartListRepository.getById("1") } returns SmartList(id = "1", name = "Work")
+    val viewModel = createViewModel(id = "1")
+
+    viewModel.onSaveClick()
+
+    assertFalse(viewModel.navigationEvent.value?.peekContent() == SmartListEditViewModel.NavigationEvent.OpenProVersion)
+  }
+
   private fun stubPersistedLists(vararg lists: SmartList) {
     coEvery { smartListRepository.getAll() } returns lists.toList()
     lists.forEach { list ->

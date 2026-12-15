@@ -1599,6 +1599,46 @@ class ScheduleHomeViewModelTest : BaseTest() {
   }
 
   @Test
+  fun `onAddSmartListClick does not send a smart list feature gate event under the free limit`() {
+    coEvery { canCreateSmartListUseCase() } returns CanCreateSmartListUseCase.Result.Allowed
+
+    viewModel.onAddSmartListClick()
+
+    verify(exactly = 0) { analyticsEventSender.send(FeatureGateTappedEvent(Feature.SMART_LIST)) }
+  }
+
+  @Test
+  fun `onAddSmartListClick posts OpenProVersion at the free limit`() {
+    coEvery { canCreateSmartListUseCase() } returns CanCreateSmartListUseCase.Result.LimitReached
+
+    viewModel.onAddSmartListClick()
+
+    assertEquals(
+      ScheduleHomeViewModel.ViewModelEvent.OpenProVersion,
+      viewModel.event.value?.peekContent(),
+    )
+  }
+
+  @Test
+  fun `onAddSmartListClick never posts OpenSmartListEdit at the free limit`() {
+    coEvery { canCreateSmartListUseCase() } returns CanCreateSmartListUseCase.Result.LimitReached
+
+    viewModel.onAddSmartListClick()
+
+    val emitted = viewModel.event.value?.peekContent()
+    assertFalse(emitted is ScheduleHomeViewModel.ViewModelEvent.OpenSmartListEdit)
+  }
+
+  @Test
+  fun `onAddSmartListClick sends a smart list feature gate event at the free limit`() {
+    coEvery { canCreateSmartListUseCase() } returns CanCreateSmartListUseCase.Result.LimitReached
+
+    viewModel.onAddSmartListClick()
+
+    verify(exactly = 1) { analyticsEventSender.send(FeatureGateTappedEvent(Feature.SMART_LIST)) }
+  }
+
+  @Test
   fun `onEditSmartListClick posts OpenSmartListEdit with the smart list id`() {
     viewModel.onEditSmartListClick("work")
 

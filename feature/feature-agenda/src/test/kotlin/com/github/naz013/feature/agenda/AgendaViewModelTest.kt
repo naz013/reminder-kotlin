@@ -29,6 +29,8 @@ import com.github.naz013.domain.sync.SyncState
 import com.github.naz013.logic.reminder.AgendaViewMode
 import com.github.naz013.logic.reminder.ReminderPreferences
 import com.github.naz013.analytics.AnalyticsEventSender
+import com.github.naz013.analytics.Feature
+import com.github.naz013.analytics.FeatureGateTappedEvent
 import com.github.naz013.logic.reminder.smartlist.CanCreateSmartListUseCase
 import com.github.naz013.logic.reminder.smartlist.SmartListFilter
 import com.github.naz013.logic.reminder.usecase.DeleteReminderUseCase
@@ -1349,6 +1351,58 @@ class AgendaViewModelTest : BaseTest() {
 
   private fun stubNow(now: LocalDateTime) {
     every { dateTimeManager.getCurrentDateTime() } returns now
+  }
+
+  @Test
+  fun `add smart list click opens the smart list editor without an id under the free limit`() {
+    coEvery { canCreateSmartListUseCase() } returns CanCreateSmartListUseCase.Result.Allowed
+
+    viewModel.onAddSmartListClick()
+
+    assertEquals(
+      AgendaViewModel.NavigationEvent.OpenSmartListEdit(null),
+      viewModel.navigationEvent.value?.peekContent(),
+    )
+  }
+
+  @Test
+  fun `add smart list click does not send a feature gate event under the free limit`() {
+    coEvery { canCreateSmartListUseCase() } returns CanCreateSmartListUseCase.Result.Allowed
+
+    viewModel.onAddSmartListClick()
+
+    verify(exactly = 0) { analyticsEventSender.send(FeatureGateTappedEvent(Feature.SMART_LIST)) }
+  }
+
+  @Test
+  fun `add smart list click opens the Pro screen at the free limit`() {
+    coEvery { canCreateSmartListUseCase() } returns CanCreateSmartListUseCase.Result.LimitReached
+
+    viewModel.onAddSmartListClick()
+
+    assertEquals(
+      AgendaViewModel.NavigationEvent.OpenProVersion,
+      viewModel.navigationEvent.value?.peekContent(),
+    )
+  }
+
+  @Test
+  fun `add smart list click never opens the smart list editor at the free limit`() {
+    coEvery { canCreateSmartListUseCase() } returns CanCreateSmartListUseCase.Result.LimitReached
+
+    viewModel.onAddSmartListClick()
+
+    val emitted = viewModel.navigationEvent.value?.peekContent()
+    assertFalse(emitted is AgendaViewModel.NavigationEvent.OpenSmartListEdit)
+  }
+
+  @Test
+  fun `add smart list click sends a smart list feature gate event at the free limit`() {
+    coEvery { canCreateSmartListUseCase() } returns CanCreateSmartListUseCase.Result.LimitReached
+
+    viewModel.onAddSmartListClick()
+
+    verify(exactly = 1) { analyticsEventSender.send(FeatureGateTappedEvent(Feature.SMART_LIST)) }
   }
 
   private fun stubCustomSmartList(id: String, reminderIds: List<String>) {
