@@ -15,6 +15,7 @@ import com.github.naz013.feature.common.livedata.emit
 import com.github.naz013.feature.common.viewmodel.mutableLiveEventOf
 import com.github.naz013.logging.Logger
 import com.github.naz013.logic.reminder.smartlist.DeleteSmartListUseCase
+import com.github.naz013.logic.reminder.smartlist.ReorderSmartListsUseCase
 import com.github.naz013.logic.reminder.smartlist.SaveSmartListUseCase
 import com.github.naz013.repository.GroupV2Repository
 import com.github.naz013.repository.SmartListRepository
@@ -35,8 +36,9 @@ internal class SmartListEditViewModel(
   private val tagRepository: TagRepository,
   private val saveSmartListUseCase: SaveSmartListUseCase,
   private val deleteSmartListUseCase: DeleteSmartListUseCase,
+  private val reorderSmartListsUseCase: ReorderSmartListsUseCase,
   private val appPreferences: AppPreferences
-) : ViewModel() {
+): ViewModel() {
 
   private var original: SmartList? = null
 
@@ -66,6 +68,38 @@ internal class SmartListEditViewModel(
       }
       original = smartList
       state.update { it.withSmartList(smartList) }
+      updateMoveAvailability(smartList)
+    }
+  }
+
+  fun onMoveUp() {
+    move(ReorderSmartListsUseCase.Direction.UP)
+  }
+
+  fun onMoveDown() {
+    move(ReorderSmartListsUseCase.Direction.DOWN)
+  }
+
+  private fun move(direction: ReorderSmartListsUseCase.Direction) {
+    val smartListId = id ?: return
+    viewModelScope.launch(dispatcherProvider.io()) {
+      reorderSmartListsUseCase(smartListId, direction)
+      val persisted = smartListRepository.getById(smartListId) ?: return@launch
+      original = persisted
+      updateMoveAvailability(persisted)
+    }
+  }
+
+  private suspend fun updateMoveAvailability(smartList: SmartList) {
+    val group = smartListRepository.getAll()
+      .filter { it.pinned == smartList.pinned }
+      .sortedBy { it.sortOrder }
+    val index = group.indexOfFirst { it.id == smartList.id }
+    state.update {
+      it.copy(
+        canMoveUp = index > 0,
+        canMoveDown = index >= 0 && index < group.lastIndex
+      )
     }
   }
 

@@ -1449,4 +1449,6 @@
     <string name="smart_list_snoozed_at_least">Ditunda setidaknya (kali)</string>
     <string name="smart_list_sort_event_date">Tanggal acara</string>
     <string name="smart_list_chip_label">%1$s (%2$d)</string>
+    <string name="smart_list_move_up">Pindahkan ke atas</string>
+    <string name="smart_list_move_down">Pindahkan ke bawah</string>
 </resources>

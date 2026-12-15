@@ -67,6 +67,8 @@ internal fun SmartListEditScreen(
   onDeleteClick: () -> Unit,
   onDeleteConfirmed: () -> Unit,
   onDeleteDismissed: () -> Unit,
+  onMoveUpClick: () -> Unit,
+  onMoveDownClick: () -> Unit,
 ) {
   Scaffold(
     modifier = modifier,
@@ -83,6 +85,20 @@ internal fun SmartListEditScreen(
           )
         },
         actions = {
+          if (state.id != null) {
+            MenuIconButton(
+              icon = AppIcons.Fluent.ArrowUp,
+              contentDescription = stringResource(R.string.smart_list_move_up),
+              enabled = state.canMoveUp,
+              onClick = onMoveUpClick
+            )
+            MenuIconButton(
+              icon = AppIcons.Fluent.ArrowDown,
+              contentDescription = stringResource(R.string.smart_list_move_down),
+              enabled = state.canMoveDown,
+              onClick = onMoveDownClick
+            )
+          }
           if (state.canDelete) {
             MenuIconButton(
               icon = AppIcons.Fluent.Delete,
@@ -374,6 +390,8 @@ private fun SmartListEditScreenPreview() {
       onDeleteClick = {},
       onDeleteConfirmed = {},
       onDeleteDismissed = {},
+      onMoveUpClick = {},
+      onMoveDownClick = {},
     )
   }
 }

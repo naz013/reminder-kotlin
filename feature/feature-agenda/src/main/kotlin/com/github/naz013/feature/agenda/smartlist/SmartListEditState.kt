@@ -31,6 +31,8 @@ internal data class SmartListEditState(
   val hasChecklist: Boolean? = null,
   val snoozedAtLeast: String = "",
   val canDelete: Boolean = false,
+  val canMoveUp: Boolean = false,
+  val canMoveDown: Boolean = false,
   val isDeleteConfirmationVisible: Boolean = false,
   val sliderColors: List<Color> = emptyList(),
   val hapticFeedbackEnabled: Boolean = true

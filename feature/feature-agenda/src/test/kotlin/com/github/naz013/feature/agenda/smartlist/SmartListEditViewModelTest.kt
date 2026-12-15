@@ -39,6 +39,7 @@ class SmartListEditViewModelTest : BaseTest() {
   private val tagRepository = mockk<TagRepository>()
   private val saveSmartListUseCase = mockk<SaveSmartListUseCase>()
   private val deleteSmartListUseCase = mockk<DeleteSmartListUseCase>()
+  private val reorderSmartListsUseCase = mockk<com.github.naz013.logic.reminder.smartlist.ReorderSmartListsUseCase>()
   private val appPreferences = mockk<AppPreferences>()
 
   @Before
@@ -62,6 +63,7 @@ class SmartListEditViewModelTest : BaseTest() {
       tagRepository = tagRepository,
       saveSmartListUseCase = saveSmartListUseCase,
       deleteSmartListUseCase = deleteSmartListUseCase,
+      reorderSmartListsUseCase = reorderSmartListsUseCase,
       appPreferences = appPreferences,
     )
 

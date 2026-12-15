@@ -247,5 +247,7 @@ private fun SmartListEditEntry(key: AgendaNavKey.SmartListEdit, backStack: Mutab
     onDeleteClick = viewModel::onDeleteClick,
     onDeleteConfirmed = viewModel::onDeleteConfirmed,
     onDeleteDismissed = viewModel::onDeleteDismissed,
+    onMoveUpClick = viewModel::onMoveUp,
+    onMoveDownClick = viewModel::onMoveDown,
   )
 }

@@ -1467,4 +1467,6 @@
     <string name="smart_list_snoozed_at_least">Posticipato almeno (volte)</string>
     <string name="smart_list_sort_event_date">Data dell\'evento</string>
     <string name="smart_list_chip_label">%1$s (%2$d)</string>
+    <string name="smart_list_move_up">Sposta su</string>
+    <string name="smart_list_move_down">Sposta giù</string>
 </resources>

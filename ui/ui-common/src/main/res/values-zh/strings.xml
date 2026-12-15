@@ -1447,4 +1447,6 @@
     <string name="smart_list_snoozed_at_least">至少延后（次）</string>
     <string name="smart_list_sort_event_date">事件日期</string>
     <string name="smart_list_chip_label">%1$s (%2$d)</string>
+    <string name="smart_list_move_up">上移</string>
+    <string name="smart_list_move_down">下移</string>
 </resources>
