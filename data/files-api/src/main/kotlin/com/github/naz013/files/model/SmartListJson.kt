@@ -6,7 +6,7 @@ data class SmartListJson(
   @SerializedName("schemaVersion")
   val schemaVersion: String = "v1.0",
   @SerializedName("id")
-  val id: String,
+  val id: String = "",
   @SerializedName("name")
   val name: String = "",
   @SerializedName("icon")

@@ -270,7 +270,7 @@ private fun TagJson.toDomain(): Tag = Tag(
 /** Gson bypasses Kotlin defaults for absent keys, so every field is treated as possibly null. */
 @Suppress("USELESS_ELVIS", "SENSELESS_COMPARISON")
 internal fun SmartListJson.toDomain(): SmartList = SmartList(
-  id = id,
+  id = id.takeUnless { it.isNullOrBlank() } ?: java.util.UUID.randomUUID().toString(),
   name = name ?: "",
   icon = icon ?: "",
   color = color,
