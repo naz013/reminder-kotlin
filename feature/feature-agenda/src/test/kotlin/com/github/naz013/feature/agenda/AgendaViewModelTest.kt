@@ -1187,6 +1187,92 @@ class AgendaViewModelTest : BaseTest() {
     }
 
   @Test
+  fun `pinned custom smart list chips come first, each group sorted by sort order`() =
+    runTest {
+      stubNow(LocalDateTime.of(2026, 8, 3, 1, 0))
+      val unpinnedLate = smartList("unpinned-late", sortOrder = 3)
+      val unpinnedEarly = smartList("unpinned-early", sortOrder = 1)
+      val pinnedLate = smartList("pinned-late", sortOrder = 2, pinned = true)
+      val pinnedEarly = smartList("pinned-early", sortOrder = 0, pinned = true)
+      coEvery { getSmartListRemindersUseCase.counts(any(), any()) } returns emptyMap()
+
+      val vm = viewModelObservingSmartLists(
+        flowOf(listOf(unpinnedLate, pinnedLate, unpinnedEarly, pinnedEarly)),
+      )
+
+      assertEquals(
+        listOf("pinned-early", "pinned-late", "unpinned-early", "unpinned-late"),
+        vm.agendaScreenState.first().customSmartLists.map { it.id },
+      )
+    }
+
+  @Test
+  fun `unpinned custom smart list chips keep sort order when no list is pinned`() =
+    runTest {
+      stubNow(LocalDateTime.of(2026, 8, 3, 1, 0))
+      coEvery { getSmartListRemindersUseCase.counts(any(), any()) } returns emptyMap()
+
+      val vm = viewModelObservingSmartLists(
+        flowOf(
+          listOf(
+            smartList("c", sortOrder = 2),
+            smartList("a", sortOrder = 0),
+            smartList("b", sortOrder = 1),
+          ),
+        ),
+      )
+
+      assertEquals(
+        listOf("a", "b", "c"),
+        vm.agendaScreenState.first().customSmartLists.map { it.id },
+      )
+    }
+
+  @Test
+  fun `pinning a custom smart list does not hide any other chip`() =
+    runTest {
+      stubNow(LocalDateTime.of(2026, 8, 3, 1, 0))
+      coEvery { getSmartListRemindersUseCase.counts(any(), any()) } returns emptyMap()
+
+      val vm = viewModelObservingSmartLists(
+        flowOf(
+          listOf(
+            smartList("pinned", sortOrder = 5, pinned = true),
+            smartList("plain-1", sortOrder = 0),
+            smartList("plain-2", sortOrder = 1),
+          ),
+        ),
+      )
+
+      assertEquals(
+        setOf("pinned", "plain-1", "plain-2"),
+        vm.agendaScreenState.first().customSmartLists.map { it.id }.toSet(),
+      )
+      assertEquals(3, vm.agendaScreenState.first().customSmartLists.size)
+    }
+
+  @Test
+  fun `custom smart list counts stay attached to their own chip after pinned reordering`() =
+    runTest {
+      val now = LocalDateTime.of(2026, 8, 3, 1, 0)
+      stubNow(now)
+      val unpinned = smartList("unpinned", sortOrder = 0)
+      val pinned = smartList("pinned", sortOrder = 1, pinned = true)
+      coEvery { getSmartListRemindersUseCase.counts(any(), now) } returns
+        mapOf("unpinned" to 7, "pinned" to 2)
+
+      val vm = viewModelObservingSmartLists(flowOf(listOf(unpinned, pinned)))
+
+      assertEquals(
+        listOf(
+          SmartListChipItem("pinned", "pinned", 2),
+          SmartListChipItem("unpinned", "unpinned", 7),
+        ),
+        vm.agendaScreenState.first().customSmartLists,
+      )
+    }
+
+  @Test
   fun `smart list counts are computed from local now`() =
     runTest {
       val localNow = LocalDateTime.of(2026, 8, 3, 1, 0)
@@ -1261,7 +1347,8 @@ class AgendaViewModelTest : BaseTest() {
       SmartListReminders(reminders = reminderIds.map { reminderV2(id = it) }, count = reminderIds.size)
   }
 
-  private fun smartList(id: String, sortOrder: Int = 0) = SmartList(id = id, name = id, sortOrder = sortOrder)
+  private fun smartList(id: String, sortOrder: Int = 0, pinned: Boolean = false) =
+    SmartList(id = id, name = id, sortOrder = sortOrder, pinned = pinned)
 
   private fun viewModelObservingSmartLists(smartLists: Flow<List<SmartList>>): AgendaViewModel {
     every { smartListRepository.observeAll() } returns smartLists
