@@ -106,6 +106,17 @@ class EventsWidgetConfigViewModelTest {
   }
 
   @Test
+  fun `falls back to the default option when the saved smart list no longer exists`() = runTest {
+    every { prefsProvider.getSmartListId() } returns "deleted"
+    coEvery { smartListRepository.getAll() } returns listOf(smartList("a"))
+
+    val viewModel = createViewModel()
+
+    assertNull(viewModel.state.value.selectedSmartListId)
+    verify(exactly = 0) { prefsProvider.setSmartListId(any()) }
+  }
+
+  @Test
   fun `confirming after selecting a smart list saves its id and refreshes the events widget`() = runTest {
     coEvery { smartListRepository.getAll() } returns listOf(smartList("a"), smartList("b"))
     val viewModel = createViewModel()

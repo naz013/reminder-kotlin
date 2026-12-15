@@ -56,7 +56,12 @@ internal class EventsWidgetConfigViewModel(
           .sortedWith(compareByDescending<SmartList> { it.pinned }.thenBy { it.sortOrder })
           .map { UiSmartListWidgetOption(id = it.id, name = it.name) }
       }
-      _state.update { it.copy(smartLists = options) }
+      _state.update { current ->
+        current.copy(
+          smartLists = options,
+          selectedSmartListId = current.selectedSmartListId?.takeIf { id -> options.any { it.id == id } }
+        )
+      }
     }
   }
 
