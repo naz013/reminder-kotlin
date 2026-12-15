@@ -24,6 +24,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
@@ -41,6 +42,19 @@ import com.github.naz013.ui.common.compose.foundation.component.FormSwitchItem
 import com.github.naz013.ui.common.compose.foundation.component.IconPicker
 import com.github.naz013.ui.routine.RoutineColorPicker
 import com.github.naz013.ui.routine.RoutineIconSet
+
+const val smartListNameFieldTestTag = "smart_list_name_field"
+const val smartListSaveTestTag = "smart_list_save"
+const val smartListDeleteTestTag = "smart_list_delete"
+const val smartListDeleteConfirmTestTag = "smart_list_delete_confirm"
+
+fun smartListTagChipTestTag(tagId: String): String = "smart_list_tag_chip_$tagId"
+
+fun smartListMinPriorityTestTag(priority: ReminderPriority?): String =
+  "smart_list_min_priority_${priority?.name ?: "ANY"}"
+
+fun smartListMaxPriorityTestTag(priority: ReminderPriority?): String =
+  "smart_list_max_priority_${priority?.name ?: "ANY"}"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -103,13 +117,15 @@ internal fun SmartListEditScreen(
             MenuIconButton(
               icon = AppIcons.Fluent.Delete,
               contentDescription = stringResource(R.string.delete),
-              onClick = onDeleteClick
+              onClick = onDeleteClick,
+              modifier = Modifier.testTag(smartListDeleteTestTag)
             )
           }
           MenuIconButton(
             icon = AppIcons.Fluent.Checkmark,
             contentDescription = stringResource(R.string.save),
-            onClick = onSaveClick
+            onClick = onSaveClick,
+            modifier = Modifier.testTag(smartListSaveTestTag)
           )
         },
         colors = TopAppbarColor
@@ -136,7 +152,9 @@ internal fun SmartListEditScreen(
             null
           },
           singleLine = true,
-          modifier = Modifier.weight(1f)
+          modifier = Modifier
+            .weight(1f)
+            .testTag(smartListNameFieldTestTag)
         )
         IconPicker(
           icons = RoutineIconSet.ALL,
@@ -183,14 +201,16 @@ internal fun SmartListEditScreen(
         options = PRIORITY_OPTIONS,
         selected = state.minPriority,
         label = { stringResource(it.labelRes()) },
-        onSelect = onMinPrioritySelected
+        onSelect = onMinPrioritySelected,
+        chipTestTag = { smartListMinPriorityTestTag(it) }
       )
       FilterLabel(text = stringResource(R.string.smart_list_max_priority))
       ChoiceChipRow(
         options = PRIORITY_OPTIONS,
         selected = state.maxPriority,
         label = { stringResource(it.labelRes()) },
-        onSelect = onMaxPrioritySelected
+        onSelect = onMaxPrioritySelected,
+        chipTestTag = { smartListMaxPriorityTestTag(it) }
       )
       FilterLabel(text = stringResource(R.string.builder_date))
       ChoiceChipRow(
@@ -219,7 +239,10 @@ internal fun SmartListEditScreen(
       onDismissRequest = onDeleteDismissed,
       text = { Text(stringResource(R.string.smart_list_delete_confirm)) },
       confirmButton = {
-        TextButton(onClick = onDeleteConfirmed) { Text(stringResource(R.string.delete)) }
+        TextButton(
+          onClick = onDeleteConfirmed,
+          modifier = Modifier.testTag(smartListDeleteConfirmTestTag)
+        ) { Text(stringResource(R.string.delete)) }
       },
       dismissButton = {
         TextButton(onClick = onDeleteDismissed) { Text(stringResource(R.string.cancel)) }
@@ -258,6 +281,7 @@ private fun MultiChipRow(
   FlowRow(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
     options.forEach { option ->
       FilterChip(
+        modifier = Modifier.testTag(smartListTagChipTestTag(option.id)),
         selected = option.id in selectedIds,
         onClick = { onToggle(option.id) },
         label = { Text(option.title) }
@@ -274,10 +298,12 @@ private fun <T> ChoiceChipRow(
   selected: T,
   label: @Composable (T) -> String,
   onSelect: (T) -> Unit,
+  chipTestTag: (T) -> String? = { null },
 ) {
   FlowRow(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
     options.forEach { option ->
       FilterChip(
+        modifier = chipTestTag(option)?.let { Modifier.testTag(it) } ?: Modifier,
         selected = option == selected,
         onClick = { onSelect(option) },
         label = { Text(label(option)) }

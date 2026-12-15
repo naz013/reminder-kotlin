@@ -12,6 +12,7 @@ import com.github.naz013.repository.HabitCheckInRepository
 import com.github.naz013.repository.HabitRepository
 import com.github.naz013.repository.NoteVersionRepository
 import com.github.naz013.repository.RoutineRepository
+import com.github.naz013.repository.SmartListRepository
 import com.github.naz013.repository.TagAssignmentRepository
 import com.github.naz013.repository.TagRepository
 import com.github.naz013.repository.TagSyncTrigger
@@ -24,6 +25,7 @@ import com.github.naz013.repository.impl.HabitCheckInRepositoryImpl
 import com.github.naz013.repository.impl.HabitRepositoryImpl
 import com.github.naz013.repository.impl.NoteVersionRepositoryImpl
 import com.github.naz013.repository.impl.RoutineRepositoryImpl
+import com.github.naz013.repository.impl.SmartListRepositoryImpl
 import com.github.naz013.repository.impl.TagAssignmentRepositoryImpl
 import com.github.naz013.repository.impl.TagRepositoryImpl
 import org.koin.core.module.Module
@@ -86,5 +88,8 @@ fun testRepositoryModule(context: Context): Module = module {
   }
   factory<RoutineExecutionRepository> {
     RoutineExecutionRepositoryImpl(get<AppDb>().routineExecutionDao(), get())
+  }
+  factory<SmartListRepository> {
+    SmartListRepositoryImpl(get<AppDb>().smartListDao(), get())
   }
 }

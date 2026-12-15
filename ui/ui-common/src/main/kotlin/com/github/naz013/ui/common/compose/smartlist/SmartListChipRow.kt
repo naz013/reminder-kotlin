@@ -12,6 +12,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.github.naz013.ui.common.R
@@ -22,6 +23,12 @@ data class SmartListChipItem(
   val name: String,
   val count: Int,
 )
+
+fun smartListChipTestTag(id: String): String = "smart_list_chip_$id"
+
+fun smartListEditButtonTestTag(id: String): String = "smart_list_edit_$id"
+
+const val smartListAddChipTestTag = "smart_list_add_chip"
 
 /**
  * Chip row for user-defined smart lists: one chip per item (with an edit button) followed by a
@@ -48,6 +55,7 @@ fun SmartListChipRow(
       FilterChip(
         selected = isSelected,
         onClick = { onSelect(item.id) },
+        modifier = Modifier.testTag(smartListChipTestTag(item.id)),
         label = {
           SmartListChipLabel(
             text = stringResource(R.string.smart_list_chip_label, item.name, item.count),
@@ -57,7 +65,9 @@ fun SmartListChipRow(
         trailingIcon = {
           IconButton(
             onClick = { onEdit(item.id) },
-            modifier = Modifier.size(32.dp),
+            modifier = Modifier
+              .size(32.dp)
+              .testTag(smartListEditButtonTestTag(item.id)),
           ) {
             Icon(
               painter = AppIcons.Fluent.Edit,
@@ -71,6 +81,7 @@ fun SmartListChipRow(
     FilterChip(
       selected = false,
       onClick = onAdd,
+      modifier = Modifier.testTag(smartListAddChipTestTag),
       label = { SmartListChipLabel(text = stringResource(R.string.smart_list_new), selected = false) },
       leadingIcon = {
         Icon(
