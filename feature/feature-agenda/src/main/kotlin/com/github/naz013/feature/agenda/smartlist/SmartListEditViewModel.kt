@@ -14,6 +14,7 @@ import com.github.naz013.feature.common.livedata.Event
 import com.github.naz013.feature.common.livedata.emit
 import com.github.naz013.feature.common.viewmodel.mutableLiveEventOf
 import com.github.naz013.logging.Logger
+import com.github.naz013.logic.reminder.smartlist.CanCreateSmartListUseCase
 import com.github.naz013.logic.reminder.smartlist.DeleteSmartListUseCase
 import com.github.naz013.logic.reminder.smartlist.ReorderSmartListsUseCase
 import com.github.naz013.logic.reminder.smartlist.SaveSmartListUseCase
@@ -37,7 +38,8 @@ internal class SmartListEditViewModel(
   private val saveSmartListUseCase: SaveSmartListUseCase,
   private val deleteSmartListUseCase: DeleteSmartListUseCase,
   private val reorderSmartListsUseCase: ReorderSmartListsUseCase,
-  private val appPreferences: AppPreferences
+  private val appPreferences: AppPreferences,
+  private val canCreateSmartListUseCase: CanCreateSmartListUseCase
 ): ViewModel() {
 
   private var original: SmartList? = null
@@ -179,6 +181,13 @@ internal class SmartListEditViewModel(
       return
     }
     viewModelScope.launch(dispatcherProvider.io()) {
+      if (id == null && canCreateSmartListUseCase() == CanCreateSmartListUseCase.Result.LimitReached) {
+        Logger.i(TAG, "Smart list limit reached, routing to Pro")
+        withContext(dispatcherProvider.main()) {
+          navigationEvent.emit(NavigationEvent.OpenProVersion)
+        }
+        return@launch
+      }
       val smartList = buildSmartList(current, name)
       saveSmartListUseCase(smartList)
       withContext(dispatcherProvider.main()) {
@@ -263,6 +272,8 @@ internal class SmartListEditViewModel(
 
   sealed interface NavigationEvent {
     data object Back : NavigationEvent
+
+    data object OpenProVersion : NavigationEvent
 
     data class Deleted(val id: String) : NavigationEvent
   }

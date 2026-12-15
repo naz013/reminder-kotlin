@@ -45,6 +45,7 @@ fun EntryProviderScope<NavKey>.agendaEntries(
   onOpenArchive: () -> Unit,
   onOpenGroups: () -> Unit,
   onOpenTags: () -> Unit,
+  onOpenProVersion: () -> Unit,
 ) {
   entry<AgendaNavKey.List>(
     metadata = ListDetailSceneStrategy.listPane(
@@ -69,9 +70,10 @@ fun EntryProviderScope<NavKey>.agendaEntries(
       onOpenArchive = onOpenArchive,
       onOpenGroups = onOpenGroups,
       onOpenTags = onOpenTags,
+      onOpenProVersion = onOpenProVersion,
     )
   }
-  entry<AgendaNavKey.SmartListEdit> { key -> SmartListEditEntry(key, backStack) }
+  entry<AgendaNavKey.SmartListEdit> { key -> SmartListEditEntry(key, backStack, onOpenProVersion) }
 }
 
 @Composable
@@ -88,6 +90,7 @@ private fun AgendaEntry(
   onOpenArchive: () -> Unit,
   onOpenGroups: () -> Unit,
   onOpenTags: () -> Unit,
+  onOpenProVersion: () -> Unit,
 ) {
   val viewModel = koinViewModel<AgendaViewModel>()
   val permissionRequester = rememberPermissionRequesterRationale()
@@ -155,6 +158,10 @@ private fun AgendaEntry(
         backStack.add(AgendaNavKey.SmartListEdit(event.id))
       }
 
+      AgendaViewModel.NavigationEvent.OpenProVersion -> {
+        onOpenProVersion()
+      }
+
       is AgendaViewModel.NavigationEvent.ShowRescheduleResult -> {
         if (event.canUndo) {
           undoSnackbarDispatcher.showUndoSnackbar(
@@ -215,13 +222,18 @@ private fun AgendaEntry(
 }
 
 @Composable
-private fun SmartListEditEntry(key: AgendaNavKey.SmartListEdit, backStack: MutableList<NavKey>) {
+private fun SmartListEditEntry(
+  key: AgendaNavKey.SmartListEdit,
+  backStack: MutableList<NavKey>,
+  onOpenProVersion: () -> Unit,
+) {
   val viewModel = koinViewModel<SmartListEditViewModel> { parametersOf(key.id) }
 
   viewModel.navigationEvent.ObserveEvent { event ->
     when (event) {
       SmartListEditViewModel.NavigationEvent.Back -> if (backStack.size > 1) backStack.removeLastOrNull()
       is SmartListEditViewModel.NavigationEvent.Deleted -> backStack.popDeleted { it == key }
+      SmartListEditViewModel.NavigationEvent.OpenProVersion -> onOpenProVersion()
     }
   }
 

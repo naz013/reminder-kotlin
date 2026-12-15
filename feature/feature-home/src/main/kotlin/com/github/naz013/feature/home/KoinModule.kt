@@ -60,6 +60,7 @@ val featureHomeModule = module {
       smartListRepository = get(),
       getSmartListRemindersUseCase = get(),
       dateTimeManager = get(),
+      canCreateSmartListUseCase = get(),
     )
   }
   viewModelOf(::DayOverviewViewModel)

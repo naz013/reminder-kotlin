@@ -34,6 +34,10 @@ import com.github.naz013.feature.common.viewmodel.UndoDeleteController
 import com.github.naz013.feature.common.viewmodel.pendingIdsOf
 import com.github.naz013.feature.common.viewmodel.mutableLiveEventOf
 import com.github.naz013.feature.common.viewmodel.stateInWhileSubscribed
+import com.github.naz013.analytics.AnalyticsEventSender
+import com.github.naz013.analytics.Feature
+import com.github.naz013.analytics.FeatureGateTappedEvent
+import com.github.naz013.logic.reminder.smartlist.CanCreateSmartListUseCase
 import com.github.naz013.logic.reminder.smartlist.GetSmartListRemindersUseCase
 import com.github.naz013.logic.reminder.smartlist.ReminderSmartListPredicate
 import com.github.naz013.logic.reminder.smartlist.SmartListFilter
@@ -96,6 +100,8 @@ internal class AgendaViewModel(
   private val restoreReminderStatesUseCase: RestoreReminderStatesUseCase,
   private val smartListRepository: SmartListRepository,
   private val getSmartListRemindersUseCase: GetSmartListRemindersUseCase,
+  private val canCreateSmartListUseCase: CanCreateSmartListUseCase,
+  private val analyticsEventSender: AnalyticsEventSender,
 ) : ViewModel() {
 
   @Volatile
@@ -352,7 +358,17 @@ internal class AgendaViewModel(
   }
 
   fun onAddSmartListClick() {
-    navigationEvent.value = Event(NavigationEvent.OpenSmartListEdit(null))
+    viewModelScope.launch(dispatcherProvider.io()) {
+      val canCreate = canCreateSmartListUseCase() == CanCreateSmartListUseCase.Result.Allowed
+      withContext(dispatcherProvider.main()) {
+        if (canCreate) {
+          navigationEvent.value = Event(NavigationEvent.OpenSmartListEdit(null))
+        } else {
+          analyticsEventSender.send(FeatureGateTappedEvent(Feature.SMART_LIST))
+          navigationEvent.value = Event(NavigationEvent.OpenProVersion)
+        }
+      }
+    }
   }
 
   fun onEditSmartListClick(id: String) {
@@ -719,6 +735,8 @@ internal class AgendaViewModel(
     data class OpenSmartListEdit(
       val id: String?,
     ) : NavigationEvent
+
+    data object OpenProVersion : NavigationEvent
 
     data class RequestGpsPermission(
       val id: String,

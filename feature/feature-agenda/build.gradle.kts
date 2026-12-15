@@ -14,6 +14,7 @@ dependencies {
   implementation(project(":core:platform-common"))
   implementation(project(":core:navigation-api"))
   implementation(project(":core:platform-api"))
+  implementation(project(":core:analytics"))
   implementation(project(":core:date-calculations"))
   implementation(project(":data:repository-api"))
   implementation(project(":ui:ui-common"))

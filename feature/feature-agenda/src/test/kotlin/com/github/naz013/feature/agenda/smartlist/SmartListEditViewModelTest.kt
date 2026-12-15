@@ -8,6 +8,7 @@ import com.github.naz013.domain.smartlist.SmartListCriteria
 import com.github.naz013.domain.smartlist.SmartListDateWindow
 import com.github.naz013.domain.smartlist.SmartListSortMode
 import com.github.naz013.domain.smartlist.TagMatchMode
+import com.github.naz013.logic.reminder.smartlist.CanCreateSmartListUseCase
 import com.github.naz013.logic.reminder.smartlist.DeleteSmartListUseCase
 import com.github.naz013.logic.reminder.smartlist.ReorderSmartListsUseCase
 import com.github.naz013.logic.reminder.smartlist.SaveSmartListUseCase
@@ -42,11 +43,13 @@ class SmartListEditViewModelTest : BaseTest() {
   private val deleteSmartListUseCase = mockk<DeleteSmartListUseCase>()
   private val reorderSmartListsUseCase = mockk<ReorderSmartListsUseCase>()
   private val appPreferences = mockk<AppPreferences>()
+  private val canCreateSmartListUseCase = mockk<CanCreateSmartListUseCase>()
 
   @Before
   override fun setUp() {
     super.setUp()
     every { appPreferences.hapticsEnabled } returns true
+    coEvery { canCreateSmartListUseCase() } returns CanCreateSmartListUseCase.Result.Allowed
     coEvery { groupV2Repository.getAll() } returns emptyList<GroupV2>()
     coEvery { tagRepository.getAll() } returns emptyList<Tag>()
     coEvery { smartListRepository.getAll() } returns emptyList()
@@ -67,6 +70,7 @@ class SmartListEditViewModelTest : BaseTest() {
       deleteSmartListUseCase = deleteSmartListUseCase,
       reorderSmartListsUseCase = reorderSmartListsUseCase,
       appPreferences = appPreferences,
+      canCreateSmartListUseCase = canCreateSmartListUseCase,
     )
 
   private fun captureSavedSmartList(): CapturingSlot<SmartList> {

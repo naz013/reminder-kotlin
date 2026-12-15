@@ -59,6 +59,7 @@ import com.github.naz013.ui.common.theme.ThemeProvider
 import com.github.naz013.ui.tag.TagChipStateAdapter
 import com.github.naz013.datecalc.DateTimeManager
 import com.github.naz013.domain.smartlist.SmartList
+import com.github.naz013.logic.reminder.smartlist.CanCreateSmartListUseCase
 import com.github.naz013.logic.reminder.smartlist.GetSmartListRemindersUseCase
 import com.github.naz013.repository.SmartListRepository
 import com.github.naz013.ui.common.compose.smartlist.SmartListChipItem
@@ -108,6 +109,7 @@ class ScheduleHomeViewModel internal constructor(
   private val smartListRepository: SmartListRepository,
   private val getSmartListRemindersUseCase: GetSmartListRemindersUseCase,
   private val dateTimeManager: DateTimeManager,
+  private val canCreateSmartListUseCase: CanCreateSmartListUseCase,
 ) : ViewModel() {
   private var proTrialJob: Job? = null
   private var smartListChipsJob: Job? = null
@@ -411,7 +413,17 @@ class ScheduleHomeViewModel internal constructor(
 
   fun onAddSmartListClick() {
     Logger.i(TAG, "On add smart list click")
-    event.emit(ViewModelEvent.OpenSmartListEdit(null))
+    viewModelScope.launch(dispatcherProvider.io()) {
+      val canCreate = canCreateSmartListUseCase() == CanCreateSmartListUseCase.Result.Allowed
+      withContext(dispatcherProvider.main()) {
+        if (canCreate) {
+          event.emit(ViewModelEvent.OpenSmartListEdit(null))
+        } else {
+          analyticsEventSender.send(FeatureGateTappedEvent(Feature.SMART_LIST))
+          event.emit(ViewModelEvent.OpenProVersion)
+        }
+      }
+    }
   }
 
   fun onEditSmartListClick(id: String) {

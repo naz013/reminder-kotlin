@@ -28,6 +28,8 @@ import com.github.naz013.domain.reminder.v2.ReminderV2
 import com.github.naz013.domain.sync.SyncState
 import com.github.naz013.logic.reminder.AgendaViewMode
 import com.github.naz013.logic.reminder.ReminderPreferences
+import com.github.naz013.analytics.AnalyticsEventSender
+import com.github.naz013.logic.reminder.smartlist.CanCreateSmartListUseCase
 import com.github.naz013.logic.reminder.smartlist.SmartListFilter
 import com.github.naz013.logic.reminder.usecase.DeleteReminderUseCase
 import com.github.naz013.logic.reminder.smartlist.GetSmartListRemindersUseCase
@@ -102,6 +104,8 @@ class AgendaViewModelTest : BaseTest() {
   private val restoreReminderStatesUseCase = mockk<RestoreReminderStatesUseCase>()
   private val smartListRepository = mockk<SmartListRepository>()
   private val getSmartListRemindersUseCase = mockk<GetSmartListRemindersUseCase>()
+  private val canCreateSmartListUseCase = mockk<CanCreateSmartListUseCase>()
+  private val analyticsEventSender = mockk<AnalyticsEventSender>(relaxed = true)
 
   private lateinit var viewModel: AgendaViewModel
 
@@ -129,6 +133,7 @@ class AgendaViewModelTest : BaseTest() {
     every { tagRepository.observeAll() } returns flowOf(emptyList())
     every { smartListRepository.observeAll() } returns flowOf(emptyList())
     coEvery { getSmartListRemindersUseCase.counts(any(), any()) } returns emptyMap()
+    coEvery { canCreateSmartListUseCase() } returns CanCreateSmartListUseCase.Result.Allowed
     // Echoes the filtered reminders/birthdays back as bare UiAgendaItems keyed by id, so tests can
     // assert on which domain objects survived filtering without depending on real UI formatting.
     every { uiAgendaItemAdapter.convertV2(any(), any(), any(), any()) } answers {
@@ -164,6 +169,8 @@ class AgendaViewModelTest : BaseTest() {
       restoreReminderStatesUseCase = restoreReminderStatesUseCase,
       smartListRepository = smartListRepository,
       getSmartListRemindersUseCase = getSmartListRemindersUseCase,
+      canCreateSmartListUseCase = canCreateSmartListUseCase,
+      analyticsEventSender = analyticsEventSender,
       )
 
     // Construction above already triggered one eager load via init{}. Clear recorded
@@ -531,6 +538,8 @@ class AgendaViewModelTest : BaseTest() {
       restoreReminderStatesUseCase = restoreReminderStatesUseCase,
       smartListRepository = smartListRepository,
       getSmartListRemindersUseCase = getSmartListRemindersUseCase,
+      canCreateSmartListUseCase = canCreateSmartListUseCase,
+      analyticsEventSender = analyticsEventSender,
     )
   }
 
@@ -1376,6 +1385,8 @@ class AgendaViewModelTest : BaseTest() {
       restoreReminderStatesUseCase = restoreReminderStatesUseCase,
       smartListRepository = smartListRepository,
       getSmartListRemindersUseCase = getSmartListRemindersUseCase,
+      canCreateSmartListUseCase = canCreateSmartListUseCase,
+      analyticsEventSender = analyticsEventSender,
     )
   }
 }

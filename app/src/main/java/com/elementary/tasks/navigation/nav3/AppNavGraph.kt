@@ -434,6 +434,7 @@ fun AppNavGraph(initialKeys: List<NavKey> = emptyList(), shouldShowOnboarding: B
             onOpenArchive = { backStack.add(RemindersArchiveNavKey.List) },
             onOpenGroups = { backStack.add(GroupsNavKey.List) },
             onOpenTags = { backStack.add(TagsNavKey.Manage) },
+            onOpenProVersion = { backStack.add(SettingsNavKey.ProVersion) },
           )
           reminderPreviewEntries(
             backStack = backStack,
