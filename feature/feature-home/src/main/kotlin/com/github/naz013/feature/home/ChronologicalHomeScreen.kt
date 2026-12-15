@@ -953,6 +953,7 @@ private fun EventCard(
       .then(
         if (isSelectionMode && isSelectable) Modifier.semantics { selected = event.isSelected } else Modifier,
       ),
+    shape = AppShapes.card,
     colors = CardDefaults.cardColors(containerColor = containerColor),
     border = if (isMarked) BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null,
     elevation = CardDefaults.elevatedCardElevation(
