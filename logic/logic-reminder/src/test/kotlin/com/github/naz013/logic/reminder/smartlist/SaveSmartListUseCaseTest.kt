@@ -17,6 +17,7 @@ import io.mockk.slot
 import io.mockk.verify
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -89,5 +90,33 @@ class SaveSmartListUseCaseTest {
     assertEquals(saved.captured, result)
     assertEquals(1L, result.version)
     assertEquals(SyncState.WaitingForUpload, result.syncState)
+  }
+
+  @Test
+  fun `invoke refreshes the events widget after saving`() = runTest {
+    useCase(SmartList(id = "1"))
+
+    coVerify(exactly = 1) { appWidgetUpdater.updateEventsWidget(any()) }
+  }
+
+  @Test
+  fun `invoke does not refresh the events widget when the repository save throws`() = runTest {
+    coEvery { smartListRepository.save(any()) } throws IllegalStateException("disk full")
+
+    val result = runCatching { useCase(SmartList(id = "1")) }
+
+    assertTrue(result.isFailure)
+    coVerify(exactly = 0) { appWidgetUpdater.updateEventsWidget(any()) }
+  }
+
+  @Test
+  fun `invoke does not refresh the events widget when scheduling the upload throws`() = runTest {
+    every { scheduleBackgroundWorkUseCase(any(), any(), any(), any()) } throws
+      IllegalStateException("work manager unavailable")
+
+    val result = runCatching { useCase(SmartList(id = "1")) }
+
+    assertTrue(result.isFailure)
+    coVerify(exactly = 0) { appWidgetUpdater.updateEventsWidget(any()) }
   }
 }

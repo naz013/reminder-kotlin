@@ -14,6 +14,7 @@ import io.mockk.runs
 import io.mockk.verify
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -68,5 +69,33 @@ class DeleteSmartListUseCaseTest {
     useCase("list-1")
 
     assertEquals(listOf("delete", "schedule"), order)
+  }
+
+  @Test
+  fun `invoke refreshes the events widget after deleting`() = runTest {
+    useCase("list-1")
+
+    coVerify(exactly = 1) { appWidgetUpdater.updateEventsWidget(any()) }
+  }
+
+  @Test
+  fun `invoke does not refresh the events widget when the repository delete throws`() = runTest {
+    coEvery { smartListRepository.delete(any()) } throws IllegalStateException("disk full")
+
+    val result = runCatching { useCase("list-1") }
+
+    assertTrue(result.isFailure)
+    coVerify(exactly = 0) { appWidgetUpdater.updateEventsWidget(any()) }
+  }
+
+  @Test
+  fun `invoke does not refresh the events widget when scheduling the delete work throws`() = runTest {
+    every { scheduleBackgroundWorkUseCase(any(), any(), any(), any()) } throws
+      IllegalStateException("work manager unavailable")
+
+    val result = runCatching { useCase("list-1") }
+
+    assertTrue(result.isFailure)
+    coVerify(exactly = 0) { appWidgetUpdater.updateEventsWidget(any()) }
   }
 }
