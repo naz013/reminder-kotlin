@@ -1,5 +1,6 @@
 package com.github.naz013.feature.agenda
 
+import com.github.naz013.logic.reminder.smartlist.SmartListFilter
 import com.github.naz013.ui.agenda.AgendaCategory
 import com.github.naz013.ui.agenda.UiAgendaHeader
 import com.github.naz013.ui.agenda.UiAgendaItem
@@ -9,7 +10,9 @@ import com.github.naz013.ui.common.text.UiTextFormat
 import com.github.naz013.ui.reminder.UiReminderListActions
 import com.github.naz013.ui.reminder.UiReminderListState
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.threeten.bp.LocalDateTime
 
@@ -85,6 +88,48 @@ class AgendaScreenStateTest {
     val result = state.withoutItems(setOf("r1"))
 
     assertEquals(ListState.Loading, result.listState)
+  }
+
+  @Test
+  fun `hasActiveFilters is false for the default state`() {
+    val state = AgendaScreenState()
+
+    assertFalse(state.hasActiveFilters)
+  }
+
+  @Test
+  fun `hasActiveFilters is true when a category subset is selected`() {
+    val state = AgendaScreenState(selectedCategories = setOf(AgendaCategory.REMINDERS))
+
+    assertTrue(state.hasActiveFilters)
+  }
+
+  @Test
+  fun `hasActiveFilters is true when a smart list is selected`() {
+    val state = AgendaScreenState(selectedSmartList = SmartListFilter.TODAY)
+
+    assertTrue(state.hasActiveFilters)
+  }
+
+  @Test
+  fun `hasActiveFilters is true when a custom smart list is selected`() {
+    val state = AgendaScreenState(selectedCustomSmartListId = "custom-1")
+
+    assertTrue(state.hasActiveFilters)
+  }
+
+  @Test
+  fun `hasActiveFilters is true when a tag is selected`() {
+    val state = AgendaScreenState(selectedTagId = "tag-1")
+
+    assertTrue(state.hasActiveFilters)
+  }
+
+  @Test
+  fun `hasActiveFilters is true when a group is selected`() {
+    val state = AgendaScreenState(selectedGroupId = "group-1")
+
+    assertTrue(state.hasActiveFilters)
   }
 
   private fun readyState(vararg items: UiAgendaItem) = AgendaScreenState(listState = ListState.Ready(items.toList()))
