@@ -9,6 +9,7 @@ import com.github.naz013.ui.agenda.UiAgendaBirthday
 import com.github.naz013.ui.agenda.UiAgendaHeader
 import com.github.naz013.ui.agenda.UiAgendaItem
 import com.github.naz013.ui.agenda.UiAgendaReminder
+import com.github.naz013.ui.common.compose.smartlist.SmartListChipItem
 
 internal data class AgendaScreenState(
   val listState: ListState = ListState.Loading,
@@ -18,7 +19,7 @@ internal data class AgendaScreenState(
   val selectedSmartList: SmartListFilter? = null,
   val selectedTagId: String? = null,
   val selectedGroupId: String? = null,
-  val customSmartLists: List<AgendaSmartListChip> = emptyList(),
+  val customSmartLists: List<SmartListChipItem> = emptyList(),
   val selectedCustomSmartListId: String? = null,
   val availableTags: List<Tag> = emptyList(),
   val availableGroups: List<GroupV2> = emptyList(),
@@ -33,12 +34,6 @@ internal data class AgendaScreenState(
       selectedTagId != null ||
       selectedGroupId != null
 }
-
-internal data class AgendaSmartListChip(
-  val id: String,
-  val name: String,
-  val count: Int,
-)
 
 internal fun AgendaScreenState.withSelectedItem(selectedItemId: String?): AgendaScreenState {
   val ready = listState as? ListState.Ready ?: return this

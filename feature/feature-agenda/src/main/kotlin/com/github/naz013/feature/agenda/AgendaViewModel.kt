@@ -45,6 +45,7 @@ import com.github.naz013.repository.SmartListRepository
 import com.github.naz013.repository.TagAssignmentRepository
 import com.github.naz013.repository.TagRepository
 import com.github.naz013.ui.common.R
+import com.github.naz013.ui.common.compose.smartlist.SmartListChipItem
 import com.github.naz013.ui.agenda.AgendaCategory
 import com.github.naz013.ui.agenda.AgendaMenuAction
 import com.github.naz013.ui.agenda.UiAgendaBirthday
@@ -179,13 +180,13 @@ internal class AgendaViewModel(
     }
   }
 
-  private suspend fun buildSmartListChips(lists: List<SmartList>): List<AgendaSmartListChip> {
-    val sorted = lists.sortedBy { it.sortOrder }
+  private suspend fun buildSmartListChips(lists: List<SmartList>): List<SmartListChipItem> {
+    val sorted = lists.sortedWith(compareByDescending<SmartList> { it.pinned }.thenBy { it.sortOrder })
     val counts = getSmartListRemindersUseCase.counts(sorted, dateTimeManager.getCurrentDateTime())
-    return sorted.map { AgendaSmartListChip(id = it.id, name = it.name, count = counts[it.id] ?: 0) }
+    return sorted.map { SmartListChipItem(id = it.id, name = it.name, count = counts[it.id] ?: 0) }
   }
 
-  private fun applyCustomSmartLists(chips: List<AgendaSmartListChip>) {
+  private fun applyCustomSmartLists(chips: List<SmartListChipItem>) {
     if (selectedCustomSmartListId.value != null && chips.none { it.id == selectedCustomSmartListId.value }) {
       selectedCustomSmartListId.value = null
       _agendaScreenState.update { it.copy(selectedCustomSmartListId = null) }

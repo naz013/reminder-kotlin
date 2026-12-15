@@ -3,6 +3,7 @@ package com.github.naz013.feature.agenda
 import com.github.naz013.common.TextProvider
 import com.github.naz013.logic.birthday.BirthdaySmartListPredicate
 import com.github.naz013.logic.birthday.DeleteBirthdayUseCase
+import com.github.naz013.ui.common.compose.smartlist.SmartListChipItem
 import com.github.naz013.ui.common.text.UiTextElement
 import com.github.naz013.ui.common.text.UiTextFormat
 import com.github.naz013.testing.BaseTest
@@ -1180,7 +1181,7 @@ class AgendaViewModelTest : BaseTest() {
       val vm = viewModelObservingSmartLists(flowOf(listOf(listB, listA)))
 
       assertEquals(
-        listOf(AgendaSmartListChip("list-a", "list-a", 3), AgendaSmartListChip("list-b", "list-b", 0)),
+        listOf(SmartListChipItem("list-a", "list-a", 3), SmartListChipItem("list-b", "list-b", 0)),
         vm.agendaScreenState.first().customSmartLists,
       )
     }

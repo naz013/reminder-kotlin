@@ -28,9 +28,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -78,6 +76,8 @@ import com.github.naz013.ui.common.compose.foundation.component.EmptyState
 import com.github.naz013.ui.common.compose.foundation.component.PopupMenuItem
 import com.github.naz013.ui.common.compose.foundation.component.RescheduleTargetSheet
 import com.github.naz013.ui.common.compose.foundation.component.SearchBar
+import com.github.naz013.ui.common.compose.smartlist.SmartListChipItem
+import com.github.naz013.ui.common.compose.smartlist.SmartListChipRow
 import com.github.naz013.ui.common.icon.DrawableCatalog
 import org.threeten.bp.LocalDateTime
 
@@ -328,7 +328,7 @@ private fun AgendaFilterBottomSheet(
       }
 
       FilterSection(title = stringResource(R.string.smart_lists)) {
-        SmartListChipRow(
+        AgendaSmartListChipRow(
           selected = state.selectedSmartList,
           onSelect = onSmartListSelected,
           customLists = state.customSmartLists,
@@ -582,68 +582,35 @@ private fun AgendaCategory.titleRes(): Int =
     AgendaCategory.BIRTHDAYS -> R.string.birthdays
   }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun SmartListChipRow(
+private fun AgendaSmartListChipRow(
   selected: SmartListFilter?,
   onSelect: (SmartListFilter?) -> Unit,
-  customLists: List<AgendaSmartListChip>,
+  customLists: List<SmartListChipItem>,
   selectedCustomId: String?,
   onCustomSelect: (String?) -> Unit,
   onAddClick: () -> Unit,
   onEditClick: (String) -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  FlowRow(
+  SmartListChipRow(
     modifier = modifier,
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
-  ) {
-    SmartListFilter.entries.forEach { filter ->
-      val isSelected = filter == selected
-      FilterChip(
-        selected = isSelected,
-        onClick = { onSelect(filter) },
-        label = { FilterChipLabel(text = stringResource(filter.titleRes()), selected = isSelected) },
-      )
-    }
-    customLists.forEach { smartList ->
-      val isSelected = smartList.id == selectedCustomId
-      FilterChip(
-        selected = isSelected,
-        onClick = { onCustomSelect(smartList.id) },
-        label = {
-          FilterChipLabel(
-            text = stringResource(R.string.smart_list_chip_label, smartList.name, smartList.count),
-            selected = isSelected,
-          )
-        },
-        trailingIcon = {
-          IconButton(
-            onClick = { onEditClick(smartList.id) },
-            modifier = Modifier.size(32.dp),
-          ) {
-            Icon(
-              painter = AppIcons.Fluent.Edit,
-              contentDescription = stringResource(R.string.smart_list_edit),
-              modifier = Modifier.size(FilterChipDefaults.IconSize),
-            )
-          }
-        },
-      )
-    }
-    FilterChip(
-      selected = false,
-      onClick = onAddClick,
-      label = { FilterChipLabel(text = stringResource(R.string.smart_list_new), selected = false) },
-      leadingIcon = {
-        Icon(
-          painter = AppIcons.Fluent.Add,
-          contentDescription = null,
-          modifier = Modifier.size(FilterChipDefaults.IconSize),
+    items = customLists,
+    selectedId = selectedCustomId,
+    onSelect = onCustomSelect,
+    onAdd = onAddClick,
+    onEdit = onEditClick,
+    leadingContent = {
+      SmartListFilter.entries.forEach { filter ->
+        val isSelected = filter == selected
+        FilterChip(
+          selected = isSelected,
+          onClick = { onSelect(filter) },
+          label = { FilterChipLabel(text = stringResource(filter.titleRes()), selected = isSelected) },
         )
-      },
-    )
-  }
+      }
+    },
+  )
 }
 
 private fun SmartListFilter.titleRes(): Int =
