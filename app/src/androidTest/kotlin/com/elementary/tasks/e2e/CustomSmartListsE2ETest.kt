@@ -158,7 +158,15 @@ class CustomSmartListsE2ETest : KoinTest {
 
   private fun scrollAndClickTag(tag: String) {
     waitForTag(tag)
-    composeRule.onNodeWithTag(tag).performScrollTo().performClick()
+    clickTag(tag)
+  }
+
+  private fun clickTag(tag: String) {
+    waitForTag(tag)
+    val node = composeRule.onNodeWithTag(tag)
+    // Top bar actions and dialog buttons have no scrollable parent, so scrolling is best effort.
+    runCatching { node.performScrollTo() }
+    node.performClick()
     composeRule.waitForIdle()
   }
 
