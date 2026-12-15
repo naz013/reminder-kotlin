@@ -1474,4 +1474,5 @@
     <string name="smart_list_has_checklist">Має чек-лист</string>
     <string name="smart_list_snoozed_at_least">Відкладено щонайменше (разів)</string>
     <string name="smart_list_sort_event_date">Дата події</string>
+    <string name="smart_list_chip_label">%1$s (%2$d)</string>
 </resources>

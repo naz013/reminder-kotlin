@@ -1446,4 +1446,5 @@
     <string name="smart_list_has_checklist">체크리스트 있음</string>
     <string name="smart_list_snoozed_at_least">최소 미룬 횟수</string>
     <string name="smart_list_sort_event_date">이벤트 날짜</string>
+    <string name="smart_list_chip_label">%1$s (%2$d)</string>
 </resources>

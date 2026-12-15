@@ -1446,4 +1446,5 @@
     <string name="smart_list_has_checklist">チェックリストあり</string>
     <string name="smart_list_snoozed_at_least">スヌーズ回数（以上）</string>
     <string name="smart_list_sort_event_date">イベント日</string>
+    <string name="smart_list_chip_label">%1$s (%2$d)</string>
 </resources>

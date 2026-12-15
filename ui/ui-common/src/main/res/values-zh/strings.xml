@@ -1446,4 +1446,5 @@
     <string name="smart_list_has_checklist">有清单</string>
     <string name="smart_list_snoozed_at_least">至少延后（次）</string>
     <string name="smart_list_sort_event_date">事件日期</string>
+    <string name="smart_list_chip_label">%1$s (%2$d)</string>
 </resources>
