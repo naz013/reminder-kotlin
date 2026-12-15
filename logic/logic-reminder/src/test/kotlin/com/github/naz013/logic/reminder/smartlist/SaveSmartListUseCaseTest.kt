@@ -1,5 +1,6 @@
 package com.github.naz013.logic.reminder.smartlist
 
+import com.github.naz013.appwidgets.AppWidgetUpdater
 import com.github.naz013.domain.smartlist.SmartList
 import com.github.naz013.domain.sync.SyncState
 import com.github.naz013.files.DataType
@@ -23,13 +24,19 @@ class SaveSmartListUseCaseTest {
 
   private val smartListRepository = mockk<SmartListRepository>()
   private val scheduleBackgroundWorkUseCase = mockk<ScheduleBackgroundWorkUseCase>()
+  private val appWidgetUpdater = mockk<AppWidgetUpdater>()
 
-  private val useCase = SaveSmartListUseCase(smartListRepository, scheduleBackgroundWorkUseCase)
+  private val useCase = SaveSmartListUseCase(
+    smartListRepository,
+    scheduleBackgroundWorkUseCase,
+    appWidgetUpdater
+  )
 
   @Before
   fun setUp() {
     coEvery { smartListRepository.save(any()) } just runs
     every { scheduleBackgroundWorkUseCase(any(), any(), any(), any()) } returns null
+    coEvery { appWidgetUpdater.updateEventsWidget(any()) } just runs
   }
 
   @Test

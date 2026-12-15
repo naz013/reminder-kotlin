@@ -1,5 +1,6 @@
 package com.github.naz013.logic.reminder.smartlist
 
+import com.github.naz013.appwidgets.AppWidgetUpdater
 import com.github.naz013.files.DataType
 import com.github.naz013.logic.schedule.ScheduleBackgroundWorkUseCase
 import com.github.naz013.logic.schedule.WorkType
@@ -20,13 +21,19 @@ class DeleteSmartListUseCaseTest {
 
   private val smartListRepository = mockk<SmartListRepository>()
   private val scheduleBackgroundWorkUseCase = mockk<ScheduleBackgroundWorkUseCase>()
+  private val appWidgetUpdater = mockk<AppWidgetUpdater>()
 
-  private val useCase = DeleteSmartListUseCase(smartListRepository, scheduleBackgroundWorkUseCase)
+  private val useCase = DeleteSmartListUseCase(
+    smartListRepository,
+    scheduleBackgroundWorkUseCase,
+    appWidgetUpdater
+  )
 
   @Before
   fun setUp() {
     coEvery { smartListRepository.delete(any()) } just runs
     every { scheduleBackgroundWorkUseCase(any(), any(), any(), any()) } returns null
+    coEvery { appWidgetUpdater.updateEventsWidget(any()) } just runs
   }
 
   @Test
