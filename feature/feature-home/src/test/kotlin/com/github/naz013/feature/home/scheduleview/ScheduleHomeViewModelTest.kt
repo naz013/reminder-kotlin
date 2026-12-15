@@ -15,7 +15,7 @@ import com.github.naz013.feature.home.TimeSection
 import com.github.naz013.feature.home.TodaySchedule
 import com.github.naz013.feature.home.events
 import com.github.naz013.feature.home.withSelectedEvent
-import com.github.naz013.testing.mockDispatcherProvider
+import com.github.naz013.feature.common.coroutine.DispatcherProvider
 import com.github.naz013.analytics.AnalyticsEventSender
 import com.github.naz013.analytics.Feature
 import com.github.naz013.analytics.FeatureGateTappedEvent
@@ -29,6 +29,7 @@ import com.github.naz013.legal.LegalDocumentRepository
 import com.github.naz013.legal.LegalDocumentType
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.slot
 import io.mockk.Runs
 import io.mockk.every
 import io.mockk.just
@@ -74,7 +75,13 @@ import com.github.naz013.logic.reminder.usecase.RestoreReminderStatesUseCase
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import com.github.naz013.logic.reminder.smartlist.SmartListReminders
+import com.github.naz013.domain.smartlist.SmartList
+import com.github.naz013.ui.common.compose.smartlist.SmartListChipItem
 import org.threeten.bp.LocalDateTime
 import org.junit.Before
 import org.junit.Test
@@ -150,40 +157,7 @@ class ScheduleHomeViewModelTest : BaseTest() {
       "${secondArg<Int>()} $label"
     }
 
-    viewModel =
-      ScheduleHomeViewModel(
-        dispatcherProvider = mockDispatcherProvider(),
-        observeTodayScheduleUseCase = observeTodayScheduleUseCase,
-        todayItemHomeEventMapper = todayItemHomeEventMapper,
-        getTimeSectionsUseCase = getTimeSectionsUseCase,
-        getGreetingTextUseCase = getGreetingTextUseCase,
-        googleTasksAuthManager = googleTasksAuthManager,
-        getNavigationItemsUseCase = getNavigationItemsUseCase,
-        homePreferences = homePreferences,
-        featureFlags = featureFlags,
-        whatsNewManager = whatsNewManager,
-        analyticsEventSender = analyticsEventSender,
-        legalDocumentRepository = legalDocumentRepository,
-        buildInfo = buildInfo,
-        textProvider = textProvider,
-        hasAnyUserContentUseCase = hasAnyUserContentUseCase,
-        proTrialController = proTrialController,
-        rescheduleRemindersUseCase = rescheduleRemindersUseCase,
-        restoreReminderStatesUseCase = restoreReminderStatesUseCase,
-        reminderV2Repository = reminderV2Repository,
-        completeReminderUseCase = completeReminderUseCase,
-        moveReminderToArchiveUseCase = moveReminderToArchiveUseCase,
-        deleteReminderUseCase = deleteReminderUseCase,
-        groupV2Repository = groupV2Repository,
-        tagRepository = tagRepository,
-        themeProvider = themeProvider,
-        tagChipStateAdapter = tagChipStateAdapter,
-        saveReminderUseCase = saveReminderUseCase,
-        toggleTagAssignmentUseCase = toggleTagAssignmentUseCase,
-        smartListRepository = smartListRepository,
-        getSmartListRemindersUseCase = getSmartListRemindersUseCase,
-        dateTimeManager = dateTimeManager,
-      )
+    viewModel = newViewModel(defaultDispatcher = Dispatchers.Unconfined)
   }
 
   @Test
@@ -1467,6 +1441,344 @@ class ScheduleHomeViewModelTest : BaseTest() {
     bucket: TodayBucket,
     dateTime: LocalDateTime,
   ) = TodayItem.Birthday(Birthday(uuId = id, name = id, syncState = SyncState.Synced), dateTime, bucket)
+
+  @Test
+  fun `onSmartListSelected selects the list and a second tap on the same chip clears it`() =
+    runTest {
+      stubSchedule(listOf(overdueReminder("late")))
+      stubSmartListMembers("work", "late")
+      val states = mutableListOf<HomeScreenState>()
+      val job = launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.state.toList(states) }
+
+      viewModel.onSmartListSelected("work")
+      val selected = states.last().selectedSmartListId
+      viewModel.onSmartListSelected("work")
+      val cleared = states.last().selectedSmartListId
+      job.cancel()
+
+      assertEquals("work", selected)
+      assertNull(cleared)
+    }
+
+  @Test
+  fun `selected smart list keeps only its reminders and hides birthdays, calendar events and tasks`() =
+    runTest {
+      val member = upcomingReminder("member")
+      val other = upcomingReminder("other")
+      val late = overdueReminder("late")
+      stubMixedSchedule(
+        listOf(
+          member,
+          other,
+          late,
+          birthdayItem("bday", TodayBucket.Anytime, NOW.toLocalDate().atStartOfDay()),
+          calendarItem("cal", TodayBucket.AllDay),
+          taskItem("task", TodayBucket.Anytime),
+        )
+      )
+      stubSmartListMembers("work", "member", "late")
+      val states = mutableListOf<HomeScreenState>()
+      val job = launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.state.toList(states) }
+
+      viewModel.onSmartListSelected("work")
+      job.cancel()
+
+      val schedule = (states.last().listState as ListState.Ready).schedule
+      assertEquals(listOf("member"), schedule.upcomingTimed.map { it.event.id })
+      assertEquals(listOf("late"), schedule.overdue.map { it.id })
+      assertTrue(schedule.allDay.isEmpty())
+      assertTrue(schedule.anytime.isEmpty())
+    }
+
+  @Test
+  fun `day summary counts only the selected smart list reminders once a list is selected`() =
+    runTest {
+      stubMixedSchedule(
+        listOf(
+          upcomingReminder("a"),
+          upcomingReminder("b"),
+          birthdayItem("bday", TodayBucket.Anytime, NOW.toLocalDate().atStartOfDay()),
+        )
+      )
+      stubSmartListMembers("work", "a")
+      val states = mutableListOf<HomeScreenState>()
+      val job = launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.state.toList(states) }
+      val unfiltered = states.last().daySummary
+
+      viewModel.onSmartListSelected("work")
+      job.cancel()
+
+      assertEquals("3 left", unfiltered)
+      assertEquals("1 left", states.last().daySummary)
+    }
+
+  @Test
+  fun `selected smart list with no matching reminders shows the no-matches empty state`() =
+    runTest {
+      stubMixedSchedule(listOf(birthdayItem("bday", TodayBucket.Anytime, NOW.toLocalDate().atStartOfDay())))
+      stubSmartListMembers("work")
+      val states = mutableListOf<HomeScreenState>()
+      val job = launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.state.toList(states) }
+
+      viewModel.onSmartListSelected("work")
+      job.cancel()
+
+      assertEquals(ListState.Empty(EmptyKind.NoSmartListMatches), states.last().listState)
+      assertEquals("", states.last().daySummary)
+    }
+
+  @Test
+  fun `selected smart list whose lookup returns null clears the selection and shows the unfiltered list`() =
+    runTest {
+      stubMixedSchedule(
+        listOf(
+          upcomingReminder("a"),
+          birthdayItem("bday", TodayBucket.Anytime, NOW.toLocalDate().atStartOfDay()),
+        )
+      )
+      coEvery { getSmartListRemindersUseCase(any<String>(), any()) } returns null
+      val states = mutableListOf<HomeScreenState>()
+      val job = launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.state.toList(states) }
+
+      viewModel.onSmartListSelected("gone")
+      job.cancel()
+
+      assertNull(states.last().selectedSmartListId)
+      assertTrue(states.last().listState is ListState.Ready)
+      assertEquals("2 left", states.last().daySummary)
+    }
+
+  @Test
+  fun `smart list lookup uses the current date time from the date time manager`() =
+    runTest {
+      stubSchedule(emptyList())
+      stubSmartListMembers("work")
+      val job = launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.state.toList(mutableListOf()) }
+
+      viewModel.onSmartListSelected("work")
+      job.cancel()
+
+      coVerify { getSmartListRemindersUseCase("work", LocalDateTime.of(2026, 8, 2, 12, 0)) }
+    }
+
+  @Test
+  fun `selection clears when the selected smart list disappears from the chips`() =
+    runTest {
+      val lists = MutableStateFlow(listOf(smartList("work", "Work"), smartList("home", "Home")))
+      every { smartListRepository.observeAll() } returns lists
+      stubSchedule(listOf(upcomingReminder("a")))
+      stubSmartListMembers("work", "a")
+      viewModel = newViewModel(defaultDispatcher = StandardTestDispatcher(testScheduler))
+      val states = mutableListOf<HomeScreenState>()
+      val job = launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.state.toList(states) }
+      testScheduler.advanceUntilIdle()
+
+      viewModel.onSmartListSelected("work")
+      testScheduler.advanceUntilIdle()
+      val selectedBefore = states.last().selectedSmartListId
+      lists.value = listOf(smartList("home", "Home"))
+      testScheduler.advanceUntilIdle()
+      job.cancel()
+
+      assertEquals("work", selectedBefore)
+      assertNull(states.last().selectedSmartListId)
+      assertEquals(listOf("home"), states.last().smartListChips.map { it.id })
+    }
+
+  @Test
+  fun `onAddSmartListClick posts OpenSmartListEdit without an id`() {
+    viewModel.onAddSmartListClick()
+
+    assertEquals(
+      ScheduleHomeViewModel.ViewModelEvent.OpenSmartListEdit(null),
+      viewModel.event.value?.peekContent(),
+    )
+  }
+
+  @Test
+  fun `onEditSmartListClick posts OpenSmartListEdit with the smart list id`() {
+    viewModel.onEditSmartListClick("work")
+
+    assertEquals(
+      ScheduleHomeViewModel.ViewModelEvent.OpenSmartListEdit("work"),
+      viewModel.event.value?.peekContent(),
+    )
+  }
+
+  @Test
+  fun `smart list chips are sorted pinned first then by sort order and carry their counts`() =
+    runTest {
+      every { smartListRepository.observeAll() } returns
+        MutableStateFlow(
+          listOf(
+            smartList("a", "Alpha", sortOrder = 2),
+            smartList("b", "Beta", pinned = true, sortOrder = 5),
+            smartList("c", "Gamma", sortOrder = 1),
+          )
+        )
+      val sortedArg = slot<List<SmartList>>()
+      coEvery { getSmartListRemindersUseCase.counts(capture(sortedArg), any()) } returns
+        mapOf("a" to 7, "b" to 3)
+      viewModel = newViewModel(defaultDispatcher = StandardTestDispatcher(testScheduler))
+      val states = mutableListOf<HomeScreenState>()
+      val job = launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.state.toList(states) }
+      testScheduler.advanceUntilIdle()
+      job.cancel()
+
+      assertEquals(
+        listOf(
+          SmartListChipItem(id = "b", name = "Beta", count = 3),
+          SmartListChipItem(id = "c", name = "Gamma", count = 0),
+          SmartListChipItem(id = "a", name = "Alpha", count = 7),
+        ),
+        states.last().smartListChips,
+      )
+      assertEquals(listOf("b", "c", "a"), sortedArg.captured.map { it.id })
+    }
+
+  @Test
+  fun `smart list chip counts wait for 200 ms of quiet after reminder changes`() =
+    runTest {
+      val reminders = MutableStateFlow<List<ReminderV2>>(emptyList())
+      every { reminderV2Repository.observeByRemovedStatus(false) } returns reminders
+      every { smartListRepository.observeAll() } returns
+        MutableStateFlow(listOf(smartList("a", "Alpha")))
+      viewModel = newViewModel(defaultDispatcher = StandardTestDispatcher(testScheduler))
+      val job = launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.state.toList(mutableListOf()) }
+
+      testScheduler.advanceTimeBy(199)
+      coVerify(exactly = 0) { getSmartListRemindersUseCase.counts(any(), any()) }
+      testScheduler.advanceTimeBy(1)
+      testScheduler.runCurrent()
+      coVerify(exactly = 1) { getSmartListRemindersUseCase.counts(any(), any()) }
+
+      reminders.value = listOf(reminderV2("r1", null, 1L))
+      testScheduler.advanceTimeBy(100)
+      reminders.value = listOf(reminderV2("r1", null, 2L))
+      testScheduler.advanceTimeBy(199)
+      coVerify(exactly = 1) { getSmartListRemindersUseCase.counts(any(), any()) }
+      testScheduler.advanceTimeBy(1)
+      testScheduler.runCurrent()
+      job.cancel()
+
+      coVerify(exactly = 2) { getSmartListRemindersUseCase.counts(any(), any()) }
+    }
+
+  @Test
+  fun `smart list chip counts are not recomputed when the today schedule emits a new snapshot`() =
+    runTest {
+      val schedule = MutableStateFlow(TodaySnapshot(emptyList(), NOW))
+      every { observeTodayScheduleUseCase() } returns schedule
+      every { smartListRepository.observeAll() } returns
+        MutableStateFlow(listOf(smartList("a", "Alpha")))
+      viewModel = newViewModel(defaultDispatcher = StandardTestDispatcher(testScheduler))
+      val job = launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.state.toList(mutableListOf()) }
+      testScheduler.advanceUntilIdle()
+
+      schedule.value = TodaySnapshot(listOf(overdueReminder("late")), NOW.plusMinutes(1))
+      testScheduler.advanceUntilIdle()
+      job.cancel()
+
+      coVerify(exactly = 1) { getSmartListRemindersUseCase.counts(any(), any()) }
+    }
+
+  private fun newViewModel(defaultDispatcher: CoroutineDispatcher): ScheduleHomeViewModel {
+    val dispatcherProvider = mockk<DispatcherProvider> {
+      every { default() } returns defaultDispatcher
+      every { io() } returns Dispatchers.Unconfined
+      every { main() } returns Dispatchers.Unconfined
+    }
+    return ScheduleHomeViewModel(
+      dispatcherProvider = dispatcherProvider,
+      observeTodayScheduleUseCase = observeTodayScheduleUseCase,
+      todayItemHomeEventMapper = todayItemHomeEventMapper,
+      getTimeSectionsUseCase = getTimeSectionsUseCase,
+      getGreetingTextUseCase = getGreetingTextUseCase,
+      googleTasksAuthManager = googleTasksAuthManager,
+      getNavigationItemsUseCase = getNavigationItemsUseCase,
+      homePreferences = homePreferences,
+      featureFlags = featureFlags,
+      whatsNewManager = whatsNewManager,
+      analyticsEventSender = analyticsEventSender,
+      legalDocumentRepository = legalDocumentRepository,
+      buildInfo = buildInfo,
+      textProvider = textProvider,
+      hasAnyUserContentUseCase = hasAnyUserContentUseCase,
+      proTrialController = proTrialController,
+      rescheduleRemindersUseCase = rescheduleRemindersUseCase,
+      restoreReminderStatesUseCase = restoreReminderStatesUseCase,
+      reminderV2Repository = reminderV2Repository,
+      completeReminderUseCase = completeReminderUseCase,
+      moveReminderToArchiveUseCase = moveReminderToArchiveUseCase,
+      deleteReminderUseCase = deleteReminderUseCase,
+      groupV2Repository = groupV2Repository,
+      tagRepository = tagRepository,
+      themeProvider = themeProvider,
+      tagChipStateAdapter = tagChipStateAdapter,
+      saveReminderUseCase = saveReminderUseCase,
+      toggleTagAssignmentUseCase = toggleTagAssignmentUseCase,
+      smartListRepository = smartListRepository,
+      getSmartListRemindersUseCase = getSmartListRemindersUseCase,
+      dateTimeManager = dateTimeManager,
+    )
+  }
+
+  private fun stubSmartListMembers(smartListId: String, vararg reminderIds: String) {
+    coEvery { getSmartListRemindersUseCase(smartListId, any()) } returns
+      SmartListReminders(
+        reminders = reminderIds.map { reminderV2(it, groupId = null, version = 1L) },
+        count = reminderIds.size,
+      )
+  }
+
+  private fun smartList(id: String, name: String, pinned: Boolean = false, sortOrder: Int = 0) =
+    SmartList(id = id, name = name, pinned = pinned, sortOrder = sortOrder)
+
+  private fun stubMixedSchedule(items: List<TodayItem>) {
+    every { observeTodayScheduleUseCase() } returns flowOf(TodaySnapshot(items, NOW))
+    coEvery { todayItemHomeEventMapper(any(), any()) } answers {
+      firstArg<List<TodayItem>>().map { typedHomeEvent(it.id, it.eventType()) }
+    }
+    every { getTimeSectionsUseCase(any()) } answers {
+      firstArg<List<HomeEvent>>().map { TimeSection(time = "t", event = it) }
+    }
+  }
+
+  private fun TodayItem.eventType(): HomeEvent.EventType =
+    when (this) {
+      is TodayItem.Reminder -> HomeEvent.EventType.Reminder
+      is TodayItem.Birthday -> HomeEvent.EventType.Birthday
+      is TodayItem.CalendarEvent -> HomeEvent.EventType.CalendarEvent
+      is TodayItem.Task -> HomeEvent.EventType.Task
+    }
+
+  private fun typedHomeEvent(id: String, type: HomeEvent.EventType) =
+    HomeEvent(
+      id = id,
+      text = null,
+      description = null,
+      groupName = null,
+      remaining = null,
+      color = androidx.compose.ui.graphics.Color.Black,
+      action = null,
+      date = NOW.toLocalDate(),
+      time = NOW.toLocalTime(),
+      type = type,
+    )
+
+  private fun calendarItem(id: String, bucket: TodayBucket): TodayItem =
+    mockk<TodayItem.CalendarEvent>(relaxed = true) {
+      every { this@mockk.id } returns id
+      every { this@mockk.bucket } returns bucket
+      every { dateTime } returns NOW.toLocalDate().atStartOfDay()
+    }
+
+  private fun taskItem(id: String, bucket: TodayBucket): TodayItem =
+    mockk<TodayItem.Task>(relaxed = true) {
+      every { this@mockk.id } returns id
+      every { this@mockk.bucket } returns bucket
+      every { dateTime } returns NOW.toLocalDate().atStartOfDay()
+    }
 
   companion object {
     private val NOW = LocalDateTime.of(2026, 7, 15, 12, 0)
