@@ -133,6 +133,7 @@ val featureSettingsModule = module {
       googleCalendarEventRepository = get(),
       pomodoroSessionRepository = get(),
       habitRepository = get(),
+      smartListRepository = get(),
     )
   }
   viewModelOf(::ObjectExportViewModel)
