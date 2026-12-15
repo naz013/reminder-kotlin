@@ -40,6 +40,13 @@ internal class SmartListRepositoryImpl(
     tableChangeNotifier.notify(table)
   }
 
+  override suspend fun saveAll(lists: List<SmartList>) {
+    if (lists.isEmpty()) return
+    Logger.d(TAG, "Save smart lists: ${lists.size}")
+    dao.insertAll(lists.map { it.toEntity() })
+    tableChangeNotifier.notify(table)
+  }
+
   override suspend fun delete(id: String) {
     Logger.d(TAG, "Delete smart list: $id")
     dao.delete(id)

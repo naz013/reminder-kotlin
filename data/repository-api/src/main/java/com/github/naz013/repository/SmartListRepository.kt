@@ -15,6 +15,8 @@ interface SmartListRepository {
 
   suspend fun save(smartList: SmartList)
 
+  suspend fun saveAll(lists: List<SmartList>)
+
   suspend fun delete(id: String)
 
   suspend fun deleteAll()

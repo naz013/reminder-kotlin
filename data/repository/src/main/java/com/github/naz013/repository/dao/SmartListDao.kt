@@ -25,6 +25,9 @@ internal interface SmartListDao {
   @Insert(onConflict = OnConflictStrategy.REPLACE)
   fun insert(smartList: SmartListEntity)
 
+  @Insert(onConflict = OnConflictStrategy.REPLACE)
+  fun insertAll(smartLists: List<SmartListEntity>)
+
   @Query("DELETE FROM SmartList WHERE id=:id")
   fun delete(id: String)
 

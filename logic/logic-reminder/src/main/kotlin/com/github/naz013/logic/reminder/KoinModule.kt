@@ -42,6 +42,7 @@ import com.github.naz013.logic.reminder.usecase.google.SaveReminderToGoogleTasks
 import com.github.naz013.logic.reminder.today.GetTodayScheduleUseCase
 import com.github.naz013.logic.reminder.smartlist.DeleteSmartListUseCase
 import com.github.naz013.logic.reminder.smartlist.GetSmartListRemindersUseCase
+import com.github.naz013.logic.reminder.smartlist.ReorderSmartListsUseCase
 import com.github.naz013.logic.reminder.smartlist.SaveSmartListUseCase
 import org.koin.core.module.dsl.factoryOf
 import org.koin.dsl.module
@@ -95,6 +96,7 @@ val logicReminderModule = module {
   factoryOf(::GetSmartListRemindersUseCase)
   factoryOf(::SaveSmartListUseCase)
   factoryOf(::DeleteSmartListUseCase)
+  factoryOf(::ReorderSmartListsUseCase)
 
   factory { SnoozeReminderUseCaseImpl(get(), get(), get(), get(), get(), lazy { get() }) as SnoozeReminderUseCase }
   factory { SnoozePresetResolver() }
