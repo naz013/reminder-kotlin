@@ -192,7 +192,8 @@ enum class Feature(val value: String) {
   POMODORO("pomodoro"),
   QUICK_ADD("quick_add"),
   WORKFLOWS("workflows"),
-  GLOBAL_SEARCH("global_search")
+  GLOBAL_SEARCH("global_search"),
+  SMART_LIST("smart_list")
 }
 
 enum class Screen(val value: String) {

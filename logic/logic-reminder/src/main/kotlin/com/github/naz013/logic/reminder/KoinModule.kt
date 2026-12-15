@@ -40,6 +40,7 @@ import com.github.naz013.logic.reminder.usecase.UpdatePermanentReminderNotificat
 import com.github.naz013.logic.reminder.usecase.google.SaveReminderToGoogleCalendarUseCase
 import com.github.naz013.logic.reminder.usecase.google.SaveReminderToGoogleTasksUseCase
 import com.github.naz013.logic.reminder.today.GetTodayScheduleUseCase
+import com.github.naz013.logic.reminder.smartlist.CanCreateSmartListUseCase
 import com.github.naz013.logic.reminder.smartlist.DeleteSmartListUseCase
 import com.github.naz013.logic.reminder.smartlist.GetSmartListRemindersUseCase
 import com.github.naz013.logic.reminder.smartlist.ReorderSmartListsUseCase
@@ -97,6 +98,7 @@ val logicReminderModule = module {
   factoryOf(::SaveSmartListUseCase)
   factoryOf(::DeleteSmartListUseCase)
   factoryOf(::ReorderSmartListsUseCase)
+  factoryOf(::CanCreateSmartListUseCase)
 
   factory { SnoozeReminderUseCaseImpl(get(), get(), get(), get(), get(), lazy { get() }) as SnoozeReminderUseCase }
   factory { SnoozePresetResolver() }
