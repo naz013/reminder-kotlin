@@ -28,9 +28,11 @@ import com.github.naz013.logic.reminder.AgendaViewMode
 import com.github.naz013.logic.reminder.ReminderPreferences
 import com.github.naz013.logic.reminder.smartlist.SmartListFilter
 import com.github.naz013.logic.reminder.usecase.DeleteReminderUseCase
+import com.github.naz013.logic.reminder.smartlist.GetSmartListRemindersUseCase
 import com.github.naz013.repository.BirthdayRepository
 import com.github.naz013.repository.GroupV2Repository
 import com.github.naz013.repository.ReminderV2Repository
+import com.github.naz013.repository.SmartListRepository
 import com.github.naz013.repository.TagAssignmentRepository
 import com.github.naz013.repository.TagRepository
 import com.github.naz013.ui.agenda.AgendaCategory
@@ -92,6 +94,8 @@ class AgendaViewModelTest : BaseTest() {
   private val pendingDeleteCoordinator = mockk<PendingDeleteCoordinator>(relaxed = true)
   private val rescheduleRemindersUseCase = mockk<RescheduleRemindersUseCase>()
   private val restoreReminderStatesUseCase = mockk<RestoreReminderStatesUseCase>()
+  private val smartListRepository = mockk<SmartListRepository>()
+  private val getSmartListRemindersUseCase = mockk<GetSmartListRemindersUseCase>()
 
   private lateinit var viewModel: AgendaViewModel
 
@@ -117,6 +121,8 @@ class AgendaViewModelTest : BaseTest() {
     every { birthdayRepository.observeAll() } returns flowOf(emptyList())
     every { groupV2Repository.observeAll() } returns flowOf(emptyList())
     every { tagRepository.observeAll() } returns flowOf(emptyList())
+    every { smartListRepository.observeAll() } returns flowOf(emptyList())
+    coEvery { getSmartListRemindersUseCase.counts(any(), any()) } returns emptyMap()
     // Echoes the filtered reminders/birthdays back as bare UiAgendaItems keyed by id, so tests can
     // assert on which domain objects survived filtering without depending on real UI formatting.
     every { uiAgendaItemAdapter.convertV2(any(), any(), any(), any()) } answers {
@@ -150,6 +156,8 @@ class AgendaViewModelTest : BaseTest() {
       pendingDeleteCoordinator = pendingDeleteCoordinator,
       rescheduleRemindersUseCase = rescheduleRemindersUseCase,
       restoreReminderStatesUseCase = restoreReminderStatesUseCase,
+      smartListRepository = smartListRepository,
+      getSmartListRemindersUseCase = getSmartListRemindersUseCase,
       )
 
     // Construction above already triggered one eager load via init{}. Clear recorded
@@ -515,6 +523,8 @@ class AgendaViewModelTest : BaseTest() {
       pendingDeleteCoordinator = pendingDeleteCoordinator,
       rescheduleRemindersUseCase = rescheduleRemindersUseCase,
       restoreReminderStatesUseCase = restoreReminderStatesUseCase,
+      smartListRepository = smartListRepository,
+      getSmartListRemindersUseCase = getSmartListRemindersUseCase,
     )
   }
 

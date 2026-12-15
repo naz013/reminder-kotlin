@@ -18,11 +18,19 @@ internal data class AgendaScreenState(
   val selectedSmartList: SmartListFilter? = null,
   val selectedTagId: String? = null,
   val selectedGroupId: String? = null,
+  val customSmartLists: List<AgendaSmartListChip> = emptyList(),
+  val selectedCustomSmartListId: String? = null,
   val availableTags: List<Tag> = emptyList(),
   val availableGroups: List<GroupV2> = emptyList(),
   val todayScrollTargetId: String? = null,
   val selectedCount: Int = 0,
   val viewMode: AgendaViewMode = AgendaViewMode.LIST,
+)
+
+internal data class AgendaSmartListChip(
+  val id: String,
+  val name: String,
+  val count: Int,
 )
 
 internal fun AgendaScreenState.withSelectedItem(selectedItemId: String?): AgendaScreenState {

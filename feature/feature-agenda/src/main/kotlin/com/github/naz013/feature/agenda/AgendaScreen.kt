@@ -9,7 +9,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -27,6 +29,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -85,6 +89,9 @@ internal fun AgendaScreen(
   onSearchQueryChange: (String) -> Unit,
   onCategoryToggle: (AgendaCategory) -> Unit,
   onSmartListSelected: (SmartListFilter?) -> Unit,
+  onCustomSmartListSelected: (String?) -> Unit,
+  onAddSmartListClick: () -> Unit,
+  onEditSmartListClick: (String) -> Unit,
   onTagFilterSelected: (String?) -> Unit,
   onGroupFilterSelected: (String?) -> Unit,
   onAddReminderClick: () -> Unit,
@@ -139,6 +146,7 @@ internal fun AgendaScreen(
   }
   val hasActiveFilters = state.selectedCategories != AgendaCategory.entries.toSet() ||
     state.selectedSmartList != null ||
+    state.selectedCustomSmartListId != null ||
     state.selectedTagId != null ||
     state.selectedGroupId != null
   val isSelectionMode = state.selectedCount > 0
@@ -263,6 +271,15 @@ internal fun AgendaScreen(
       onDismissRequest = { showFilterSheet = false },
       onCategoryToggle = onCategoryToggle,
       onSmartListSelected = onSmartListSelected,
+      onCustomSmartListSelected = onCustomSmartListSelected,
+      onAddSmartListClick = {
+        showFilterSheet = false
+        onAddSmartListClick()
+      },
+      onEditSmartListClick = {
+        showFilterSheet = false
+        onEditSmartListClick(it)
+      },
       onTagFilterSelected = onTagFilterSelected,
       onGroupFilterSelected = onGroupFilterSelected,
     )
@@ -294,6 +311,9 @@ private fun AgendaFilterBottomSheet(
   onDismissRequest: () -> Unit,
   onCategoryToggle: (AgendaCategory) -> Unit,
   onSmartListSelected: (SmartListFilter?) -> Unit,
+  onCustomSmartListSelected: (String?) -> Unit,
+  onAddSmartListClick: () -> Unit,
+  onEditSmartListClick: (String) -> Unit,
   onTagFilterSelected: (String?) -> Unit,
   onGroupFilterSelected: (String?) -> Unit,
 ) {
@@ -312,7 +332,15 @@ private fun AgendaFilterBottomSheet(
       }
 
       FilterSection(title = stringResource(R.string.smart_lists)) {
-        SmartListChipRow(selected = state.selectedSmartList, onSelect = onSmartListSelected)
+        SmartListChipRow(
+          selected = state.selectedSmartList,
+          onSelect = onSmartListSelected,
+          customLists = state.customSmartLists,
+          selectedCustomId = state.selectedCustomSmartListId,
+          onCustomSelect = onCustomSmartListSelected,
+          onAddClick = onAddSmartListClick,
+          onEditClick = onEditSmartListClick,
+        )
       }
 
       FilterSection(title = stringResource(R.string.tags)) {
@@ -354,6 +382,7 @@ private fun AgendaFilterBottomSheet(
               if (category !in state.selectedCategories) onCategoryToggle(category)
             }
             onSmartListSelected(null)
+            onCustomSmartListSelected(null)
             onTagFilterSelected(null)
             onGroupFilterSelected(null)
           },
@@ -562,6 +591,11 @@ private fun AgendaCategory.titleRes(): Int =
 private fun SmartListChipRow(
   selected: SmartListFilter?,
   onSelect: (SmartListFilter?) -> Unit,
+  customLists: List<AgendaSmartListChip>,
+  selectedCustomId: String?,
+  onCustomSelect: (String?) -> Unit,
+  onAddClick: () -> Unit,
+  onEditClick: (String) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   FlowRow(
@@ -576,6 +610,40 @@ private fun SmartListChipRow(
         label = { FilterChipLabel(text = stringResource(filter.titleRes()), selected = isSelected) },
       )
     }
+    customLists.forEach { smartList ->
+      val isSelected = smartList.id == selectedCustomId
+      FilterChip(
+        selected = isSelected,
+        onClick = { onCustomSelect(smartList.id) },
+        label = {
+          FilterChipLabel(
+            text = stringResource(R.string.smart_list_chip_label, smartList.name, smartList.count),
+            selected = isSelected,
+          )
+        },
+        trailingIcon = {
+          Icon(
+            painter = AppIcons.Fluent.Edit,
+            contentDescription = stringResource(R.string.smart_list_edit),
+            modifier = Modifier
+              .size(FilterChipDefaults.IconSize)
+              .clickable { onEditClick(smartList.id) },
+          )
+        },
+      )
+    }
+    FilterChip(
+      selected = false,
+      onClick = onAddClick,
+      label = { FilterChipLabel(text = stringResource(R.string.smart_list_new), selected = false) },
+      leadingIcon = {
+        Icon(
+          painter = AppIcons.Fluent.Add,
+          contentDescription = null,
+          modifier = Modifier.size(FilterChipDefaults.IconSize),
+        )
+      },
+    )
   }
 }
 
@@ -836,6 +904,9 @@ private fun AgendaScreenEmptyPreview() {
       onSearchQueryChange = {},
       onCategoryToggle = {},
       onSmartListSelected = {},
+      onCustomSmartListSelected = {},
+      onAddSmartListClick = {},
+      onEditSmartListClick = {},
       onTagFilterSelected = {},
       onGroupFilterSelected = {},
       onAddReminderClick = {},

@@ -20,6 +20,7 @@ import com.github.naz013.datecalc.DateTimeManager
 import com.github.naz013.domain.Birthday
 import com.github.naz013.domain.Tag
 import com.github.naz013.domain.TaggedItemType
+import com.github.naz013.domain.smartlist.SmartList
 import com.github.naz013.domain.reminder.v2.GroupV2
 import com.github.naz013.domain.reminder.v2.ReminderAction
 import com.github.naz013.domain.reminder.v2.ReminderV2
@@ -33,12 +34,14 @@ import com.github.naz013.feature.common.viewmodel.UndoDeleteController
 import com.github.naz013.feature.common.viewmodel.pendingIdsOf
 import com.github.naz013.feature.common.viewmodel.mutableLiveEventOf
 import com.github.naz013.feature.common.viewmodel.stateInWhileSubscribed
+import com.github.naz013.logic.reminder.smartlist.GetSmartListRemindersUseCase
 import com.github.naz013.logic.reminder.smartlist.ReminderSmartListPredicate
 import com.github.naz013.logic.reminder.smartlist.SmartListFilter
 import com.github.naz013.logic.reminder.usecase.DeleteReminderUseCase
 import com.github.naz013.repository.BirthdayRepository
 import com.github.naz013.repository.GroupV2Repository
 import com.github.naz013.repository.ReminderV2Repository
+import com.github.naz013.repository.SmartListRepository
 import com.github.naz013.repository.TagAssignmentRepository
 import com.github.naz013.repository.TagRepository
 import com.github.naz013.ui.common.R
@@ -59,6 +62,7 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -89,6 +93,8 @@ internal class AgendaViewModel(
   val pendingDeleteCoordinator: PendingDeleteCoordinator,
   private val rescheduleRemindersUseCase: RescheduleRemindersUseCase,
   private val restoreReminderStatesUseCase: RestoreReminderStatesUseCase,
+  private val smartListRepository: SmartListRepository,
+  private val getSmartListRemindersUseCase: GetSmartListRemindersUseCase,
 ) : ViewModel() {
 
   @Volatile
@@ -123,6 +129,7 @@ internal class AgendaViewModel(
   private val selectedSmartList = MutableStateFlow<SmartListFilter?>(null)
   private val selectedTagId = MutableStateFlow<String?>(null)
   private val selectedGroupId = MutableStateFlow<String?>(null)
+  private val selectedCustomSmartListId = MutableStateFlow<String?>(null)
 
   private val dataChangedSignal: Flow<Unit> =
     merge(
@@ -139,10 +146,11 @@ internal class AgendaViewModel(
           searchQuery.debounce { if (it.isEmpty()) 0L else SEARCH_DEBOUNCE_MS },
           selectedCategories,
           selectedSmartList,
-          selectedTagId,
-          selectedGroupId,
-        ) { query, categories, smartList, tagId, groupId ->
-          FilterCriteria(query, categories, smartList, tagId, groupId)
+          combine(selectedTagId, selectedGroupId, selectedCustomSmartListId) { tagId, groupId, customId ->
+            Triple(tagId, groupId, customId)
+          },
+        ) { query, categories, smartList, (tagId, groupId, customId) ->
+          FilterCriteria(query, categories, smartList, tagId, groupId, customId)
         }
       combine(filterCriteria, dataChangedSignal) { criteria, _ -> criteria }
         .flatMapLatest { criteria ->
@@ -154,6 +162,7 @@ internal class AgendaViewModel(
                 smartList = criteria.smartList,
                 tagId = criteria.tagId,
                 groupId = criteria.groupId,
+                customSmartListId = criteria.customSmartListId,
               ),
             )
           }
@@ -162,6 +171,26 @@ internal class AgendaViewModel(
     viewModelScope.launch(dispatcherProvider.default()) {
       dataChangedSignal.collect { refreshHasAnyItems() }
     }
+    viewModelScope.launch(dispatcherProvider.default()) {
+      combine(smartListRepository.observeAll(), dataChangedSignal) { lists, _ -> lists }
+        .debounce(SMART_LIST_COUNTS_DEBOUNCE_MS)
+        .mapLatest { lists -> buildSmartListChips(lists) }
+        .collect { applyCustomSmartLists(it) }
+    }
+  }
+
+  private suspend fun buildSmartListChips(lists: List<SmartList>): List<AgendaSmartListChip> {
+    val sorted = lists.sortedBy { it.sortOrder }
+    val counts = getSmartListRemindersUseCase.counts(sorted, dateTimeManager.getCurrentDateTime())
+    return sorted.map { AgendaSmartListChip(id = it.id, name = it.name, count = counts[it.id] ?: 0) }
+  }
+
+  private fun applyCustomSmartLists(chips: List<AgendaSmartListChip>) {
+    if (selectedCustomSmartListId.value != null && chips.none { it.id == selectedCustomSmartListId.value }) {
+      selectedCustomSmartListId.value = null
+      _agendaScreenState.update { it.copy(selectedCustomSmartListId = null) }
+    }
+    _agendaScreenState.update { it.copy(customSmartLists = chips) }
   }
 
   private suspend fun refreshHasAnyItems() {
@@ -176,6 +205,7 @@ internal class AgendaViewModel(
     smartList: SmartListFilter? = null,
     tagId: String? = null,
     groupId: String? = null,
+    customSmartListId: String? = null,
   ): MergedResult {
     val reminderCategoriesSelected =
       categories.contains(AgendaCategory.REMINDERS) ||
@@ -187,8 +217,9 @@ internal class AgendaViewModel(
     val groups = groupV2Repository.getAll()
     val tags = tagRepository.getAll()
 
-    val filteredReminders = filterReminders(allReminders, query, categories, smartList, tagId, groupId)
-    val filteredBirthdays = filterBirthdays(allBirthdays, query, smartList, tagId, groupId)
+    val filteredReminders =
+      filterReminders(allReminders, query, categories, smartList, tagId, groupId, customSmartListId)
+    val filteredBirthdays = filterBirthdays(allBirthdays, query, smartList, tagId, groupId, customSmartListId)
 
     val groupsById = groups.associateBy { it.uuId }
     val waitingForTitles = resolveWaitingTitlesUseCase(filteredReminders)
@@ -214,6 +245,7 @@ internal class AgendaViewModel(
     smartList: SmartListFilter?,
     tagId: String?,
     groupId: String?,
+    customSmartListId: String?,
   ): List<ReminderV2> {
     val byCategory =
       reminders.filter { reminder ->
@@ -234,7 +266,14 @@ internal class AgendaViewModel(
         val now = dateTimeManager.localToUtc(dateTimeManager.getCurrentDateTime())
         byQuery.filter { ReminderSmartListPredicate.matches(smartList, it, now) }
       }
-    val byGroup = if (groupId == null) bySmartList else bySmartList.filter { it.groupId == groupId }
+    val byCustomSmartList =
+      if (customSmartListId == null) {
+        bySmartList
+      } else {
+        val matchedIds = customSmartListReminderIds(customSmartListId)
+        bySmartList.filter { it.uuId in matchedIds }
+      }
+    val byGroup = if (groupId == null) byCustomSmartList else bySmartList.filter { it.groupId == groupId }
     val byTag =
       if (tagId == null) {
         byGroup
@@ -245,16 +284,21 @@ internal class AgendaViewModel(
     return byTag
   }
 
+  private suspend fun customSmartListReminderIds(smartListId: String): Set<String> =
+    getSmartListRemindersUseCase(smartListId, dateTimeManager.getCurrentDateTime())
+      ?.reminders.orEmpty().mapTo(mutableSetOf()) { it.uuId }
+
   private suspend fun filterBirthdays(
     birthdays: List<Birthday>,
     query: String,
     smartList: SmartListFilter?,
     tagId: String?,
     groupId: String?,
+    customSmartListId: String?,
   ): List<Birthday> {
     // Birthdays have no group concept, so an active Group filter is an explicit request to
     // narrow down to grouped items - birthdays vacuously don't match and drop out.
-    if (groupId != null) return emptyList()
+    if (groupId != null || customSmartListId != null) return emptyList()
 
     val byQuery = if (query.isBlank()) birthdays else birthdays.filter(BirthdayQueryFilter(query))
     val bySmartList =
@@ -288,6 +332,30 @@ internal class AgendaViewModel(
     val updated = if (selectedSmartList.value == filter) null else filter
     selectedSmartList.value = updated
     _agendaScreenState.update { it.copy(selectedSmartList = updated) }
+    if (updated != null) clearCustomSmartList()
+  }
+
+  fun onCustomSmartListSelected(id: String?) {
+    val updated = if (selectedCustomSmartListId.value == id) null else id
+    selectedCustomSmartListId.value = updated
+    _agendaScreenState.update { it.copy(selectedCustomSmartListId = updated) }
+    if (updated != null && selectedSmartList.value != null) {
+      selectedSmartList.value = null
+      _agendaScreenState.update { it.copy(selectedSmartList = null) }
+    }
+  }
+
+  private fun clearCustomSmartList() {
+    selectedCustomSmartListId.value = null
+    _agendaScreenState.update { it.copy(selectedCustomSmartListId = null) }
+  }
+
+  fun onAddSmartListClick() {
+    navigationEvent.value = Event(NavigationEvent.OpenSmartListEdit(null))
+  }
+
+  fun onEditSmartListClick(id: String) {
+    navigationEvent.value = Event(NavigationEvent.OpenSmartListEdit(id))
   }
 
   fun onTagFilterSelected(tagId: String?) {
@@ -615,6 +683,7 @@ internal class AgendaViewModel(
     val smartList: SmartListFilter?,
     val tagId: String?,
     val groupId: String?,
+    val customSmartListId: String?,
   )
 
   sealed interface NavigationEvent {
@@ -646,6 +715,10 @@ internal class AgendaViewModel(
 
     data object OpenTags : NavigationEvent
 
+    data class OpenSmartListEdit(
+      val id: String?,
+    ) : NavigationEvent
+
     data class RequestGpsPermission(
       val id: String,
     ) : NavigationEvent
@@ -659,6 +732,7 @@ internal class AgendaViewModel(
   companion object {
     private const val TAG = "AgendaViewModel"
     private const val SEARCH_DEBOUNCE_MS = 300L
+    private const val SMART_LIST_COUNTS_DEBOUNCE_MS = 200L
     private const val SUMMARY_PART_SEPARATOR = ", "
   }
 }

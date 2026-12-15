@@ -151,6 +151,10 @@ private fun AgendaEntry(
         onOpenTags()
       }
 
+      is AgendaViewModel.NavigationEvent.OpenSmartListEdit -> {
+        backStack.add(AgendaNavKey.SmartListEdit(event.id))
+      }
+
       is AgendaViewModel.NavigationEvent.ShowRescheduleResult -> {
         if (event.canUndo) {
           undoSnackbarDispatcher.showUndoSnackbar(
@@ -184,6 +188,9 @@ private fun AgendaEntry(
     onSearchQueryChange = viewModel::onSearchQueryChange,
     onCategoryToggle = viewModel::onCategoryToggle,
     onSmartListSelected = viewModel::onSmartListSelected,
+    onCustomSmartListSelected = viewModel::onCustomSmartListSelected,
+    onAddSmartListClick = viewModel::onAddSmartListClick,
+    onEditSmartListClick = viewModel::onEditSmartListClick,
     onTagFilterSelected = viewModel::onTagFilterSelected,
     onGroupFilterSelected = viewModel::onGroupFilterSelected,
     onAddReminderClick = viewModel::onAddReminderClick,
