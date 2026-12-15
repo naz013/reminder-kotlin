@@ -9,6 +9,7 @@ import com.github.naz013.domain.smartlist.SmartListDateWindow
 import com.github.naz013.domain.smartlist.SmartListSortMode
 import com.github.naz013.domain.smartlist.TagMatchMode
 import com.github.naz013.logic.reminder.smartlist.DeleteSmartListUseCase
+import com.github.naz013.logic.reminder.smartlist.ReorderSmartListsUseCase
 import com.github.naz013.logic.reminder.smartlist.SaveSmartListUseCase
 import com.github.naz013.repository.GroupV2Repository
 import com.github.naz013.repository.SmartListRepository
@@ -39,7 +40,7 @@ class SmartListEditViewModelTest : BaseTest() {
   private val tagRepository = mockk<TagRepository>()
   private val saveSmartListUseCase = mockk<SaveSmartListUseCase>()
   private val deleteSmartListUseCase = mockk<DeleteSmartListUseCase>()
-  private val reorderSmartListsUseCase = mockk<com.github.naz013.logic.reminder.smartlist.ReorderSmartListsUseCase>()
+  private val reorderSmartListsUseCase = mockk<ReorderSmartListsUseCase>()
   private val appPreferences = mockk<AppPreferences>()
 
   @Before
@@ -52,6 +53,7 @@ class SmartListEditViewModelTest : BaseTest() {
     coEvery { smartListRepository.getById(any()) } returns null
     coEvery { saveSmartListUseCase(any()) } answers { firstArg() }
     coEvery { deleteSmartListUseCase(any()) } just runs
+    coEvery { reorderSmartListsUseCase(any(), any()) } returns emptyList()
   }
 
   private fun createViewModel(id: String? = null): SmartListEditViewModel =
@@ -350,5 +352,123 @@ class SmartListEditViewModelTest : BaseTest() {
 
     assertEquals(ReminderPriority.LOW, saved.captured.criteria.minPriority)
     assertEquals(ReminderPriority.HIGH, saved.captured.criteria.maxPriority)
+  }
+
+  @Test
+  fun `onMoveUp reorders the smart list upward`() = runTest {
+    val viewModel = createViewModel(id = "2")
+
+    viewModel.onMoveUp()
+
+    coVerify(exactly = 1) { reorderSmartListsUseCase("2", ReorderSmartListsUseCase.Direction.UP) }
+  }
+
+  @Test
+  fun `onMoveDown reorders the smart list downward`() = runTest {
+    val viewModel = createViewModel(id = "2")
+
+    viewModel.onMoveDown()
+
+    coVerify(exactly = 1) { reorderSmartListsUseCase("2", ReorderSmartListsUseCase.Direction.DOWN) }
+  }
+
+  @Test
+  fun `moving a smart list that was never saved does nothing`() = runTest {
+    val viewModel = createViewModel(id = null)
+
+    viewModel.onMoveUp()
+    viewModel.onMoveDown()
+
+    coVerify(exactly = 0) { reorderSmartListsUseCase(any(), any()) }
+  }
+
+  @Test
+  fun `first list in its group cannot move up but can move down`() = runTest {
+    val first = SmartList(id = "a", sortOrder = 0)
+    stubPersistedLists(first, SmartList(id = "b", sortOrder = 1))
+
+    val viewModel = createViewModel(id = "a")
+
+    assertFalse(viewModel.state.value.canMoveUp)
+    assertTrue(viewModel.state.value.canMoveDown)
+  }
+
+  @Test
+  fun `last list in its group can move up but cannot move down`() = runTest {
+    val last = SmartList(id = "b", sortOrder = 1)
+    stubPersistedLists(SmartList(id = "a", sortOrder = 0), last)
+
+    val viewModel = createViewModel(id = "b")
+
+    assertTrue(viewModel.state.value.canMoveUp)
+    assertFalse(viewModel.state.value.canMoveDown)
+  }
+
+  @Test
+  fun `move flags ignore lists from the other pinned group`() = runTest {
+    val pinned = SmartList(id = "p", sortOrder = 0, pinned = true)
+    val free = SmartList(id = "f", sortOrder = 1)
+    stubPersistedLists(pinned, free)
+
+    val viewModel = createViewModel(id = "f")
+
+    assertFalse(viewModel.state.value.canMoveUp)
+    assertFalse(viewModel.state.value.canMoveDown)
+  }
+
+  @Test
+  fun `move flags are recomputed from the persisted order after a move`() = runTest {
+    val a = SmartList(id = "a", sortOrder = 0)
+    val b = SmartList(id = "b", sortOrder = 1)
+    stubPersistedLists(a, b)
+    val viewModel = createViewModel(id = "b")
+    assertTrue(viewModel.state.value.canMoveUp)
+
+    val movedB = b.copy(sortOrder = 0, version = 1L)
+    coEvery { smartListRepository.getAll() } returns listOf(a.copy(sortOrder = 1), movedB)
+    coEvery { smartListRepository.getById("b") } returns movedB
+    viewModel.onMoveUp()
+
+    assertFalse(viewModel.state.value.canMoveUp)
+    assertTrue(viewModel.state.value.canMoveDown)
+  }
+
+  @Test
+  fun `saving after a move keeps the persisted sort order and version`() = runTest {
+    val a = SmartList(id = "a", sortOrder = 0)
+    val b = SmartList(id = "b", name = "Work", sortOrder = 1, version = 3L)
+    stubPersistedLists(a, b)
+    val saved = captureSavedSmartList()
+    val viewModel = createViewModel(id = "b")
+    coEvery { smartListRepository.getById("b") } returns b.copy(sortOrder = 0, version = 4L)
+    viewModel.onMoveUp()
+
+    viewModel.onSaveClick()
+
+    assertEquals(0, saved.captured.sortOrder)
+    assertEquals(4L, saved.captured.version)
+  }
+
+  @Test
+  fun `unsaved form edits are kept when a move reloads the smart list`() = runTest {
+    val a = SmartList(id = "a", sortOrder = 0)
+    val b = SmartList(id = "b", name = "Work", sortOrder = 1)
+    stubPersistedLists(a, b)
+    val viewModel = createViewModel(id = "b")
+    viewModel.onNameChanged("Errands")
+    viewModel.onSortModeSelected(SmartListSortMode.NAME)
+    coEvery { smartListRepository.getById("b") } returns b.copy(sortOrder = 0, version = 1L)
+
+    viewModel.onMoveUp()
+
+    assertEquals("Errands", viewModel.state.value.name)
+    assertEquals(SmartListSortMode.NAME, viewModel.state.value.sortMode)
+  }
+
+  private fun stubPersistedLists(vararg lists: SmartList) {
+    coEvery { smartListRepository.getAll() } returns lists.toList()
+    lists.forEach { list ->
+      coEvery { smartListRepository.getById(list.id) } returns list
+    }
   }
 }
