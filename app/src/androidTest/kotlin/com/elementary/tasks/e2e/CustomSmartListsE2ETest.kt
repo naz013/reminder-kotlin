@@ -56,8 +56,9 @@ import org.junit.runner.RunWith
 import org.koin.core.context.loadKoinModules
 import org.koin.test.KoinTest
 import org.koin.test.inject
-import org.threeten.bp.LocalDateTime
+import org.threeten.bp.ZoneId
 import org.threeten.bp.ZoneOffset
+import org.threeten.bp.ZonedDateTime
 
 /**
  * Tier-B suite for user-defined smart lists on Home (chip row + editor). Runs on the pro flavor, so
@@ -118,7 +119,11 @@ class CustomSmartListsE2ETest : KoinTest {
     priority: ReminderPriority,
     tag: Tag?,
   ): ReminderV2 {
-    val due = LocalDateTime.now(ZoneOffset.UTC).plusMinutes(2)
+    val zone = ZoneId.systemDefault()
+    val localNow = ZonedDateTime.now(zone)
+    val endOfToday = localNow.toLocalDate().atTime(23, 59).atZone(zone)
+    val dueLocal = if (localNow.plusMinutes(2).isAfter(endOfToday)) endOfToday else localNow.plusMinutes(2)
+    val due = dueLocal.withZoneSameInstant(ZoneOffset.UTC).toLocalDateTime()
     val reminder = ReminderV2(
       summary = summary,
       schedule = ReminderSchedule(startDateTime = due, eventDateTime = due),
