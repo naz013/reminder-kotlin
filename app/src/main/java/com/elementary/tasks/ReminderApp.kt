@@ -259,15 +259,20 @@ class ReminderApp :
     get<NavigationObservable>().subscribeGlobal(navigationConsumer)
 
     get<Notifier>().createChannels()
-    AdsProvider.init(this, get<SystemInfo>())
     get<InstallReferrerReader>().readOnce()
-    val ioScope = CoroutineScope(SupervisorJob() + get<DispatcherProvider>().io())
+    val systemInfo = get<SystemInfo>()
+    val dispatcherProvider = get<DispatcherProvider>()
+    val ioScope = CoroutineScope(SupervisorJob() + dispatcherProvider.io())
     ioScope.launch { get<RemotePrefs>().preLoad() }
     ioScope.launch { get<LegalDocumentRepository>().refresh() }
     ioScope.launch { get<WearReminderSyncCoordinator>().start() }
     get<WifiConnectionMonitor>().start()
 
-    registerActivityLifecycleCallbacks(ActivityObserver(get(), get()))
+    registerActivityLifecycleCallbacks(
+      ActivityObserver(get(), get()) {
+        AdsProvider.init(this, systemInfo, dispatcherProvider)
+      },
+    )
 
     val pendingDeleteCoordinator = get<PendingDeleteCoordinator>()
     ProcessLifecycleOwner.get().lifecycle.addObserver(

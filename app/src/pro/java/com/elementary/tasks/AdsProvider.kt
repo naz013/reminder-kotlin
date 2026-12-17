@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.view.ViewGroup
 import com.elementary.tasks.ads.AdBanner
+import com.github.naz013.feature.common.coroutine.DispatcherProvider
 import com.github.naz013.platform.SystemInfo
 
 class AdsProvider {
@@ -17,6 +18,13 @@ class AdsProvider {
 
   companion object {
     fun hasAds() = false
-    fun init(context: Context, systemInfo: SystemInfo) { }
+
+    suspend fun awaitInitialized(): Boolean = false
+
+    fun init(
+      context: Context,
+      systemInfo: SystemInfo,
+      dispatcherProvider: DispatcherProvider,
+    ) {}
   }
 }

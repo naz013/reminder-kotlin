@@ -19,7 +19,7 @@ internal class RewardedTrialAdsImpl(
 ) : RewardedTrialAds {
 
   override suspend fun show(activity: Activity): RewardedAdResult {
-    if (!AdsProvider.hasAds()) return RewardedAdResult.UNAVAILABLE
+    if (!AdsProvider.awaitInitialized()) return RewardedAdResult.UNAVAILABLE
     val ad = load() ?: return RewardedAdResult.UNAVAILABLE
     return withContext(dispatcherProvider.main()) { display(activity, ad) }
   }
