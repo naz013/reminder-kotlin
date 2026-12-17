@@ -5,11 +5,11 @@ import com.github.naz013.feature.common.coroutine.DispatcherProvider
 import com.github.naz013.logging.Logger
 import com.github.naz013.logic.reminder.ReminderPreferences
 import com.github.naz013.repository.ReminderV2Repository
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
 
 /**
  * Keeps the Wear companion's glanceable reminder list current. Started once from application
@@ -26,17 +26,21 @@ class WearReminderSyncCoordinator(
   private val dispatcherProvider: DispatcherProvider,
 ) {
   private val scope = CoroutineScope(SupervisorJob() + dispatcherProvider.io())
+  private val started = AtomicBoolean(false)
 
   fun start() {
-    reminderV2Repository.observeByRemovedStatus(removed = false)
-      .map { reminders -> reminders.filter { it.isActive }.toUpcomingSummaries() }
-      .onEach { summaries ->
-        if (reminderPreferences.isWearCompanionEnabled) {
-          Logger.d(TAG, "Pushing ${summaries.size} reminders to Wear")
-          wearSyncGateway.pushReminders(summaries)
+    if (!started.compareAndSet(false, true)) return
+    // Construct the Room Flow inside IO so InvalidationTracker.createFlow() never runs on main.
+    scope.launch {
+      reminderV2Repository.observeByRemovedStatus(removed = false)
+        .map { reminders -> reminders.filter { it.isActive }.toUpcomingSummaries() }
+        .collect { summaries ->
+          if (reminderPreferences.isWearCompanionEnabled) {
+            Logger.d(TAG, "Pushing ${summaries.size} reminders to Wear")
+            wearSyncGateway.pushReminders(summaries)
+          }
         }
-      }
-      .launchIn(scope)
+    }
   }
 
   private fun List<ReminderV2>.toUpcomingSummaries(): List<WearReminderSummary> =

@@ -99,6 +99,7 @@ import com.github.naz013.wearsync.wearSyncModule
 import com.github.naz013.work.workModule
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.get
 import org.koin.android.ext.koin.androidContext
@@ -261,8 +262,9 @@ class ReminderApp :
     AdsProvider.init(this, get<SystemInfo>())
     get<InstallReferrerReader>().readOnce()
     get<RemotePrefs>().preLoad()
-    CoroutineScope(get<DispatcherProvider>().io()).launch { get<LegalDocumentRepository>().refresh() }
-    get<WearReminderSyncCoordinator>().start()
+    val ioScope = CoroutineScope(SupervisorJob() + get<DispatcherProvider>().io())
+    ioScope.launch { get<LegalDocumentRepository>().refresh() }
+    ioScope.launch { get<WearReminderSyncCoordinator>().start() }
     get<WifiConnectionMonitor>().start()
 
     registerActivityLifecycleCallbacks(ActivityObserver(get(), get()))
