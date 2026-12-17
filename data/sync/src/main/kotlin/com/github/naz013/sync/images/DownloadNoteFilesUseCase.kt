@@ -19,11 +19,13 @@ internal class DownloadNoteFilesUseCase(
     val files = files.mapNotNull { file ->
       val cloudFile = createCloudFile(file)
       val inputStream = cloudFileApi.downloadFile(cloudFile) ?: return@mapNotNull null
-      val filePath = cacheFileUseCase(
-        inputStream = inputStream,
-        folder = noteId,
-        name = cloudFile.name
-      )
+      val filePath = inputStream.use { stream ->
+        cacheFileUseCase(
+          inputStream = stream,
+          folder = noteId,
+          name = cloudFile.name
+        )
+      }
       ImageFile(
         id = 0,
         noteId = noteId,

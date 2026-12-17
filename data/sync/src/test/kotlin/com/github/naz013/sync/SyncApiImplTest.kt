@@ -17,11 +17,17 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Unit tests for [SyncApiImpl].
@@ -934,6 +940,107 @@ class SyncApiImplTest {
 
       assert(exceptionThrown) { "Expected IllegalArgumentException to be thrown" }
       coVerify(exactly = 0) { deleteSingleUseCase(any(), any()) }
+    }
+  }
+
+  @Test
+  fun `sync aborts remaining data types and clears cache on network error`() {
+    runBlocking {
+      // Arrange
+      val allowedTypes = listOf(DataType.Reminders, DataType.Birthdays, DataType.Notes)
+      every { hasAnyCloudApiUseCase() } returns true
+      every { getAllowedDataTypesUseCase() } returns allowedTypes
+      coEvery { uploadDataTypeUseCase(DataType.Reminders) } throws UnknownHostException("Unable to resolve host")
+
+      // Act
+      val result = syncApi.sync()
+
+      // Assert
+      assertTrue(result is SyncResult.Success)
+      assertFalse((result as SyncResult.Success).success)
+      coVerify(exactly = 1) { uploadDataTypeUseCase(DataType.Reminders) }
+      coVerify(exactly = 0) { downloadUseCase(DataType.Reminders) }
+      coVerify(exactly = 0) { uploadDataTypeUseCase(DataType.Birthdays) }
+      coVerify(exactly = 0) { uploadDataTypeUseCase(DataType.Notes) }
+      coVerify(exactly = 0) { downloadLegacyFilesUseCase() }
+      coVerify(exactly = 1) { syncApiSessionCache.clearCache() }
+    }
+  }
+
+  @Test
+  fun `upload aborts remaining data types and clears cache on network error`() {
+    runBlocking {
+      // Arrange
+      val allowedTypes = listOf(DataType.Reminders, DataType.Notes)
+      every { hasAnyCloudApiUseCase() } returns true
+      every { getAllowedDataTypesUseCase() } returns allowedTypes
+      coEvery { uploadDataTypeUseCase(DataType.Reminders) } throws SocketTimeoutException("connect timed out")
+
+      // Act
+      syncApi.upload()
+
+      // Assert
+      coVerify(exactly = 1) { uploadDataTypeUseCase(DataType.Reminders) }
+      coVerify(exactly = 0) { uploadDataTypeUseCase(DataType.Notes) }
+      coVerify(exactly = 1) { syncApiSessionCache.clearCache() }
+    }
+  }
+
+  @Test
+  fun `concurrent sync calls serialize through shared execution lock`() {
+    runBlocking {
+      // Arrange
+      val sharedLock = SyncExecutionLock()
+      val activeCount = AtomicInteger(0)
+      val maxConcurrent = AtomicInteger(0)
+      val api1 = SyncApiImpl(
+        dataTypeRepositoryCallerFactory = dataTypeRepositoryCallerFactory,
+        getAllowedDataTypesUseCase = getAllowedDataTypesUseCase,
+        uploadSingleUseCase = uploadSingleUseCase,
+        downloadSingleUseCase = downloadSingleUseCase,
+        downloadUseCase = downloadUseCase,
+        deleteSingleUseCase = deleteSingleUseCase,
+        deleteDataTypeUseCase = deleteDataTypeUseCase,
+        uploadDataTypeUseCase = uploadDataTypeUseCase,
+        hasAnyCloudApiUseCase = hasAnyCloudApiUseCase,
+        syncApiSessionCache = syncApiSessionCache,
+        downloadLegacyFilesUseCase = downloadLegacyFilesUseCase,
+        isProUserUseCase = isProUserUseCase,
+        syncExecutionLock = sharedLock
+      )
+      val api2 = SyncApiImpl(
+        dataTypeRepositoryCallerFactory = dataTypeRepositoryCallerFactory,
+        getAllowedDataTypesUseCase = getAllowedDataTypesUseCase,
+        uploadSingleUseCase = uploadSingleUseCase,
+        downloadSingleUseCase = downloadSingleUseCase,
+        downloadUseCase = downloadUseCase,
+        deleteSingleUseCase = deleteSingleUseCase,
+        deleteDataTypeUseCase = deleteDataTypeUseCase,
+        uploadDataTypeUseCase = uploadDataTypeUseCase,
+        hasAnyCloudApiUseCase = hasAnyCloudApiUseCase,
+        syncApiSessionCache = syncApiSessionCache,
+        downloadLegacyFilesUseCase = downloadLegacyFilesUseCase,
+        isProUserUseCase = isProUserUseCase,
+        syncExecutionLock = sharedLock
+      )
+      every { hasAnyCloudApiUseCase() } returns true
+      every { getAllowedDataTypesUseCase() } returns listOf(DataType.Reminders)
+      coEvery { uploadDataTypeUseCase(DataType.Reminders) } coAnswers {
+        val current = activeCount.incrementAndGet()
+        maxConcurrent.updateAndGet { maxOf(it, current) }
+        delay(50)
+        activeCount.decrementAndGet()
+      }
+      coEvery { downloadUseCase(DataType.Reminders) } returns SyncResult.Skipped
+
+      // Act
+      val first = async { api1.upload() }
+      val second = async { api2.upload() }
+      first.await()
+      second.await()
+
+      // Assert
+      assertEquals(1, maxConcurrent.get())
     }
   }
 }

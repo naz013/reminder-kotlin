@@ -57,8 +57,9 @@ internal class UploadSingleUseCase(
           cloudFileApi = cloudFileApi,
           cloudFile = cloudFile
         )
-        val stream = syncDataConverter.create(preProcessedData)
-        val resultFile = cloudFileApi.uploadFile(stream, cloudFile)
+        val resultFile = syncDataConverter.create(preProcessedData).use { stream ->
+          cloudFileApi.uploadFile(stream, cloudFile)
+        }
         val remoteFileMetadata = createRemoteFileMetadataUseCase(
           source = cloudFileApi.source.value,
           cloudFile = resultFile,

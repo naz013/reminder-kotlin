@@ -34,7 +34,7 @@ import org.koin.core.module.dsl.factoryOf
 import org.koin.dsl.module
 
 val syncApiModule = module {
-  factory { SyncApiImpl(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) as SyncApi }
+  factory { SyncApiImpl(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) as SyncApi }
 
   factoryOf(::DataTypeRepositoryCallerFactory)
 
@@ -63,6 +63,7 @@ val syncApiModule = module {
   factory { GetAllowedCloudApisUseCase(get(), get()) }
 
   single { SyncApiSessionCache() }
+  single { SyncExecutionLock() }
 
   factory { PostProcessDownloadedFileUseCase(get(), get(), get()) }
   factory { PostProcessNoteV4UseCase(get()) }

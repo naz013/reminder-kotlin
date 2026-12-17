@@ -18,8 +18,9 @@ internal class UploadSettingsUseCase(
     val settingsModel = syncSettings.getSettings()
     val cloudFile = createCloudFileUseCase(DataType.Settings, settingsModel)
     getAllowedCloudApisUseCase().forEach { cloudFileApi ->
-      val stream = syncDataConverter.create(settingsModel)
-      cloudFileApi.uploadFile(stream, cloudFile)
+      syncDataConverter.create(settingsModel).use { stream ->
+        cloudFileApi.uploadFile(stream, cloudFile)
+      }
     }
     Logger.i(TAG, "Settings uploaded successfully.")
   }

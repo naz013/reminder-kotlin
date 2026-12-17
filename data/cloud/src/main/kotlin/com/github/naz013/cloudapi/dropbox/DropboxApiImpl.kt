@@ -48,19 +48,19 @@ internal class DropboxApiImpl(
    * @throws IllegalArgumentException if file name or extension is blank
    */
   override suspend fun uploadFile(stream: InputStream, cloudFile: CloudFile): CloudFile {
-    require(cloudFile.name.isNotBlank()) { "File name cannot be blank" }
-    require(cloudFile.fileExtension.isNotBlank()) { "File extension cannot be blank" }
-    if (!isInitialized) {
-      throw IllegalStateException("DropboxApi is not initialized")
-    }
-    val folder = folderFromExt(cloudFile.fileExtension)
-    Logger.d(TAG, "Saving file: ${cloudFile.name}, folder = $folder")
-    return try {
-      deleteFile(cloudFile.name)
-      stream.use {
+    return stream.use { inputStream ->
+      require(cloudFile.name.isNotBlank()) { "File name cannot be blank" }
+      require(cloudFile.fileExtension.isNotBlank()) { "File extension cannot be blank" }
+      if (!isInitialized) {
+        throw IllegalStateException("DropboxApi is not initialized")
+      }
+      val folder = folderFromExt(cloudFile.fileExtension)
+      Logger.d(TAG, "Saving file: ${cloudFile.name}, folder = $folder")
+      try {
+        deleteFile(cloudFile.name)
         val result = dbxClientV2?.files()?.uploadBuilder(folder + cloudFile.name)
           ?.withMode(WriteMode.OVERWRITE)
-          ?.uploadAndFinish(it) ?: throw IllegalStateException("Upload failed")
+          ?.uploadAndFinish(inputStream) ?: throw IllegalStateException("Upload failed")
         CloudFile(
           id = result.id,
           name = result.name,
@@ -69,10 +69,10 @@ internal class DropboxApiImpl(
           fileExtension = cloudFile.fileExtension,
           rev = result.rev
         )
+      } catch (e: Throwable) {
+        Logger.e(TAG, "Failed to save file: ${e.message}", e)
+        throw e
       }
-    } catch (e: Throwable) {
-      Logger.e(TAG, "Failed to save file: ${e.message}", e)
-      throw e
     }
   }
 

@@ -11,6 +11,7 @@ import com.github.naz013.sync.local.DataTypeRepositoryCallerFactory
 import com.github.naz013.sync.usecase.CreateRemoteFileMetadataUseCase
 import com.github.naz013.sync.usecase.FindAllFilesToDownloadUseCase
 import com.github.naz013.sync.usecase.GetLocalUuIdUseCase
+import com.github.naz013.sync.usecase.isNetworkError
 
 internal class DownloadUseCase(
   private val dataTypeRepositoryCallerFactory: DataTypeRepositoryCallerFactory,
@@ -54,6 +55,10 @@ internal class DownloadUseCase(
             dataType = dataType
           )
         } catch (e: Exception) {
+          if (e.isNetworkError()) {
+            Logger.w(TAG, "Network error downloading ${cloudFile.name} for $dataType; aborting: ${e.message}")
+            throw e
+          }
           Logger.e(TAG, "Failed to parse downloaded file for dataType: $dataType, file: ${cloudFile.name}, error: $e")
           continue
         }

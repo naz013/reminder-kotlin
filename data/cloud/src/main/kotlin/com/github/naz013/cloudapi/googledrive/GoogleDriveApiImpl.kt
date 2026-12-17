@@ -20,7 +20,8 @@ import java.util.Collections
 
 internal class GoogleDriveApiImpl(
   private val context: Context,
-  private val googleDriveAuthManager: GoogleDriveAuthManager
+  private val googleDriveAuthManager: GoogleDriveAuthManager,
+  private val driveFactory: () -> Drive? = { createDrive(context, googleDriveAuthManager) }
 ) : GoogleDriveApi {
 
   private var drive: Drive? = null
@@ -33,38 +34,39 @@ internal class GoogleDriveApiImpl(
   }
 
   override suspend fun uploadFile(stream: InputStream, cloudFile: CloudFile): CloudFile {
-    if (!isInitialized) {
-      throw IllegalStateException("Google Drive is not initialized")
-    }
-    if (cloudFile.name.isEmpty()) {
-      throw IllegalArgumentException("File name is empty")
-    }
-    Logger.i(TAG, "Going to upload file: ${cloudFile.name}")
-    try {
-      deleteFile(cloudFile.name)
-      val fileMetadata = File().apply {
-        name = cloudFile.name
-        description = cloudFile.fileDescription
-        parents = PARENTS
+    stream.use { inputStream ->
+      if (!isInitialized) {
+        throw IllegalStateException("Google Drive is not initialized")
       }
-      val mediaContent = InputStreamContent("text/plain", stream)
-      var resultFile: File? = null
-      stream.use {
-        resultFile = drive?.files()?.create(fileMetadata, mediaContent)
+      if (cloudFile.name.isEmpty()) {
+        throw IllegalArgumentException("File name is empty")
+      }
+      Logger.i(TAG, "Going to upload file: ${cloudFile.name}")
+      try {
+        // Propagate IO/network errors so an unreachable host aborts before create()
+        // instead of issuing a second doomed Drive + GMS auth round-trip.
+        deleteExistingFiles(cloudFile.name)
+        val fileMetadata = File().apply {
+          name = cloudFile.name
+          description = cloudFile.fileDescription
+          parents = PARENTS
+        }
+        val mediaContent = InputStreamContent("text/plain", inputStream)
+        val resultFile = drive?.files()?.create(fileMetadata, mediaContent)
           ?.setFields(FILES_FIELDS)
           ?.execute()
+        val uploadedFile = resultFile ?: throw IllegalStateException("File upload failed")
+        Logger.d(TAG, "File saved, file name ${cloudFile.name}")
+        return cloudFile.copy(
+          id = uploadedFile.id ?: throw IllegalStateException("Failed to get file ID after upload"),
+          lastModified = uploadedFile.modifiedTime?.value ?: 0L,
+          size = uploadedFile.size,
+          version = uploadedFile.version ?: 0L
+        )
+      } catch (e: Throwable) {
+        Logger.e(TAG, "Failed to save file: ${e.message}")
+        throw e
       }
-      val uploadedFile = resultFile ?: throw IllegalStateException("File upload failed")
-      Logger.d(TAG, "File saved, file name ${cloudFile.name}")
-      return cloudFile.copy(
-        id = uploadedFile.id ?: throw IllegalStateException("Failed to get file ID after upload"),
-        lastModified = uploadedFile.modifiedTime?.value ?: 0L,
-        size = uploadedFile.size,
-        version = uploadedFile.version ?: 0L
-      )
-    } catch (e: Throwable) {
-      Logger.e(TAG, "Failed to save file: ${e.message}")
-      throw e
     }
   }
 
@@ -174,19 +176,8 @@ internal class GoogleDriveApiImpl(
 
   override fun initialize(): Boolean {
     if (googleDriveAuthManager.hasGooglePlayServices() && googleDriveAuthManager.isAuthorized()) {
-      val credential = GoogleAccountCredential.usingOAuth2(
-        context,
-        Collections.singleton(DriveScopes.DRIVE_APPDATA)
-      )
-      val userName = googleDriveAuthManager.getUserName()
-      if (userName.isNotBlank()) {
-        // Set Account directly to avoid setSelectedAccountName's synchronous AccountManager binder IPC.
-        credential.selectedAccount = Account(userName, GoogleAccountManager.ACCOUNT_TYPE)
-      }
-      drive = Drive.Builder(NetHttpTransport(), GsonFactory(), credential)
-        .setApplicationName(APPLICATION_NAME)
-        .build()
-      isInitialized = true
+      drive = driveFactory()
+      isInitialized = drive != null
       Logger.i(TAG, "Google Drive initialized")
     } else {
       googleDriveAuthManager.removeUserName()
@@ -206,23 +197,27 @@ internal class GoogleDriveApiImpl(
   override suspend fun deleteFile(fileName: String): Boolean {
     if (!isInitialized) return false
     if (fileName.isEmpty()) return false
-    try {
-      val request = drive?.files()?.list()
-        ?.setSpaces("appDataFolder")
-        ?.setFields("nextPageToken, files(id, name)")
-        ?.setPageSize(10)
-        ?.setQ("mimeType = 'text/plain' and name contains '$fileName'")
-      val files = request?.execute() ?: return false
-      val fileList = files.files as ArrayList<File>
-      for (f in fileList) {
-        drive?.files()?.delete(f.id)?.execute()
-      }
-      Logger.d(TAG, "File deleted, file name $fileName")
-      return true
+    return try {
+      deleteExistingFiles(fileName)
     } catch (e: Throwable) {
       Logger.e(TAG, "Failed to delete file: ${e.message}")
-      return false
+      false
     }
+  }
+
+  private fun deleteExistingFiles(fileName: String): Boolean {
+    val request = drive?.files()?.list()
+      ?.setSpaces("appDataFolder")
+      ?.setFields("nextPageToken, files(id, name)")
+      ?.setPageSize(10)
+      ?.setQ("mimeType = 'text/plain' and name contains '$fileName'")
+    val files = request?.execute() ?: return false
+    val fileList = files.files.orEmpty()
+    for (f in fileList) {
+      drive?.files()?.delete(f.id)?.execute()
+    }
+    Logger.d(TAG, "File deleted, file name $fileName")
+    return true
   }
 
   override suspend fun removeAllData(): Boolean {
@@ -258,5 +253,23 @@ internal class GoogleDriveApiImpl(
     private const val APPLICATION_NAME = "Reminder/7.0"
     private val PARENTS = Collections.singletonList("appDataFolder")
     private const val FILES_FIELDS = "id, name, description, fileExtension, modifiedTime, size, version"
+
+    private fun createDrive(
+      context: Context,
+      googleDriveAuthManager: GoogleDriveAuthManager
+    ): Drive {
+      val credential = GoogleAccountCredential.usingOAuth2(
+        context,
+        Collections.singleton(DriveScopes.DRIVE_APPDATA)
+      )
+      val userName = googleDriveAuthManager.getUserName()
+      if (userName.isNotBlank()) {
+        // Set Account directly to avoid setSelectedAccountName's synchronous AccountManager binder IPC.
+        credential.selectedAccount = Account(userName, GoogleAccountManager.ACCOUNT_TYPE)
+      }
+      return Drive.Builder(NetHttpTransport(), GsonFactory(), credential)
+        .setApplicationName(APPLICATION_NAME)
+        .build()
+    }
   }
 }

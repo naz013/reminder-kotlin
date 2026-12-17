@@ -24,8 +24,9 @@ internal class UploadTagAssignmentsUseCase(
     )
     val cloudFile = createCloudFileUseCase(DataType.TagAssignments, snapshot)
     getAllowedCloudApisUseCase().forEach { cloudFileApi ->
-      val stream = syncDataConverter.create(snapshot)
-      cloudFileApi.uploadFile(stream, cloudFile)
+      syncDataConverter.create(snapshot).use { stream ->
+        cloudFileApi.uploadFile(stream, cloudFile)
+      }
     }
     Logger.i(TAG, "Tag assignments uploaded successfully.")
   }

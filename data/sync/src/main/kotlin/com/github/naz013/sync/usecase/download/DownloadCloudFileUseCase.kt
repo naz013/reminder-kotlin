@@ -21,7 +21,9 @@ internal class DownloadCloudFileUseCase(
       Logger.e(TAG, "Failed to download file from cloud for dataType: $dataType, name: ${cloudFile.name}")
       return SyncResult.Skipped
     }
-    val data = syncDataConverter.parse(stream, dataType)
+    val data = stream.use { inputStream ->
+      syncDataConverter.parse(inputStream, dataType)
+    }
     Logger.d(TAG, "Downloaded file: ${cloudFile.name} for dataType: $dataType, starting post-processing.")
     return postProcessDownloadedFileUseCase(
       data = data,

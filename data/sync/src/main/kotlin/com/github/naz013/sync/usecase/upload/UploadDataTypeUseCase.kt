@@ -6,6 +6,7 @@ import com.github.naz013.files.DataType
 import com.github.naz013.sync.local.DataTypeRepositoryCallerFactory
 import com.github.naz013.sync.settings.UploadSettingsUseCase
 import com.github.naz013.sync.settings.UploadTagAssignmentsUseCase
+import com.github.naz013.sync.usecase.isNetworkError
 
 internal class UploadDataTypeUseCase(
   private val uploadSingleUseCase: UploadSingleUseCase,
@@ -53,6 +54,13 @@ internal class UploadDataTypeUseCase(
           successCount++
         } catch (e: Exception) {
           failureCount++
+          if (e.isNetworkError()) {
+            Logger.w(
+              TAG,
+              "Network error uploading $dataType id: $id; aborting remaining ${ids.size - successCount - failureCount} items: ${e.message}"
+            )
+            throw e
+          }
           Logger.e(TAG, "Failed to upload item id: $id, continuing with remaining items", e)
         }
       }

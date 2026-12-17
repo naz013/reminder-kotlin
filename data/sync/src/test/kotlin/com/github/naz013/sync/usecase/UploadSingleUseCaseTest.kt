@@ -223,7 +223,7 @@ class UploadSingleUseCaseTest {
       val groupId = "group-uuid-xyz789"
       val group = mockk<Any>()
       val cloudFile = mockk<CloudFile>()
-      val inputStream = mockk<InputStream>()
+      val inputStream = mockk<InputStream>(relaxed = true)
 
       every { dataTypeRepositoryCallerFactory.getCaller(dataType) } returns mockRepositoryCaller
       coEvery { mockRepositoryCaller.getById(groupId) } returns group
@@ -264,7 +264,7 @@ class UploadSingleUseCaseTest {
       val place = mockk<Any>()
       val cloudFile = mockk<CloudFile>()
       val uploadedFile = mockk<CloudFile>()
-      val inputStream = mockk<InputStream>()
+      val inputStream = mockk<InputStream>(relaxed = true)
       val metadata = mockk<RemoteFileMetadata>()
 
       every { dataTypeRepositoryCallerFactory.getCaller(dataType) } returns mockRepositoryCaller
@@ -299,8 +299,8 @@ class UploadSingleUseCaseTest {
       val cloudFile = mockk<CloudFile>()
       val gdriveUploadedFile = mockk<CloudFile>()
       val dropboxUploadedFile = mockk<CloudFile>()
-      val gdriveStream = mockk<InputStream>()
-      val dropboxStream = mockk<InputStream>()
+      val gdriveStream = mockk<InputStream>(relaxed = true)
+      val dropboxStream = mockk<InputStream>(relaxed = true)
 
       every { dataTypeRepositoryCallerFactory.getCaller(dataType) } returns mockRepositoryCaller
       coEvery { mockRepositoryCaller.getById(reminderId) } returns reminder
@@ -361,7 +361,7 @@ class UploadSingleUseCaseTest {
       val note = mockk<Any>()
       val cloudFile = mockk<CloudFile>()
       val uploadedFile = mockk<CloudFile>()
-      val inputStream = mockk<InputStream>()
+      val inputStream = mockk<InputStream>(relaxed = true)
 
       every { dataTypeRepositoryCallerFactory.getCaller(dataType) } returns mockRepositoryCaller
       coEvery { mockRepositoryCaller.getById(noteId) } returns note

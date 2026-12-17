@@ -13,8 +13,11 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 
 /**
  * Unit tests for [com.github.naz013.sync.usecase.upload.UploadDataTypeUseCase].
@@ -305,6 +308,65 @@ class UploadDataTypeUseCaseTest {
       secondCallIds.forEach { id ->
         coVerify(exactly = 1) { uploadSingleUseCase(dataType, id) }
       }
+    }
+  }
+
+  @Test
+  fun `invoke aborts remaining items when upload fails with UnknownHostException`() {
+    runBlocking {
+      // Arrange
+      val dataType = DataType.Reminders
+      val idsToUpload = listOf("r1", "r2", "r3")
+
+      every { dataTypeRepositoryCallerFactory.getCaller(dataType) } returns mockRepositoryCaller
+      coEvery {
+        mockRepositoryCaller.getIdsByState(listOf(SyncState.WaitingForUpload, SyncState.FailedToUpload))
+      } returns idsToUpload
+      coEvery { uploadSingleUseCase(dataType, "r1") } throws UnknownHostException("Unable to resolve host")
+
+      // Act
+      var caught: Throwable? = null
+      try {
+        uploadDataTypeUseCase(dataType)
+      } catch (e: UnknownHostException) {
+        caught = e
+      }
+
+      // Assert
+      assertTrue(caught is UnknownHostException)
+      coVerify(exactly = 1) { uploadSingleUseCase(dataType, "r1") }
+      coVerify(exactly = 0) { uploadSingleUseCase(dataType, "r2") }
+      coVerify(exactly = 0) { uploadSingleUseCase(dataType, "r3") }
+    }
+  }
+
+  @Test
+  fun `invoke aborts remaining items when upload fails with SocketTimeoutException`() {
+    runBlocking {
+      // Arrange
+      val dataType = DataType.Notes
+      val idsToUpload = listOf("n1", "n2", "n3")
+
+      every { dataTypeRepositoryCallerFactory.getCaller(dataType) } returns mockRepositoryCaller
+      coEvery {
+        mockRepositoryCaller.getIdsByState(listOf(SyncState.WaitingForUpload, SyncState.FailedToUpload))
+      } returns idsToUpload
+      coEvery { uploadSingleUseCase(dataType, "n1") } returns Unit
+      coEvery { uploadSingleUseCase(dataType, "n2") } throws SocketTimeoutException("connect timed out")
+
+      // Act
+      var caught: Throwable? = null
+      try {
+        uploadDataTypeUseCase(dataType)
+      } catch (e: SocketTimeoutException) {
+        caught = e
+      }
+
+      // Assert
+      assertTrue(caught is SocketTimeoutException)
+      coVerify(exactly = 1) { uploadSingleUseCase(dataType, "n1") }
+      coVerify(exactly = 1) { uploadSingleUseCase(dataType, "n2") }
+      coVerify(exactly = 0) { uploadSingleUseCase(dataType, "n3") }
     }
   }
 }

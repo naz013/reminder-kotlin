@@ -21,7 +21,9 @@ internal class UploadFilesUseCase(
     val files = files.mapNotNull { filePath ->
       val cloudFile = createCloudFile(extension)
       val inputStream = getInputStream(filePath) ?: return@mapNotNull null
-      val resultFile = cloudFileApi.uploadFile(inputStream, cloudFile)
+      val resultFile = inputStream.use { stream ->
+        cloudFileApi.uploadFile(stream, cloudFile)
+      }
       val cachedFile = CachedFile(
         name = cloudFile.name,
         extension = extension,
