@@ -64,6 +64,7 @@ androidx-lifecycle = "2.11.1"
 androidx-room = "2.8.5"
 
 androidx-navigation3 = "1.2.2"
+androidx-navigationevent = "1.2.0"
 androidx-lifecycle-viewmodel-navigation3 = "2.11.1"
 
 kotlinx-serialization = "1.13.0"
@@ -186,6 +187,8 @@ androidx-work-runtime-ktx = { group = "androidx.work", name = "work-runtime-ktx"
 
 androidx-navigation3-runtime = { group = "androidx.navigation3", name = "navigation3-runtime", version.ref = "androidx-navigation3" }
 androidx-navigation3-ui = { group = "androidx.navigation3", name = "navigation3-ui", version.ref = "androidx-navigation3" }
+androidx-navigationevent = { group = "androidx.navigationevent", name = "navigationevent", version.ref = "androidx-navigationevent" }
+androidx-navigationevent-compose = { group = "androidx.navigationevent", name = "navigationevent-compose", version.ref = "androidx-navigationevent" }
 androidx-lifecycle-viewmodel-navigation3 = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-navigation3", version.ref = "androidx-lifecycle-viewmodel-navigation3" }
 
 kotlinx-serialization-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-core", version.ref = "kotlinx-serialization" }

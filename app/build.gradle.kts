@@ -367,6 +367,14 @@ dependencies {
   implementation(libs.compose.material3.adaptive.navigation3)
   implementation(libs.compose.material3.adaptive.layout)
   implementation(libs.kotlinx.serialization.core)
+  constraints {
+    implementation(libs.androidx.navigationevent) {
+      because("Fix predictive back IllegalStateException in NavigationEventInput.dispatchOnBackProgressed when detached mid-gesture")
+    }
+    implementation(libs.androidx.navigationevent.compose) {
+      because("Keep navigationevent-compose aligned with navigationevent 1.2.0")
+    }
+  }
 
   testImplementation(project(":core:testing"))
   testImplementation(libs.junit)
