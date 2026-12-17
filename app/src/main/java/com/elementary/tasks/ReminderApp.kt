@@ -261,8 +261,8 @@ class ReminderApp :
     get<Notifier>().createChannels()
     AdsProvider.init(this, get<SystemInfo>())
     get<InstallReferrerReader>().readOnce()
-    get<RemotePrefs>().preLoad()
     val ioScope = CoroutineScope(SupervisorJob() + get<DispatcherProvider>().io())
+    ioScope.launch { get<RemotePrefs>().preLoad() }
     ioScope.launch { get<LegalDocumentRepository>().refresh() }
     ioScope.launch { get<WearReminderSyncCoordinator>().start() }
     get<WifiConnectionMonitor>().start()

@@ -69,7 +69,7 @@ val utilModule = module {
   factoryOf(::RecurEventManager)
 
   singleOf(::Prefs)
-  singleOf(::RemotePrefs)
+  single { RemotePrefs(get(), get(), get(), get(), get()) }
 
   factory { AppNotePreferences(get()) as NotePreferences }
   factory { AppNoteFontProvider(get()) as NoteFontProvider }

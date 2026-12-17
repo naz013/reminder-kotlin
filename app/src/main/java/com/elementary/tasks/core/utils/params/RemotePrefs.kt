@@ -1,6 +1,5 @@
 package com.elementary.tasks.core.utils.params
 
-import com.elementary.tasks.R
 import com.elementary.tasks.core.utils.params.remote.InternalMessageV1
 import com.elementary.tasks.core.utils.params.remote.SaleMessageV2
 import com.elementary.tasks.core.utils.params.remote.UpdateMessageV2
@@ -15,35 +14,47 @@ import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
 import com.google.gson.Gson
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.coroutines.resume
 
-class RemotePrefs(
+class RemotePrefs internal constructor(
   private val prefs: Prefs,
   private val packageManagerWrapper: PackageManagerWrapper,
   private val dateTimeManager: DateTimeManager,
   private val language: Language,
   private val buildInfo: BuildInfo,
+  private val configProvider: () -> FirebaseRemoteConfig?,
 ) {
-  private val config: FirebaseRemoteConfig? =
-    try {
-      FirebaseRemoteConfig.getInstance()
-    } catch (e: Exception) {
-      null
+  constructor(
+    prefs: Prefs,
+    packageManagerWrapper: PackageManagerWrapper,
+    dateTimeManager: DateTimeManager,
+    language: Language,
+    buildInfo: BuildInfo,
+  ) : this(
+    prefs = prefs,
+    packageManagerWrapper = packageManagerWrapper,
+    dateTimeManager = dateTimeManager,
+    language = language,
+    buildInfo = buildInfo,
+    configProvider = ::defaultConfigProvider,
+  )
+
+  private val config: FirebaseRemoteConfig? by lazy {
+    configProvider()?.apply {
+      val configSettings =
+        FirebaseRemoteConfigSettings
+          .Builder()
+          .setMinimumFetchIntervalInSeconds(MINIMUM_FETCH_INTERVAL_SECONDS)
+          .build()
+      setConfigSettingsAsync(configSettings)
+      setDefaultsAsync(DEFAULT_VALUES)
     }
-
-  private val mSaleObservers = mutableListOf<SaleObserver>()
-  private val mUpdateObservers = mutableListOf<UpdateObserver>()
-  private val mMessageObservers = mutableListOf<MessageObserver>()
-
-  init {
-    val configSettings =
-      FirebaseRemoteConfigSettings
-        .Builder()
-        .setMinimumFetchIntervalInSeconds(60)
-        .build()
-    this.config?.setConfigSettingsAsync(configSettings)
-    this.config?.setDefaultsAsync(R.xml.remote_config_defaults)
   }
+
+  private val mSaleObservers = CopyOnWriteArrayList<SaleObserver>()
+  private val mUpdateObservers = CopyOnWriteArrayList<UpdateObserver>()
+  private val mMessageObservers = CopyOnWriteArrayList<MessageObserver>()
 
   fun preLoad() {
     fetchConfig()
@@ -73,12 +84,13 @@ class RemotePrefs(
   }
 
   private fun fetchConfig() {
-    config
-      ?.fetchAndActivate()
-      ?.addOnCompleteListener { task ->
+    val remoteConfig = config ?: return
+    remoteConfig
+      .fetchAndActivate()
+      .addOnCompleteListener { task ->
         Logger.d(TAG, "fetchConfig: ${task.isSuccessful}, ${task.exception}")
         if (task.isSuccessful) {
-          config.fetchAndActivate()
+          remoteConfig.fetchAndActivate()
         }
         readFeatureFlags()
         readUpdateMessage()
@@ -86,7 +98,7 @@ class RemotePrefs(
         if (!buildInfo.isPro) {
           readSaleMessage()
         }
-      }?.addOnFailureListener {
+      }.addOnFailureListener {
         it.printStackTrace()
       }
   }
@@ -310,10 +322,40 @@ class RemotePrefs(
   companion object {
     private const val TAG = "RemotePrefs"
 
+    private const val MINIMUM_FETCH_INTERVAL_SECONDS = 60L
     private const val FEATURE_FLAGS_FETCH_TIMEOUT_MS = 3000L
 
     private const val UPDATE_MESSAGE = "update_message_v2"
     private const val PRO_SALE_MESSAGE = "pro_sale_message_v2"
     private const val INTERNAL_MESSAGE = "internal_message_v1"
+
+    // In-memory defaults avoid FirebaseRemoteConfig.setDefaultsAsync(@XmlRes) parsing XML
+    // synchronously on the calling thread via Resources.getXml().
+    internal val DEFAULT_VALUES: Map<String, Any> =
+      mapOf(
+        "sale_started" to false,
+        "sale_save_value" to 50,
+        "sale_until_time_utc" to "2017-12-31 10:30:00.000",
+        "version_code" to 0,
+        "version_name" to "5.0.0",
+        "voice_help_urls" to "{}",
+        "feature_dropbox" to true,
+        "feature_google_drive" to true,
+        "feature_google_tasks" to true,
+        UPDATE_MESSAGE to """{ "versionCode": 0, "versionName": "0.0", "createdAt": "2023-05-15T06:18:56+0000" }""",
+        PRO_SALE_MESSAGE to
+          """{   "salePercentage": "0%",   "startAt": "2021-05-15T06:18:56+0000",   "endAt": "2021-05-19T06:18:56+0000" }""",
+        INTERNAL_MESSAGE to
+          """{   "message": "",   "startAt": "2021-05-15T06:18:56+0000",   "endAt": "2021-05-19T06:18:56+0000" }""",
+        "allow_log_send" to false,
+        "feature_builder_v1" to true,
+        "feature_builder_v2" to true,
+        "feature_geocoding" to true,
+      )
+
+    private fun defaultConfigProvider(): FirebaseRemoteConfig? =
+      runCatching { FirebaseRemoteConfig.getInstance() }
+        .onFailure { Logger.e(TAG, "Failed to get FirebaseRemoteConfig instance", it) }
+        .getOrNull()
   }
 }
