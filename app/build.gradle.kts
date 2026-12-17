@@ -339,7 +339,6 @@ dependencies {
   implementation(libs.lottie.compose)
 
   implementation(libs.kotlin.stdlib)
-  implementation(libs.kotlin.reflect)
 
   implementation(libs.threetenbp)
   implementation(libs.coil)

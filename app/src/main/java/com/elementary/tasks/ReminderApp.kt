@@ -106,9 +106,7 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.androidx.workmanager.factory.KoinWorkerFactory
 import org.koin.core.component.KoinComponent
 import org.koin.core.context.startKoin
-import org.koin.core.logger.Level
-import org.koin.core.logger.Logger
-import org.koin.core.logger.MESSAGE
+import org.koin.core.logger.EmptyLogger
 
 @Suppress("unused")
 class ReminderApp :
@@ -145,16 +143,8 @@ class ReminderApp :
       isDebug = BuildConfig.DEBUG,
     )
     AppCompatDelegate.setCompatVectorFromResourcesEnabled(true)
-    val logger =
-      object : Logger(level = Level.DEBUG) {
-        override fun display(
-          level: Level,
-          msg: MESSAGE,
-        ) {
-        }
-      }
     startKoin {
-      logger(logger)
+      logger(EmptyLogger())
       androidContext(this@ReminderApp)
       modules(
         listOf(
